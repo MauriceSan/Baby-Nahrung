@@ -719,7 +719,7 @@ const EN_PAIRS=[
 ["Gemüse","Vegetables"],["Getreide","Cereals"],["Beilage","Side"],["Obst","Fruit"],["Milch","Milk"],["Joghurt","Yoghurt"],["Quark","Quark"],["Fleisch","Meat"],["Fisch","Fish"],["Öl","Oil"],["Wasser","Water"],["Honig","Honey"],["Zucker","Sugar"],["Salz","Salt"],["Allergen","Allergen"],["Alter:","Age:"],["Portion:","Portion:"],
 ["Kartoffel","Potato"],["Karotte","Carrot"],["Pastinake","Parsnip"],["Kürbis","Pumpkin"],["Zucchetti","Courgette"],["Broccoli","Broccoli"],["Blumenkohl","Cauliflower"],["Fenchel","Fennel"],["Erbsen","Peas"],["Spinat","Spinach"],["Peperoni","Pepper"],["Randen","Beetroot"],["Tomate","Tomato"],["Mais","Sweetcorn"],
 ["Teigwaren","Pasta"],["Reis","Rice"],["Hirse","Millet"],["Hafer","Oats"],["Dinkel","Spelt"],["Banane","Banana"],["Apfel","Apple"],["Birne","Pear"],["Rind","Beef"],["Lachs","Salmon"],["Ei","Egg"],["Butter","Butter"],["Frischkäse","Cream cheese"],["Pre","Formula"],
-["(für alle # Portionen)","(for all $1 portions)"],["Allergene:","Allergens:"],["Allergene","Allergens"],["(neu)","(new)"],["In den Brei","Add to purée"],["für","for"],["gut","good"],["fast","almost"],["prüfen","check"],["aus","off"],["an","on"],
+["(für alle # Portionen)","(for all $1 portions)"],["Allergene:","Allergens:"],["Allergene","Allergens"],["(neu)","(new)"],["In den Brei","Add to purée"],["⚠ Reaktion:","⚠ Reaction:"],["ist eine Reaktion notiert. Bitte nicht ohne Absprache mit der Kinderarztpraxis geben.","a reaction has been noted. Please do not give without asking your paediatrician."],["⚠ Bei","⚠ For"],["für","for"],["gut","good"],["fast","almost"],["prüfen","check"],["aus","off"],["an","on"],
 ["Brei","Purée"],["Breie","purées"],["Tage","days"],["Tagen","days"],["Tag","day"],["mit","with"],["und","and"],["ab ca.","from approx."],["ab","from"],["Datum","Date"],["gesamt","total"]
 ];
 
@@ -920,7 +920,8 @@ $("#shareBtn").onclick=()=>meal.items.length?share(mealText(meal),"Brei teilen")
 function foodListHTML(q){
   q=q.trim().toLowerCase(); const list=foods.filter(f=>!q||TR(f.name).toLowerCase().includes(q)||f.name.toLowerCase().includes(q));
   if(!list.length) return '<div class="empty">Nichts gefunden.</div>';
-  const row=f=>`<div class="food" data-id="${esc(f.id)}"><div>${esc(f.name)}${!f.custom&&!f.sid&&f.role!=="wasser"?"*":""}${f.edited?'<span class="tag">angepasst</span>':""}${["honig","zucker","salz"].includes(f.role)?'<span class="tag">meiden</span>':""}</div><div class="v">${fmt(f.kcal)} kcal</div></div>`;
+  const stA=allergenStatus(), bad=f=>(f.al||[]).filter(a=>stA[a]==="r");
+  const row=f=>`<div class="food" data-id="${esc(f.id)}"><div>${esc(f.name)}${bad(f).length?`<span class="tag" style="background:#fde2e0;color:var(--r)">⚠ Reaktion: ${bad(f).map(a=>ALN[a].split(" (")[0]).join(", ")}</span>`:""}${!f.custom&&!f.sid&&f.role!=="wasser"?"*":""}${f.edited?'<span class="tag">angepasst</span>':""}${["honig","zucker","salz"].includes(f.role)?'<span class="tag">meiden</span>':""}</div><div class="v">${fmt(f.kcal)} kcal</div></div>`;
   if(q){ const score=f=>{const n=TR(f.name).toLowerCase(); return n.startsWith(q)?0:n.split(/[\s,(-]+/).some(w=>w.startsWith(q))?1:2};
     return list.sort((a,b)=>score(a)-score(b)||TR(a.name).localeCompare(TR(b.name),cfg.lang)).map(row).join(""); }
   return CATS.map(cat=>{const it=list.filter(f=>(f.custom?"Eigene":f.cat)===cat); if(!it.length) return "";
@@ -933,7 +934,8 @@ function openPicker(){
 }
 function askGrams(f){
   if(!f) return;
-  openSheet(`<h2>${esc(f.name)}</h2><div class="note" style="margin:0 4px">${fmt(f.kcal)} kcal · ${fmt(f.fe||0,1)} mg Eisen pro 100 g</div>
+  const badA=(f.al||[]).filter(a=>allergenStatus()[a]==="r");
+  openSheet(`<h2>${esc(f.name)}</h2>${badA.length?`<div class="note" style="margin:0 4px 8px;color:var(--r);font-weight:600">⚠ Bei ${badA.map(a=>ALN[a].split(" (")[0]).join(", ")} ist eine Reaktion notiert. Bitte nicht ohne Absprache mit der Kinderarztpraxis geben.</div>`:""}<div class="note" style="margin:0 4px">${fmt(f.kcal)} kcal · ${fmt(f.fe||0,1)} mg Eisen pro 100 g</div>
    <label class="f">Menge in Gramm${meal.portions>1?` (für alle ${meal.portions} Portionen)`:""}</label><input class="f-in" id="gIn" inputmode="decimal" placeholder="z. B. 20">
    <div class="chips" style="margin-top:8px">${[5,10,20,30,50,100,200].map(g=>`<button class="chip" data-g="${g}">${g} g</button>`).join("")}</div>
    <div class="note" id="gPrev" style="margin:12px 4px 0">&nbsp;</div><div style="margin-top:12px"><button class="btn primary" id="gOk">Hinzufügen</button></div>`);
@@ -1233,7 +1235,7 @@ function showSub(k){ document.querySelectorAll("#rSeg button").forEach(b=>b.clas
 
 // ---------- Wochenplan ----------
 function weekSlots(){ const age=ageMonths(); return planSlots(age===null?7:age).map(s=>s.slot).sort((a,b)=>["Mittag","Nachmittag","Abend"].indexOf(a)-["Mittag","Nachmittag","Abend"].indexOf(b)); }
-function candidates(slot){ const age=ageMonths(); return RECIPES.filter(r=>SLOTTYPE[slot].includes(r[2])&&recipeOk(r,{type:"all",age:true,veg:plan?.veg,safe:plan?.safe,q:""})&&(r[2]!=="frei"||(age!==null&&age>=10))); }
+function candidates(slot){ const age=ageMonths(); return RECIPES.filter(r=>SLOTTYPE[slot].includes(r[2])&&recipeOk(r,{type:"all",age:true,veg:plan?.veg,safe:plan?.safe,q:""})&&!rAllergens(r).some(a=>allergenStatus()[a]==="r")&&(r[2]!=="frei"||(age!==null&&age>=10))); }
 function pick(slot,avoid){ const c=candidates(slot); if(!c.length) return null; const pool=c.filter(r=>!avoid.includes(r[0])); const src=pool.length?pool:c; return src[Math.floor(Math.random()*src.length)][0]; }
 function makePlan(opts){
   plan={start:today(),veg:!!opts.veg||kid.diet==="veg",safe:!!opts.safe,days:[]};
