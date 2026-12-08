@@ -365,7 +365,7 @@ const RECIPES=[
 ["r20","Hirse-Milchbrei mit Birne","milch",7,[["vollmilch",200],["hirse",20],["birne",20]],""],
 ["r21","Griessbrei mit Banane","milch",7,[["vollmilch",200],["griess",20],["banane",20]],""],
 ["r22","Dinkel-Milchbrei mit Heidelbeeren","milch",7,[["vollmilch",200],["dinkel",20],["heidel",20]],""],
-["r23","Pre-Hirsebrei mit Mango","milch",6,[["pre",200],["hirse",20],["mangomus",20]],"Mit Säuglingsanfangsnahrung oder Muttermilch: ab dem 6. Monat möglich. Vollmilch im Brei erst ab dem 7. Monat."],
+["r23","Pre-Hirsebrei mit Mango","milch",6,[["pre",200],["hirse",20],["mangomus",20]],"Mit Säuglingsanfangsnahrung oder Muttermilch: ab dem 6. Monat möglich."],
 ["r24","Reisflocken-Milchbrei mit Pfirsich","milch",7,[["vollmilch",200],["reisfl",20],["pfirsich",20]],"Glutenfrei."],
 ["r25","Hafer-Birne","go",7,[["hafer",20],["wasser",90],["birne",100],["rapsoel",5]],""],
 ["r26","Hirse-Apfel","go",7,[["hirse",20],["wasser",90],["apfel",100],["rapsoel",5]],"Apfel kurz dünsten, dann wird er bekömmlicher."],
@@ -468,14 +468,275 @@ const W_AT=[["Quark nature","Topfen"],["Quark","Topfen"],["Blumenkohl","Karfiol"
 COUNTRIES.de.words=W_DE.map(([a,b])=>[new RegExp(a,"g"),b]);
 COUNTRIES.at.words=W_AT.map(([a,b])=>[new RegExp(a,"g"),b]);
 const detectCountry=()=>{const l=(navigator.languages||[navigator.language||""]).join(",");return /-AT/i.test(l)?"at":/-DE/i.test(l)?"de":"ch"};
-let cfg=load("bc_cfg",null); if(!cfg){cfg={country:detectCountry(),lang:"de"}; store("bc_cfg",cfg);}
+let cfg=load("bc_cfg",null); if(!cfg){cfg={country:detectCountry(),lang:/^de/i.test(navigator.language||"de")?"de":"en"}; store("bc_cfg",cfg);} if(!cfg.lang) cfg.lang="de";
 const CC=()=>COUNTRIES[cfg.country]||COUNTRIES.ch;
 const L=t=>{t=String(t??""); for(const [re,b] of CC().words) t=t.replace(re,b); return t};
+const EN_PAIRS=[
+// --- App / Navigation
+["Brei-Check","Brei-Check"],
+["Ist mein Brei gut zusammengesetzt?","Is my baby purée well balanced?"],
+["Welcher Brei?","Which purée?"],
+["Portionen","Portions"],["Portion","portion"],
+["Mengen mitrechnen","Scale amounts"],
+["Gesamt","Total"],
+["Eiweiss (g)","Protein (g)"],["Eiweiss","Protein"],
+["Kohlenhydrate (g)","Carbohydrates (g)"],["Kohlenhydr.","Carbs"],
+["Fett (g)","Fat (g)"],["Fett","Fat"],
+["Eisen (mg)","Iron (mg)"],["Eisen","Iron"],
+["Vitamin C (mg)","Vitamin C (mg)"],
+["Kalorien (kcal)","Calories (kcal)"],
+["Menge in Gramm","Amount in grams"],["Menge","Amount"],
+["+ Zutat hinzufügen","+ Add ingredient"],["Zutat hinzufügen","Add ingredient"],
+["Grundrezept laden","Load basic recipe"],
+["Gefüttert eintragen","Log feeding"],
+["Speichern","Save"],["Teilen","Share"],["Neu","New"],
+["Einträge entstehen über „Gefüttert eintragen“ beim Brei oder über den Vorrat. Werte sind an die gegessene Menge angepasst.","Entries are created with “Log feeding” on the purée tab or from the freezer stock. Values are adjusted to the amount eaten."],
+["Rezeptbuch","Recipe book"],["Wochenplan teilen","Share week plan"],["Wochenplan","Week plan"],
+["Meine & Vorrat","Mine & stock"],
+["Vorrat im Gefrierfach","Freezer stock"],
+["Meine gespeicherten Breie","My saved purées"],
+["Allergene einführen (14 deklarationspflichtige Allergene)","Introducing allergens (14 major allergens)"],
+["Übersicht teilen (Partner, Grosseltern, Kita)","Share overview (partner, grandparents, daycare)"],
+["Übersicht teilen","Share overview"],
+["Daten sichern","Back up data"],["Daten wiederherstellen","Restore data"],["Wiederherstellen","Restore"],
+["+ Eigenes Lebensmittel anlegen","+ Add your own food"],
+["Bei Fertigprodukten (Mus, Milchnahrung, Joghurt) weichen Marken ab: Tippe auf ein Lebensmittel und trage die Werte von der Packung ein.","Ready-made products (fruit purée, formula, yoghurt) vary by brand: tap a food and enter the values from the package."],
+["Standardwerte wiederherstellen? Eigene Lebensmittel bleiben erhalten.","Restore default values? Your own foods are kept."],
+["Standardwerte wiederherstellen","Restore default values"],
+["Tagebuch","Diary"],["Rezepte","Recipes"],["Kind","Child"],["Lebensmittel suchen…","Search foods…"],["Lebensmittel","Foods"],
+["Weniger","Less"],["Mehr","More"],["Vortag","Previous day"],["Nächster Tag","Next day"],
+["Rezept oder Zutat suchen…","Search recipe or ingredient…"],
+["Suchen, z. B. Kürbis","Search, e.g. pumpkin"],
+// --- Land / Sprache
+["Land","Country"],["Sprache","Language"],
+["Bestimmt Empfehlungen, Notrufnummern, Begriffe und Zahlenformat.","Sets the guidelines, emergency numbers, terms and number format."],
+["Schweiz","Switzerland"],["Deutschland","Germany"],["Österreich","Austria"],
+// --- Kategorien, Rollen, Allergene
+["Fleisch, Fisch & Ei","Meat, fish & egg"],["Fette & Sonstiges","Fats & other"],["Eigene","Own"],
+["Kartoffel, Teigwaren, Reis","Potato, pasta, rice"],["Kartoffel/Teigwaren/Reis","Potato/pasta/rice"],
+["Getreideflocken","Cereal flakes"],["Vitamin-C-Saft","Vitamin C juice"],["Joghurt, Quark","Yoghurt, quark"],
+["Fleisch oder Fisch","Meat or fish"],["Fleisch, Fisch","Meat, fish"],["Ei, Hülsenfrüchte","Egg, legumes"],["Butter, andere Fette","Butter, other fats"],
+["Nussmus","Nut butter"],["Sonstiges","Other"],
+["Gluten (Weizen, Hafer, Dinkel …)","Gluten (wheat, oats, spelt …)"],["Schalenfrüchte (Nüsse)","Tree nuts"],["Schalenfrüchte","Tree nuts"],
+["Erdnuss","Peanut"],["Krebstiere","Crustaceans"],["Weichtiere","Molluscs"],["Sellerie","Celery"],["Senf","Mustard"],["Lupine","Lupin"],["Sulfite","Sulphites"],["Sesam","Sesame"],["Soja","Soy"],
+// --- Lebensmittel (lang vor kurz)
+["Haferflocken, kernig","Rolled oats, coarse"],["Haferflocken","Oat flakes"],["Hirseflocken","Millet flakes"],["Dinkelflocken","Spelt flakes"],["Reisflocken","Rice flakes"],
+["Hartweizengriess","Durum semolina"],["Maisgriess (Polenta), trocken","Cornmeal (polenta), dry"],["Maisgriess","Cornmeal"],["Zwieback","Rusk"],["Vollkornbrot","Wholegrain bread"],
+["Kartoffel, gedämpft","Potato, steamed"],["Süsskartoffel, gedämpft","Sweet potato, steamed"],["Teigwaren, gekocht","Pasta, cooked"],["Reis, gekocht","Rice, cooked"],["Couscous, gekocht","Couscous, cooked"],["Hirse, gekocht","Millet, cooked"],["Quinoa, gekocht","Quinoa, cooked"],
+["Apfelmus, ungezuckert","Apple purée, unsweetened"],["Mangomus, ungezuckert","Mango purée, unsweetened"],["Apfelmus","Apple purée"],["Mangomus","Mango purée"],
+["Heidelbeeren","Blueberries"],["Heidelbeere","Blueberry"],["Erdbeeren","Strawberries"],["Himbeeren","Raspberries"],["Pfirsich","Peach"],["Aprikose","Apricot"],["Zwetschge","Plum"],["Honigmelone","Honeydew melon"],
+["Orangensaft (Vitamin-C-Saft)","Orange juice (vitamin C juice)"],["Orangensaft","Orange juice"],
+["Karotte, gedämpft","Carrot, steamed"],["Pastinake, gekocht","Parsnip, cooked"],["Kürbis Hokkaido, gedämpft","Hokkaido pumpkin, steamed"],["Kürbis (z. B. Butternut), gedämpft","Squash (e.g. butternut), steamed"],
+["Zucchetti, gedämpft","Courgette, steamed"],["Broccoli, gedämpft","Broccoli, steamed"],["Blumenkohl, gedämpft","Cauliflower, steamed"],["Fenchel, gedämpft","Fennel, steamed"],["Kohlrabi, gedämpft","Kohlrabi, steamed"],["Erbsen, gedämpft","Peas, steamed"],["Spinat, gedämpft","Spinach, steamed"],["Peperoni rot, gedünstet","Red pepper, braised"],["Peperoni rot","Red pepper"],["Mais, gedämpft","Sweetcorn, steamed"],["Randen, gedämpft","Beetroot, steamed"],
+["Säuglingsanfangsnahrung (Pre), zubereitet","Infant formula (first milk), prepared"],["Säuglingsanfangsnahrung","Infant formula"],
+["Joghurt nature, mager","Plain yoghurt, low fat"],["Rahmjoghurt nature","Plain cream yoghurt"],["Joghurt nature","Plain yoghurt"],["Quark nature, halbfett","Plain quark, half fat"],["Quark nature","Plain quark"],["Frischkäse nature","Plain cream cheese"],["Sojajoghurt nature","Plain soy yoghurt"],
+["Rind, mager, gekocht","Beef, lean, cooked"],["Pouletbrust, gegart","Chicken breast, cooked"],["Trutenbrust, gegart","Turkey breast, cooked"],["Schweinsfilet, gegart","Pork fillet, cooked"],["Lachs, gedämpft","Salmon, steamed"],["Forelle, gekocht","Trout, cooked"],["Ei, hart gekocht","Egg, hard-boiled"],["Rote Linsen, gekocht","Red lentils, cooked"],["Kichererbsen, gekocht","Chickpeas, cooked"],["Tofu nature","Plain tofu"],
+["Erdnussbutter","Peanut butter"],["Mandelmus","Almond butter"],["Sesammus (Tahin)","Sesame paste (tahini)"],
+["Pouletbrust","Chicken breast"],["Trutenbrust","Turkey breast"],["Schweinsfilet","Pork fillet"],["Rote Linsen","Red lentils"],["Kichererbsen","Chickpeas"],["Süsskartoffel","Sweet potato"],["Seelachs","Coley"],["Forelle","Trout"],
+["Muttermilch","Breast milk"],["Vollmilch","Whole milk"],["Rapsöl","Rapeseed oil"],
+// --- Rezepte
+["Karotte-Kartoffel-Rind (Klassiker)","Carrot, potato & beef (classic)"],["Kürbis-Kartoffel-Trute","Pumpkin, potato & turkey"],["Pastinake-Kartoffel-Rind mit Mango","Parsnip, potato & beef with mango"],["Zucchetti-Hirse-Poulet","Courgette, millet & chicken"],["Broccoli-Kartoffel-Rind","Broccoli, potato & beef"],["Blumenkohl-Kartoffel-Lachs","Cauliflower, potato & salmon"],["Fenchel-Kartoffel-Seelachs","Fennel, potato & coley"],["Karotte-Süsskartoffel-Schwein","Carrot, sweet potato & pork"],["Kohlrabi-Teigwaren-Rind","Kohlrabi, pasta & beef"],["Erbsen-Karotte-Rind","Peas, carrot & beef"],["Butternut-Quinoa-Trute","Butternut, quinoa & turkey"],["Peperoni-Reis-Rind","Pepper, rice & beef"],["Kürbis-Kartoffel-Hafer","Pumpkin, potato & oats"],["Broccoli-Kartoffel-Hirse","Broccoli, potato & millet"],["Pastinake-Kartoffel-Hirse","Parsnip, potato & millet"],["Blumenkohl-Kartoffel-Hafer","Cauliflower, potato & oats"],["Zucchetti-Hirse-Brei","Courgette & millet purée"],["Peperoni-Süsskartoffel-Dinkel","Pepper, sweet potato & spelt"],["Haferbrei mit Apfel","Oat porridge with apple"],["Hirse-Milchbrei mit Birne","Millet milk porridge with pear"],["Griessbrei mit Banane","Semolina porridge with banana"],["Dinkel-Milchbrei mit Heidelbeeren","Spelt milk porridge with blueberries"],["Pre-Hirsebrei mit Mango","Formula millet porridge with mango"],["Reisflocken-Milchbrei mit Pfirsich","Rice milk porridge with peach"],["Hafer-Birne","Oats & pear"],["Hirse-Apfel","Millet & apple"],["Dinkel-Pfirsich","Spelt & peach"],["Reisflocken-Banane-Heidelbeere","Rice, banana & blueberry"],["Hirse-Erdbeer-Banane","Millet, strawberry & banana"],["Hafer-Mango","Oats & mango"],["Hafer-Aprikose","Oats & apricot"],["Rührei mit Broccoli und Kartoffel","Scrambled egg with broccoli and potato"],["Lachs-Kartoffel-Stampf mit Erbsen","Salmon & potato mash with peas"],["Mildes Linsen-Dal mit Reis","Mild lentil dal with rice"],["Joghurt mit Haferflocken und Beeren","Yoghurt with oats and berries"],["Kichererbsen-Gemüse-Stampf","Chickpea & vegetable mash"],["Teigwaren mit Tomatensauce und Gehacktem","Pasta with tomato sauce and minced meat"],
+["Der Startbrei. Erst nur Karotte, dann Kartoffel, dann Fleisch dazu.","The first purée. Start with carrot only, then add potato, then meat."],
+["Hokkaido muss nicht geschält werden.","Hokkaido pumpkin does not need peeling."],
+["Mango liefert das Vitamin C statt Saft.","Mango provides the vitamin C instead of juice."],
+["Hirse sehr weich kochen.","Cook the millet very soft."],
+["Brokkoli bringt selbst viel Vitamin C mit.","Broccoli brings plenty of vitamin C itself."],
+["Fisch ein- bis zweimal pro Woche statt Fleisch. Gräten gründlich entfernen.","Fish once or twice a week instead of meat. Remove all bones carefully."],
+["Kohlrabi hat viel Vitamin C.","Kohlrabi is rich in vitamin C."],
+["Erbsen gut pürieren, die Schalen sind faserig.","Purée the peas well, the skins are fibrous."],
+["Quinoa vor dem Kochen heiss abspülen.","Rinse quinoa with hot water before cooking."],
+["Peperoni nach dem Garen häuten, dann wird es feiner.","Peel the pepper after cooking for a smoother purée."],
+["Ohne Fleisch ist der Vitamin-C-Saft wichtig für das Eisen.","Without meat, the vitamin C juice matters for iron uptake."],
+["Hirse ist besonders eisenreich.","Millet is particularly rich in iron."],
+["Milch kurz aufkochen, Flocken einrühren, quellen lassen.","Bring the milk to the boil, stir in the flakes, let them swell."],
+["Mit Säuglingsanfangsnahrung oder Muttermilch: ab dem 6. Monat möglich.","With infant formula or breast milk: possible from month 6."],
+["Glutenfrei.","Gluten-free."],
+["Apfel kurz dünsten, dann wird er bekömmlicher.","Briefly steam the apple to make it easier to digest."],
+["Ei immer vollständig durchgaren.","Always cook egg all the way through."],
+["Rote Linsen zerfallen beim Kochen fast von selbst.","Red lentils almost fall apart by themselves when cooked."],
+["Ohne Salz kochen, für die Familie danach würzen.","Cook without salt, season the family portion afterwards."],
+// --- Breitypen
+["Gemüse-Kartoffel-Getreide (vegetarisch)","Vegetable, potato & cereal (vegetarian)"],
+["Gemüse-Kartoffel-Fleisch-Brei","Vegetable, potato & meat purée"],["Getreide-Obst-Brei","Cereal & fruit purée"],["Milch-Getreide-Brei","Milk & cereal porridge"],
+["Gemüse-Kartoffel-Fleisch","Vegetable, potato & meat"],["Gemüse-Fleisch","Vegetable & meat"],["Milch-Getreide","Milk & cereal"],["Getreide-Obst","Cereal & fruit"],
+["Ab 10 Monaten","From 10 months"],["Automatisch","Automatic"],["Frei","Free"],["vegetarisch","vegetarian"],["Vegetarisch","Vegetarian"],
+// --- Länder-Texte CH
+["Die Regeln folgen den Empfehlungen des BLV und der SGE zur Ernährung von Säuglingen. Die Grammangaben sind Richtmengen aus gängigen Grundrezepten, da das BLV keine Mengen vorgibt. Nährwerte aus der Schweizer Nährwertdatenbank (BLV). Orientierung, keine medizinische Beratung.","The rules follow the infant feeding recommendations of the Swiss FSVO (BLV) and the Swiss Society for Nutrition (SGE). Gram amounts are guide values from common basic recipes, as the FSVO does not specify amounts. Nutrient values from the Swiss Food Composition Database (FSVO). For guidance only, not medical advice."],
+["Regeln nach BLV/SGE","rules based on FSVO/SGE"],
+["Laut BLV: Gemüse- und Fleischbreie höchstens 2 Monate einfrieren, keine Milchbreie. Kurz vor dem Essen erwärmen, gut umrühren, Temperatur prüfen. Aufgetautes nie wieder einfrieren.","According to the FSVO: freeze vegetable and meat purées for at most 2 months, never milk purées. Warm shortly before eating, stir well, check the temperature. Never refreeze thawed food."],
+["Breie mit Milch sollte man laut BLV nicht einfrieren. Im Kühlschrank höchstens 48 Stunden.","According to the FSVO, purées with milk should not be frozen. Keep them in the fridge for at most 48 hours."],
+["Länger als 2 Monate eingefroren. Das BLV empfiehlt höchstens 2 Monate.","Frozen for more than 2 months. The FSVO recommends at most 2 months."],
+["Neue Allergene einzeln einführen und ein paar Tage beobachten. Bei Unsicherheit oder bekannter Allergie in der Familie vorher mit der Kinderarztpraxis sprechen.","Introduce new allergens one at a time and watch for a few days. If unsure, or if allergies run in the family, talk to your paediatrician first."],
+["Das BLV empfiehlt im ersten Lebensjahr täglich Vitamin-D-Tropfen.","The FSVO recommends daily vitamin D drops in the first year."],
+["Bei Atemnot, starker Schwellung oder Kreislaufproblemen sofort die Sanität rufen:","For breathing problems, severe swelling or circulatory problems call an ambulance immediately:"],
+["Bei Verdacht auf Vergiftung: Tox Info Suisse","Suspected poisoning: Tox Info Suisse"],
+["Werte pro 100 g aus der Schweizer Nährwertdatenbank V7.1 des BLV (naehrwertdaten.ch). Mit * markierte Lebensmittel fehlen dort, ihre Werte sind Richtwerte.","Values per 100 g from the Swiss Food Composition Database V7.1 of the FSVO (naehrwertdaten.ch). Foods marked * are not in the database; their values are estimates."],
+["Dazu weiter Milchmahlzeiten (Stillen oder Schoppen). Laut BLV bis 8 Monate 2 bis 3, mit 9 bis 11 Monaten 3 bis 4 Beikostmahlzeiten pro Tag. Ab drei Breimahlzeiten etwa 2 dl Wasser zusätzlich anbieten.","Keep up milk feeds (breast or bottle). The FSVO suggests 2 to 3 solid meals a day up to 8 months and 3 to 4 at 9 to 11 months. From three purée meals a day, offer about 200 ml of water as well."],
+["Ab etwa 10 Monaten kann dein Kind schrittweise am Familienessen teilnehmen (laut BLV ab 10 bis 12 Monaten).","From about 10 months your child can gradually join family meals (FSVO: from 10 to 12 months)."],
+["In der Schweiz empfohlen: kleine Mengen Vollmilch im Brei erst ab dem 7. Monat. Vorher Muttermilch oder Säuglingsanfangsnahrung nehmen","Swiss recommendation: small amounts of whole milk in purée only from month 7. Before that use breast milk or infant formula"],
+["Kleine Mengen Joghurt im Brei empfiehlt das BLV erst ab dem 7. Monat","The FSVO recommends small amounts of yoghurt in purée only from month 7"],
+["Quark, Frischkäse und Käse laut BLV erst nach dem 1. Lebensjahr","According to the FSVO, quark, cream cheese and cheese only after the first year"],
+["Das BLV empfiehlt ab dem 7. Monat regelmässig kleine Mengen Fleisch wegen des Eisens. Vegetarisch ernährte Babys: Eisen mit Kinderärztin oder Mütter- und Väterberatung besprechen","From month 7 the FSVO recommends small amounts of meat regularly because of iron. For vegetarian babies, discuss iron with your paediatrician or parent counselling service"],
+// --- DE
+["Die Regeln folgen dem Ernährungsplan für das 1. Lebensjahr des Netzwerks Gesund ins Leben. Die Grammangaben sind Richtmengen aus den dortigen Grundrezepten. Nährwerte aus der Schweizer Nährwertdatenbank (BLV), die Werte sind für Grundzutaten mit deutschen Tabellen vergleichbar. Orientierung, keine medizinische Beratung.","The rules follow the first-year feeding plan of the German network Gesund ins Leben. Gram amounts are guide values from its basic recipes. Nutrient values from the Swiss Food Composition Database (FSVO), comparable to German tables for basic ingredients. For guidance only, not medical advice."],
+["Regeln nach Netzwerk Gesund ins Leben","rules based on Gesund ins Leben"],
+["Selbst gekochten Gemüse-Fleisch-Brei portionsweise einfrieren und innerhalb von etwa 2 Monaten aufbrauchen. Milchbreie frisch zubereiten. Kurz vor dem Essen erwärmen, gut umrühren, Temperatur prüfen. Aufgetautes nie wieder einfrieren.","Freeze home-made vegetable and meat purée in portions and use it within about 2 months. Make milk purées fresh. Warm shortly before eating, stir well, check the temperature. Never refreeze thawed food."],
+["Milchbreie besser frisch zubereiten und nicht einfrieren.","Milk purées are best made fresh and not frozen."],
+["Länger als 2 Monate eingefroren. Besser bald aufbrauchen oder entsorgen.","Frozen for more than 2 months. Use soon or discard."],
+["Im ersten Lebensjahr wird Vitamin D empfohlen (meist als Tablette mit Fluorid, Absprache mit der Kinderarztpraxis).","Vitamin D is recommended in the first year (usually as a tablet with fluoride, ask your paediatrician)."],
+["Bei Atemnot, starker Schwellung oder Kreislaufproblemen sofort den Notruf","For breathing problems, severe swelling or circulatory problems immediately call"],
+["wählen. Bei Verdacht auf Vergiftung: Giftnotruf deines Bundeslandes, z. B. Berlin",". Suspected poisoning: the poison centre of your state, e.g. Berlin"],
+["Werte pro 100 g aus der Schweizer Nährwertdatenbank V7.1 des BLV (naehrwertdaten.ch), für Grundzutaten mit deutschen Werten vergleichbar. Mit * markierte Lebensmittel fehlen dort, ihre Werte sind Richtwerte.","Values per 100 g from the Swiss Food Composition Database V7.1 of the FSVO (naehrwertdaten.ch), comparable to German values for basic ingredients. Foods marked * are not in the database; their values are estimates."],
+["Dazu weiter Milchmahlzeiten (Stillen oder Fläschchen). Nach dem Ernährungsplan ersetzt etwa jeden Monat ein Brei eine Milchmahlzeit: zuerst mittags, dann abends, dann nachmittags. Ab dem dritten Brei zusätzlich Wasser aus dem Becher anbieten.","Keep up milk feeds (breast or bottle). In the feeding plan, about once a month a purée replaces a milk feed: first at lunch, then in the evening, then in the afternoon. From the third purée, also offer water from a cup."],
+["Gegen Ende des 1. Lebensjahres kann dein Kind schrittweise am Familienessen teilnehmen.","Towards the end of the first year your child can gradually join family meals."],
+["Vollmilch im Milch-Getreide-Brei laut Netzwerk Gesund ins Leben ab etwa dem 6. Monat (bis 200 ml am Tag). Vorher Muttermilch oder Säuglingsmilch nehmen","Gesund ins Leben: whole milk in milk & cereal porridge from about month 6 (up to 200 ml a day). Before that use breast milk or formula"],
+["Joghurt statt Milch im Brei erst ab etwa dem 6. Monat","Yoghurt instead of milk in purée only from about month 6"],
+["Quark und andere Milchprodukte als Extra im 1. Lebensjahr laut Netzwerk Gesund ins Leben noch nicht","Gesund ins Leben: no quark or other dairy extras in the first year"],
+["Fleisch liefert gut verfügbares Eisen und gehört laut Ernährungsplan regelmässig in den Mittagsbrei. Bei vegetarischem Brei eisenreiche Flocken und Vitamin C kombinieren und mit der Kinderarztpraxis sprechen","Meat provides well-absorbed iron and belongs in the lunch purée regularly according to the feeding plan. For vegetarian purées combine iron-rich flakes with vitamin C and talk to your paediatrician"],
+// --- AT
+["Die Regeln folgen den Österreichischen Beikostempfehlungen (Richtig essen von Anfang an). Die Grammangaben sind Richtmengen aus gängigen Grundrezepten. Nährwerte aus der Schweizer Nährwertdatenbank (BLV), für Grundzutaten mit österreichischen Werten vergleichbar. Orientierung, keine medizinische Beratung.","The rules follow the Austrian complementary feeding recommendations (Richtig essen von Anfang an). Gram amounts are guide values from common basic recipes. Nutrient values from the Swiss Food Composition Database (FSVO), comparable to Austrian values for basic ingredients. For guidance only, not medical advice."],
+["Regeln nach Richtig essen von Anfang an","rules based on Richtig essen von Anfang an"],
+["Im ersten Lebensjahr wird Vitamin D empfohlen (Absprache mit der Kinderarztpraxis).","Vitamin D is recommended in the first year (ask your paediatrician)."],
+["Bei Atemnot, starker Schwellung oder Kreislaufproblemen sofort die Rettung rufen:","For breathing problems, severe swelling or circulatory problems call an ambulance immediately:"],
+["Bei Verdacht auf Vergiftung: Vergiftungsinformationszentrale","Suspected poisoning: Poison Information Centre"],
+["Werte pro 100 g aus der Schweizer Nährwertdatenbank V7.1 des BLV (naehrwertdaten.ch), für Grundzutaten mit österreichischen Werten vergleichbar. Mit * markierte Lebensmittel fehlen dort, ihre Werte sind Richtwerte.","Values per 100 g from the Swiss Food Composition Database V7.1 of the FSVO (naehrwertdaten.ch), comparable to Austrian values for basic ingredients. Foods marked * are not in the database; their values are estimates."],
+["Dazu weiter Milchmahlzeiten (Stillen oder Fläschchen). Etwa jeden Monat ersetzt ein Brei eine Milchmahlzeit. Ab dem dritten Brei zusätzlich Wasser aus dem Becher anbieten.","Keep up milk feeds (breast or bottle). About once a month a purée replaces a milk feed. From the third purée, also offer water from a cup."],
+["Kuhmilch laut Österreichischen Beikostempfehlungen erst ab dem 6. Monat und nur in kleinen Mengen im Brei. Vorher Muttermilch oder Säuglingsnahrung nehmen","Austrian recommendations: cow's milk only from month 6 and only in small amounts in purée. Before that use breast milk or formula"],
+["Joghurt im Brei erst ab dem 6. Monat und in kleinen Mengen","Yoghurt in purée only from month 6 and in small amounts"],
+["Topfen und Frischkäse sind sehr eiweissreich und im 1. Lebensjahr besser noch nicht","Quark and cream cheese are very high in protein, better avoided in the first year"],
+["Fleisch liefert gut verfügbares Eisen und gehört regelmässig in den Mittagsbrei. Bei vegetarischem Brei eisenreiche Flocken und Vitamin C kombinieren und mit der Kinderarztpraxis sprechen","Meat provides well-absorbed iron and belongs in the lunch purée regularly. For vegetarian purées combine iron-rich flakes with vitamin C and talk to your paediatrician"],
+// --- Brei-Check Auswertung
+["(etwas wenig)","(a bit low)"],["(etwas viel)","(a bit high)"],
+["Auf # g erhöhen","Increase to $1 g"],["Auf # g senken","Reduce to $1 g"],
+[". Rapsöl ist wegen der Fettsäuren besser als Butter",". Rapeseed oil is better than butter because of its fatty acids"],
+["Fett gehört in den Brei, z. B. 1 EL Rapsöl. Es liefert Energie und hilft, Vitamine aufzunehmen","Fat belongs in the purée, e.g. 1 tbsp rapeseed oil. It provides energy and helps absorb vitamins"],
+["Fett gehört in den Brei, z. B. 1 TL Rapsöl. Es liefert Energie und hilft, Vitamine aufzunehmen","Fat belongs in the purée, e.g. 1 tsp rapeseed oil. It provides energy and helps absorb vitamins"],
+[" Milch. Joghurt und Quark haben deutlich mehr Eiweiss"," milk. Yoghurt and quark contain much more protein"],
+["Gut für die Eisenaufnahme","Good for iron absorption"],
+["Etwas Vitamin-C-reiches Obst oder Saft verbessert die Eisenaufnahme","Some vitamin C rich fruit or juice improves iron absorption"],
+[", ohne Fleisch besonders wichtig",", especially important without meat"],
+[". Fischbrei hat weniger Eisen, liefert dafür wertvolle Fettsäuren. Ein- bis zweimal pro Woche statt Fleisch ist ideal",". Fish purée has less iron but provides valuable fatty acids. Once or twice a week instead of meat is ideal"],
+[". Eisenreicher wird es mit Fleisch, Hirse, Haferflocken oder Linsen",". Add meat, millet, oats or lentils for more iron"],
+["Deutlich mehr als das Grundrezept (# g). Stimmt die Zahl der Portionen?","Much more than the basic recipe ($1 g). Is the number of portions right?"],
+["Dieser Brei kommt meist ab etwa # Monaten dazu","This purée is usually added from about $1 months"],
+["Grundrezept ca.","Basic recipe approx."],["Grundrezept","Basic recipe"],
+["Durch Pre ersetzen","Replace with formula"],["Entfernen","Remove"],
+["Im ersten Lebensjahr keinen Honig geben (Gefahr von Säuglingsbotulismus)","No honey in the first year (risk of infant botulism)"],
+["Babybrei braucht keinen Zucker","Baby purée needs no sugar"],
+["Kein Salz an Babybrei, die Nieren sind noch nicht so weit","No salt in baby purée, the kidneys are not ready yet"],
+["Für dieses Allergen ist eine Reaktion notiert","A reaction to this allergen has been noted"],
+["Mehrere neue Allergene auf einmal. Besser einzeln einführen, damit sich Reaktionen zuordnen lassen","Several new allergens at once. Better introduce them one at a time so reactions can be traced"],
+["Nach dem Essen unter „Kind“ eintragen, wie es vertragen wurde","After eating, note under “Child” how it was tolerated"],
+["Neu für dein Kind:","New for your child:"],
+["Passt gut","Looks good"],["Entspricht dem Grundrezept","Matches the basic recipe"],["Fast gut","Almost good"],["Ein paar Punkte anschauen","A few points to check"],["Bitte prüfen","Please check"],["Mindestens ein wichtiger Punkt","At least one important point"],
+["Noch kein Brei","No purée yet"],["Unten Zutaten hinzufügen, Grundrezept laden oder Rezept wählen","Add ingredients below, load a basic recipe or choose a recipe"],
+["Erkannt:","Detected:"],["Ohne Breityp nur allgemeine Prüfung","Without a purée type, only general checks"],
+["Portion angepasst","portion adjusted"],
+["Übernommen","Applied"],["Vorschläge übernommen","Suggestions applied"],["Alle Vorschläge übernehmen","Apply all suggestions"],
+["Zutaten werden beim Ändern der Portionen hochgerechnet","Ingredients are scaled when you change the portions"],
+["Zutaten bleiben, die Gesamtmenge wird auf die Portionen verteilt","Ingredients stay the same, the total is split into portions"],
+["Grundrezept geladen","Basic recipe loaded"],
+["Aktuellen Brei durch das Rezept ersetzen?","Replace the current purée with this recipe?"],["Aktuellen Brei ersetzen?","Replace the current purée?"],["Ersetzen","Replace"],
+["Aktuellen Brei leeren?","Clear the current purée?"],["Leeren","Clear"],
+["Erst Zutaten hinzufügen","Add ingredients first"],
+["z. B. Kürbis-Rind-Brei","e.g. pumpkin & beef purée"],
+["Brei vom","Purée from"],
+["Gespeichert und im Vorrat","Saved and added to stock"],["Gespeichert","Saved"],
+["Zutaten:","Ingredients:"],["Pro Portion (von","Per portion (of"],["Pro Portion","Per portion"],["Topf gesamt:","Whole pot:"],
+["🟢 passt gut","🟢 looks good"],["🟡 fast gut","🟡 almost good"],["🔴 bitte prüfen","🔴 please check"],
+["Kopiert","Copied"],["Text markiert, jetzt kopieren","Text selected, copy it now"],["Kopieren","Copy"],
+["Brei teilen","Share purée"],["Brei speichern","Save purée"],
+["Bitte Gramm eingeben","Please enter grams"],["Hinzufügen","Add"],["hinzugefügt","added"],
+["mg Eisen pro 100 g","mg iron per 100 g"],
+["Löschen","Delete"],["Geladen","Loaded"],["Laden","Load"],
+["Einfrieren (höchstens 2 Monate)","Freeze (at most 2 months)"],["Einfrieren","Freeze"],["(höchstens 2 Monate)","(at most 2 months)"],
+["So geht's","How it works"],
+["Füge Zutaten mit Grammangaben hinzu, lade ein Grundrezept oder wähle ein Rezept. Die Ampel zeigt dir dann, ob der Brei gut zusammengesetzt ist.","Add ingredients with their weight in grams, load a basic recipe or choose a recipe. The traffic light then shows whether the purée is well balanced."],
+["Rezept auswählen","Choose a recipe"],
+["Richtmengen für eine Portion nach gängigen Grundrezepten,","Guide amounts for one portion from common basic recipes,"],
+["Danach kannst du Zutaten tauschen und die Portionen erhöhen.","Afterwards you can swap ingredients and increase the portions."],
+["Name","Name"],
+// --- Kind
+["Mädchen","Girl"],["Junge","Boy"],["Mein Kind","My child"],["Unser Kind","Our child"],["dein Kind","your child"],
+["Aktiv: Gewicht passt zum Durchschnitt, Portionen bleiben ×1","On: weight is average, portions stay ×1"],["Aktiv: Rezepte und Brei-Check","On: recipes and Brei-Check"],["Aus: Grundrezept-Mengen","Off: basic recipe amounts"],
+["noch nicht gegeben","not given yet"],["verträgt","tolerated"],["Reaktion","reaction"],["offen","open"],
+["keine Angabe","not specified"],["mit Fleisch/Fisch","with meat/fish"],
+["Gewicht bitte in kg, z. B. 7.8","Weight in kg please, e.g. 7.8"],["Grösse bitte in cm, z. B. 68","Length in cm please, e.g. 68"],
+["Gewicht oder Grösse eingeben","Enter weight or length"],["Gewicht bitte in kg","Weight in kg please"],["Grösse bitte in cm","Length in cm please"],
+["Eingetragen","Logged"],["z. B. Rührei","e.g. scrambled egg"],["z. B. Rötung am Mund nach 1 Std.","e.g. redness around the mouth after 1 hr"],
+["gut vertragen","tolerated well"],["leichte Reaktion","mild reaction"],["deutliche Reaktion","clear reaction"],["Gut vertragen","Tolerated well"],["Leichte Reaktion","Mild reaction"],["Deutliche Reaktion","Clear reaction"],
+["Eintrag löschen?","Delete entry?"],["Eintrag löschen","Delete entry"],
+["Bei deutlicher Reaktion bitte die Kinderarztpraxis kontaktieren","In case of a clear reaction please contact your paediatrician"],
+["⛔ BITTE NICHT GEBEN (Reaktion beobachtet):","⛔ PLEASE DO NOT GIVE (reaction observed):"],["✅ Wird vertragen:","✅ Tolerated:"],["❔ Noch nicht eingeführt (bitte nicht ohne Absprache geben):","❔ Not introduced yet (please do not give without asking):"],["🥣 Lieblingsbreie:","🥣 Favourite purées:"],
+["Essen-Übersicht vom","food overview from"],
+["Portionen ans Kind anpassen","Adapt portions to my child"],["Milchbrei mit","Milk porridge with"],["Messung eintragen","Add measurement"],
+["Mit Geburtsdatum, Gewicht und Grösse passt der Brei-Check Alter, Portionen und Rezepte an dein Kind an. Alles freiwillig.","With date of birth, weight and length, Brei-Check adapts age, portions and recipes to your child. All optional."],
+["Kind anlegen","Add child"],["Alle Angaben sind freiwillig und bleiben nur auf diesem Gerät.","All details are optional and stay on this device only."],
+["Geburtsdatum","Date of birth"],["Geschlecht","Sex"],["Gewicht (kg)","Weight (kg)"],["Grösse (cm)","Length (cm)"],["Grösse","Length"],["Gewicht","Weight"],
+["Milch im Milchbrei","Milk in milk porridge"],["Ernährung","Diet"],
+["Mengen in Rezepten und im Brei-Check werden nach Gewicht im Vergleich zum WHO-Durchschnitt für Alter und Geschlecht angepasst (×0.8 bis ×1.2).","Amounts in recipes and Brei-Check are adjusted by weight compared with the WHO average for age and sex (×0.8 to ×1.2)."],
+["Datum","Date"],["Eintragen","Log"],["Womit?","With what?"],["Wie vertragen?","How was it tolerated?"],["Notiz (optional)","Note (optional)"],
+["kcal/Tag ges.","kcal/day total"],["Zuletzt gemessen am","Last measured on"],["geboren","born"],["Ändern","Edit"],
+["Monate","months"],["Monaten","months"],["Monat","month"],["Mon.","mo."],
+// --- Lebensmittel bearbeiten
+["Nichts gefunden.","Nothing found."],["Wiederhergestellt","Restored"],["Neues Lebensmittel","New food"],["z. B. Mango-Mus von Marke X","e.g. mango purée from brand X"],["Bitte Namen eingeben","Please enter a name"],
+["Alle Werte pro 100 g, am besten von der Packung.","All values per 100 g, ideally from the package."],["Zählt im Brei-Check als","Counts in Brei-Check as"],["Enthält Allergene","Contains allergens"],
+["Es wird auch aus Breien entfernt.","It is also removed from purées."],["Abbrechen","Cancel"],["angepasst","edited"],["meiden","avoid"],
+["Schliessen","Close"],
+// --- Tagebuch / Füttern
+["Was hat dein Kind gegessen?","What did your child eat?"],["Rezepte, Wochenplan und Vorrat","Recipes, week plan and stock"],["Alter und Allergene","Age and allergens"],["Nährwerte pro 100 g","Nutrients per 100 g"],
+["Frühstück","Breakfast"],["Nachmittag","Afternoon"],["Mittag","Lunch"],["Abend","Evening"],["Snack","Snack"],
+["z. B. mochte die Karotte nicht","e.g. didn't like the carrot"],
+["Gefüttert:","Fed:"],["Gefüttert","Fed"],["Mahlzeit","Meal"],["Wie viel gegessen?","How much was eaten?"],["Uhrzeit","Time"],["alles","all"],["nichts","nothing"],
+["Neu dabei:","New:"],["Wie wurde es vertragen? Du kannst das auch später unter „Kind“ eintragen.","How was it tolerated? You can also log this later under “Child”."],["Später","Later"],
+["Heute,","Today,"],["Heute","Today"],["Gestern","Yesterday"],["Breiplan mit","Purée plan at"],["Breiplan","Purée plan"],["laut Breischema","as per plan"],["✓ gegessen","✓ eaten"],["gegessen","eaten"],
+["Unter „Kind“ das Geburtsdatum eintragen, dann passt sich der Plan an.","Enter the date of birth under “Child” and the plan adapts."],
+["Noch Milch. Mit Beikost starten die meisten Familien zwischen dem 5. und 7. Monat, wenn das Kind bereit ist.","Still milk only. Most families start solids between months 5 and 7, when the child is ready."],
+["Aus Beikost gegessen","Eaten from solids"],["Milchmahlzeiten sind nicht mitgezählt.","Milk feeds are not counted."],
+["Geschätzter Gesamtbedarf ca. # kcal pro Tag (Milch und Beikost zusammen, FAO/WHO-Formel). Das ist eine grobe Orientierung, kein Ziel: Babys regeln ihre Menge selbst gut.","Estimated total need approx. $1 kcal a day (milk and solids together, FAO/WHO formula). This is a rough guide, not a target: babies regulate their intake well."],
+["Noch nichts eingetragen.","Nothing logged yet."],
+["Einträge entstehen über","Entries are created via"],
+// --- Vorrat
+["Kein Vorrat.","No stock."],["Beim Speichern mit mehreren Portionen kannst du den Brei einfrieren.","When saving several portions you can freeze the purée."],
+["eingefroren","frozen"],["(vor # Tagen)","($1 days ago)"],["(vor # Tag)","($1 day ago)"],["kcal/Portion","kcal/portion"],["Füttern","Feed"],
+["aus dem Vorrat entfernen?","remove from stock?"],["Bald aufbrauchen","Use soon"],
+["Gesicherten Text hier einfügen. Die aktuellen Daten werden dabei ersetzt.","Paste the backup text here. The current data will be replaced."],["Text ist keine gültige Sicherung","Text is not a valid backup"],
+["Noch nichts gespeichert.","Nothing saved yet."],["Stell einen Brei zusammen und tippe auf „Speichern“.","Put a purée together and tap “Save”."],
+// --- Rezeptbuch / Wochenplan
+["Alle","All"],["Passend zum Alter","Suitable for age"],["Ohne Fleisch/Fisch","No meat/fish"],["Nur vertragene Allergene","Only tolerated allergens"],
+["Rezept geladen","Recipe loaded"],["Passt zu","Suits"],["Kein Rezept passt zu den Filtern.","No recipe matches the filters."],
+["für 1 Portion","for 1 portion"],["an # angepasst:","adapted to $1:"],["In den Brei-Check","Open in Brei-Check"],
+["Monaten gibt es meist noch keine Breie. Der Wochenplan startet, sobald dein Kind ca. 5 Monate alt ist.","months there are usually no purées yet. The week plan starts once your child is about 5 months old."],
+["(ohne Geburtsdatum: Annahme 7 Monate)","(no date of birth: assuming 7 months)"],
+["Neu würfeln","Shuffle again"],["Plan erstellen","Create plan"],["Neuer Plan","New plan"],
+["Der Plan verteilt passende Rezepte auf 7 Tage, abwechslungsreich und nach Alter. Jedes Rezept kannst du einzeln tauschen.","The plan spreads suitable recipes over 7 days, varied and by age. You can swap each recipe individually."],
+["Kein passendes Rezept","No suitable recipe"],["Tauschen","Swap"],
+["📅 Breiplan","📅 Purée plan"],["🛒 Einkaufsliste Breiplan (7 Tage)","🛒 Shopping list purée plan (7 days)"],
+["Einkaufsliste für 7 Tage","Shopping list for 7 days"],["Einkaufsliste","Shopping list"],
+["Gegarte Mengen. Bei Kartoffeln, Reis und Teigwaren roh etwas weniger einkaufen, bei Fleisch etwas mehr.","Cooked amounts. Buy a little less raw potato, rice and pasta, and a little more meat."],
+["Liste teilen","Share list"],
+// --- einzelne Wörter (zuletzt)
+["Gemüse","Vegetables"],["Getreide","Cereals"],["Beilage","Side"],["Obst","Fruit"],["Milch","Milk"],["Joghurt","Yoghurt"],["Quark","Quark"],["Fleisch","Meat"],["Fisch","Fish"],["Öl","Oil"],["Wasser","Water"],["Honig","Honey"],["Zucker","Sugar"],["Salz","Salt"],["Allergen","Allergen"],["Alter:","Age:"],["Portion:","Portion:"],
+["Kartoffel","Potato"],["Karotte","Carrot"],["Pastinake","Parsnip"],["Kürbis","Pumpkin"],["Zucchetti","Courgette"],["Broccoli","Broccoli"],["Blumenkohl","Cauliflower"],["Fenchel","Fennel"],["Erbsen","Peas"],["Spinat","Spinach"],["Peperoni","Pepper"],["Randen","Beetroot"],["Tomate","Tomato"],["Mais","Sweetcorn"],
+["Teigwaren","Pasta"],["Reis","Rice"],["Hirse","Millet"],["Hafer","Oats"],["Dinkel","Spelt"],["Banane","Banana"],["Apfel","Apple"],["Birne","Pear"],["Rind","Beef"],["Lachs","Salmon"],["Ei","Egg"],["Butter","Butter"],["Frischkäse","Cream cheese"],["Pre","Formula"],
+["(für alle # Portionen)","(for all $1 portions)"],["Allergene:","Allergens:"],["Allergene","Allergens"],["(neu)","(new)"],["In den Brei","Add to purée"],["für","for"],["gut","good"],["fast","almost"],["prüfen","check"],["aus","off"],["an","on"],
+["Brei","Purée"],["Breie","purées"],["Tage","days"],["Tagen","days"],["Tag","day"],["mit","with"],["und","and"],["ab ca.","from approx."],["ab","from"],["Datum","Date"],["gesamt","total"]
+];
+
+const EN_RX=cfg.lang!=="en"?[]:EN_PAIRS.slice().sort((a,b)=>b[0].length-a[0].length).map(([de,en])=>{
+  const e=de.replace(/[.*+?^${}()|[\]\\]/g,"\\$&").replace(/#/g,"(\\d+(?:[.,'’]\\d+)*)");
+  return [new RegExp((/^\p{L}/u.test(de)?"(?<!\\p{L})":"")+e+(/\p{L}$/u.test(de)?"(?!\\p{L})":""),"gu"),en]; });
+const TRC=new Map();
+const TR=t=>{ t=String(t??""); if(cfg.lang!=="en") return L(t); if(!/[A-Za-zÄÖÜäöü]/.test(t)) return t; if(TRC.has(t)) return TRC.get(t);
+  const toks=[]; let r=t; for(const [re,en] of EN_RX){ re.lastIndex=0; if(!re.test(r)) continue; re.lastIndex=0;
+    r=r.replace(re,(...a)=>{ toks.push(en.replace(/\$(\d)/g,(_,n)=>a[+n])); return String.fromCharCode(0xE100+toks.length-1); }); }
+  r=r.replace(/[\uE100-\uEFFF]/g,c=>toks[c.charCodeAt(0)-0xE100]); TRC.set(t,r); return r; };
+const LOCALE=()=>cfg.lang==="en"?"en-"+cfg.country.toUpperCase():CC().loc;
 const MILK_AGE6=new Set(["r19","r20","r21","r24"]);
 const rAge=r=>MILK_AGE6.has(r[0])?CC().milkAge:r[3];
 
 const $=s=>document.querySelector(s);
-const fmt=(n,d=0)=>(+n||0).toLocaleString(CC().loc,{minimumFractionDigits:d,maximumFractionDigits:d});
+const fmt=(n,d=0)=>(+n||0).toLocaleString(LOCALE(),{minimumFractionDigits:d,maximumFractionDigits:d});
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const num=v=>{const n=parseFloat(String(v).replace(",","."));return isFinite(n)&&n>=0?n:0};
 const byId=id=>foods.find(f=>f.id===id);
@@ -633,7 +894,7 @@ $("#saveBtn").onclick=()=>{
   openSheet(`<h2>Brei speichern</h2><label class="f">Name</label><input class="f-in" id="mName" placeholder="z. B. Kürbis-Rind-Brei" value="${esc(meal.name)}">
    ${meal.portions>1?(meal.items.some(i=>["milch","joghurt"].includes(byId(i.foodId)?.role))?`<div class="note" style="margin:12px 4px 0">${CC().freezeMilk}</div>`:`<label class="checkgrid" style="display:flex;gap:8px;align-items:center;margin:12px 4px 0;font-size:15px"><input type="checkbox" id="mStock" checked> ${meal.portions} Portionen als Vorrat einfrieren (höchstens 2 Monate)</label>`):""}
    <div style="margin-top:14px"><button class="btn primary" id="mSave">Speichern</button></div>`);
-  $("#mSave").onclick=()=>{const name=$("#mName").value.trim()||"Brei vom "+new Date().toLocaleDateString(CC().loc);
+  $("#mSave").onclick=()=>{const name=$("#mName").value.trim()||"Brei vom "+new Date().toLocaleDateString(LOCALE());
     const entry={name,items:JSON.parse(JSON.stringify(meal.items)),type:meal.type,portions:meal.portions,date:Date.now()};
     const ex=saved.find(s=>s.name===name); ex?Object.assign(ex,entry):saved.unshift(entry);
     if($("#mStock")?.checked){ stock.unshift({id:"s"+Date.now(),name,type:meal.type,items:meal.items.map(i=>({foodId:i.foodId,g:i.g/meal.portions})),count:meal.portions,date:today()}); store(K.stock,stock); renderStock(); }
@@ -648,7 +909,7 @@ function mealText(m){
   ev.out.filter(o=>o.lv!=="g").forEach(o=>L.push(`  – ${o.txt}: ${o.hint}`));
   return L.join("\n");
 }
-async function share(text,title){ text=L(text); title=L(title);
+async function share(text,title,raw){ if(!raw) text=TR(text); title=TR(title);
   if(navigator.share){ try{ await navigator.share({title,text}); return; }catch(e){ if(e.name==="AbortError") return; } }
   openSheet(`<h2>${esc(title)}</h2><textarea class="f-in" id="shareTxt" readonly>${esc(text)}</textarea>
    <div style="margin-top:10px"><button class="btn primary" id="copyBtn">Kopieren</button></div>`);
@@ -657,11 +918,11 @@ async function share(text,title){ text=L(text); title=L(title);
 $("#shareBtn").onclick=()=>meal.items.length?share(mealText(meal),"Brei teilen"):toast("Erst Zutaten hinzufügen");
 
 function foodListHTML(q){
-  q=q.trim().toLowerCase(); const list=foods.filter(f=>!q||L(f.name).toLowerCase().includes(q)||f.name.toLowerCase().includes(q));
+  q=q.trim().toLowerCase(); const list=foods.filter(f=>!q||TR(f.name).toLowerCase().includes(q)||f.name.toLowerCase().includes(q));
   if(!list.length) return '<div class="empty">Nichts gefunden.</div>';
   const row=f=>`<div class="food" data-id="${esc(f.id)}"><div>${esc(f.name)}${!f.custom&&!f.sid&&f.role!=="wasser"?"*":""}${f.edited?'<span class="tag">angepasst</span>':""}${["honig","zucker","salz"].includes(f.role)?'<span class="tag">meiden</span>':""}</div><div class="v">${fmt(f.kcal)} kcal</div></div>`;
-  if(q){ const score=f=>{const n=L(f.name).toLowerCase(); return n.startsWith(q)?0:n.split(/[\s,(-]+/).some(w=>w.startsWith(q))?1:2};
-    return list.sort((a,b)=>score(a)-score(b)||L(a.name).localeCompare(L(b.name),"de")).map(row).join(""); }
+  if(q){ const score=f=>{const n=TR(f.name).toLowerCase(); return n.startsWith(q)?0:n.split(/[\s,(-]+/).some(w=>w.startsWith(q))?1:2};
+    return list.sort((a,b)=>score(a)-score(b)||TR(a.name).localeCompare(TR(b.name),cfg.lang)).map(row).join(""); }
   return CATS.map(cat=>{const it=list.filter(f=>(f.custom?"Eigene":f.cat)===cat); if(!it.length) return "";
     return `<div class="cat">${cat}</div>`+it.map(row).join("")}).join("");
 }
@@ -696,8 +957,9 @@ $("#savedList").addEventListener("click",e=>{const l=e.target.dataset.load,d=e.t
   if(d!==undefined) ask(`„${saved[d].name}“ löschen?`,"Löschen",()=>{saved.splice(+d,1);store(K.saved,saved);renderSaved()});});
 
 function renderRegion(){
-  $("#regionCard").innerHTML=`<div class="lbl">Land</div><div class="chips" id="ctySel">${Object.entries(COUNTRIES).map(([k,c])=>`<button class="chip${cfg.country===k?" on":""}" data-cty="${k}">${c.flag} ${c.name}</button>`).join("")}</div><div class="note" style="margin-top:8px">Bestimmt Empfehlungen, Notrufnummern, Begriffe und Zahlenformat.</div>`;
+  $("#regionCard").innerHTML=`<div class="lbl">Land</div><div class="chips" id="ctySel">${Object.entries(COUNTRIES).map(([k,c])=>`<button class="chip${cfg.country===k?" on":""}" data-cty="${k}">${c.flag} ${c.name}</button>`).join("")}</div><div class="note" style="margin-top:8px">Bestimmt Empfehlungen, Notrufnummern, Begriffe und Zahlenformat.</div><div class="lbl" style="margin-top:12px">Sprache</div><div class="chips" id="lngSel">${[["de","Deutsch"],["en","English"]].map(([k,n])=>`<button class="chip${cfg.lang===k?" on":""}" data-lng="${k}" translate="no">${n}</button>`).join("")}</div>`;
   $("#ctySel").onclick=e=>{const k=e.target.closest("[data-cty]")?.dataset.cty; if(!k||k===cfg.country) return; cfg.country=k; store("bc_cfg",cfg); location.reload();};
+  $("#lngSel").onclick=e=>{const k=e.target.closest("[data-lng]")?.dataset.lng; if(!k||k===cfg.lang) return; cfg.lang=k; store("bc_cfg",cfg); location.reload();};
   $("#srcNote").textContent=CC().src; $("#freezeNote").textContent=CC().freeze; $("#kidNote").innerHTML=CC().kid; $("#dbNote").textContent=CC().db;
 }
 function renderKid(){ renderRegion();
@@ -784,7 +1046,7 @@ function openAllergen(a){
 }
 function kidText(){
   const st=allergenStatus(), age=ageMonths();
-  const L=[`👶 ${kid.name||"Unser Kind"}${age!==null?` (${age} Monate)`:""}: Essen-Übersicht vom ${new Date().toLocaleDateString(CC().loc)}`,""];
+  const L=[`👶 ${kid.name||"Unser Kind"}${age!==null?` (${age} Monate)`:""}: Essen-Übersicht vom ${new Date().toLocaleDateString(LOCALE())}`,""];
   const bad=ALL.filter(([k])=>st[k]==="r"), ok=ALL.filter(([k])=>st[k]==="g"), open=ALL.filter(([k])=>!st[k]);
   if(bad.length){L.push("⛔ BITTE NICHT GEBEN (Reaktion beobachtet):"); bad.forEach(([k,n])=>{const e=allergy.filter(x=>x.a===k&&x.reaction>0).pop(); L.push(`• ${n}${e?.note?` – ${e.note}`:""}`)}); L.push("")}
   if(ok.length){L.push("✅ Wird vertragen:"); L.push(ok.map(([,n])=>n.split(" (")[0]).join(", ")); L.push("")}
@@ -881,7 +1143,7 @@ function planSlots(age){
 function renderDay(){
   const isToday=day===today();
   const [y,m,d]=day.split("-").map(Number);
-  $("#dLabel").textContent=isToday?"Heute":day===shiftDay(today(),-1)?"Gestern":new Date(y,m-1,d).toLocaleDateString(CC().loc,{weekday:"long"});
+  $("#dLabel").textContent=isToday?"Heute":day===shiftDay(today(),-1)?"Gestern":new Date(y,m-1,d).toLocaleDateString(LOCALE(),{weekday:"long"});
   $("#dSub").textContent=deDate(day); $("#dNext").disabled=isToday; $("#dNext").style.opacity=isToday?.3:1;
   const es=log.filter(e=>e.date===day), age=ageMonths(), slots=planSlots(age);
   let plan=`<div class="lbl">Breiplan${age!==null?` mit ${age} Monaten`:""}</div>`;
@@ -913,7 +1175,7 @@ $("#stockList").addEventListener("click",e=>{const f=e.target.dataset.feed, d=e.
   if(d!==undefined) ask(`„${stock[d].name}“ aus dem Vorrat entfernen?`,"Entfernen",()=>{stock.splice(+d,1);store(K.stock,stock);renderStock()});});
 
 // ---------- Sichern ----------
-$("#backupBtn").onclick=()=>share(JSON.stringify({app:"brei-check",v:3,date:today(),foods:foods.filter(f=>f.custom||f.edited),meal,saved,kid,allergy,log,stock,plan}),"Daten sichern");
+$("#backupBtn").onclick=()=>share(JSON.stringify({app:"brei-check",v:3,date:today(),foods:foods.filter(f=>f.custom||f.edited),meal,saved,kid,allergy,log,stock,plan}),"Daten sichern",true);
 $("#restoreBtn").onclick=()=>{
   openSheet(`<h2>Daten wiederherstellen</h2><div class="note" style="margin:0 4px 8px">Gesicherten Text hier einfügen. Die aktuellen Daten werden dabei ersetzt.</div><textarea class="f-in" id="rTxt" placeholder='{"app":"brei-check",…}'></textarea><div style="margin-top:10px"><button class="btn primary" id="rOk">Wiederherstellen</button></div>`);
   $("#rOk").onclick=()=>{ let d; try{ d=JSON.parse($("#rTxt").value); }catch(e){ return toast("Text ist keine gültige Sicherung"); }
@@ -934,7 +1196,7 @@ function recipeOk(r,o){
   if(o.age&&age!==null&&rAge(r)>age) return false;
   if((o.veg||kid.diet==="veg")&&r[4].some(([id])=>byId(id)?.role==="fleisch")) return false;
   if(o.safe&&rAllergens(r).some(a=>st[a]!=="g")) return false;
-  if(o.q){ const q=o.q.toLowerCase(); if(!L(r[1]).toLowerCase().includes(q)&&!r[1].toLowerCase().includes(q)&&!r[4].some(([id])=>L(byId(id)?.name||"").toLowerCase().includes(q)||(byId(id)?.name||"").toLowerCase().includes(q))) return false; }
+  if(o.q){ const q=o.q.toLowerCase(); if(!TR(r[1]).toLowerCase().includes(q)&&!r[1].toLowerCase().includes(q)&&!r[4].some(([id])=>TR(byId(id)?.name||"").toLowerCase().includes(q)||(byId(id)?.name||"").toLowerCase().includes(q))) return false; }
   return true;
 }
 function renderRecipes(){
@@ -992,7 +1254,7 @@ function renderWeek(){
   $("#wNew").onclick=()=>{makePlan({veg:plan?.veg,safe:plan?.safe}); renderWeek(); toast("Neuer Plan")};
   if(!plan){ $("#weekList").innerHTML=`<div class="card note">Der Plan verteilt passende Rezepte auf 7 Tage, abwechslungsreich und nach Alter. Jedes Rezept kannst du einzeln tauschen.</div>`; return; }
   $("#wShop").onclick=shopList; $("#wShare").onclick=()=>share(planText(),"Wochenplan teilen");
-  $("#weekList").innerHTML=plan.days.map((d,di)=>{const [y,m,dd]=d.date.split("-").map(Number); const wd=new Date(y,m-1,dd).toLocaleDateString(CC().loc,{weekday:"long",day:"2-digit",month:"2-digit"});
+  $("#weekList").innerHTML=plan.days.map((d,di)=>{const [y,m,dd]=d.date.split("-").map(Number); const wd=new Date(y,m-1,dd).toLocaleDateString(LOCALE(),{weekday:"long",day:"2-digit",month:"2-digit"});
     return `<div class="card dayc"><div class="lbl">${d.date===today()?"Heute, ":""}${wd}</div>${Object.entries(d.m).map(([sl,id])=>{const r=RECIPES.find(x=>x[0]===id);
       return `<div class="slot"><div><div class="d">${sl}</div><div class="n" data-wrec="${id||""}">${r?esc(r[1]):"Kein passendes Rezept"}</div></div><button class="btn small ghost" data-swap="${di}|${sl}" aria-label="Tauschen">↻</button></div>`}).join("")}</div>`}).join("");
 }
@@ -1000,7 +1262,7 @@ $("#weekList").addEventListener("click",e=>{const sw=e.target.dataset.swap, rc=e
   if(sw){ const [di,sl]=sw.split("|"); const d=plan.days[+di]; const near=plan.days.slice(Math.max(0,di-3),+di+4).map(x=>x.m[sl]); d.m[sl]=pick(sl,near); store(K.plan,plan); renderWeek(); }
   if(rc) openRecipe(rc);});
 function planText(){
-  const L=["📅 Breiplan"]; plan.days.forEach(d=>{const [y,m,dd]=d.date.split("-").map(Number); L.push("",new Date(y,m-1,dd).toLocaleDateString(CC().loc,{weekday:"long",day:"2-digit",month:"2-digit"})+":");
+  const L=["📅 Breiplan"]; plan.days.forEach(d=>{const [y,m,dd]=d.date.split("-").map(Number); L.push("",new Date(y,m-1,dd).toLocaleDateString(LOCALE(),{weekday:"long",day:"2-digit",month:"2-digit"})+":");
     Object.entries(d.m).forEach(([sl,id])=>{const r=RECIPES.find(x=>x[0]===id); L.push(`• ${sl}: ${r?r[1]:"–"}`)})}); return L.join("\n"); }
 function shopList(){
   const tot={}; plan.days.forEach(d=>Object.values(d.m).forEach(id=>{const r=RECIPES.find(x=>x[0]===id); if(r) rItems(r).forEach(({foodId:fid,g})=>tot[fid]=(tot[fid]||0)+g)}));
@@ -1014,14 +1276,15 @@ function shopList(){
 }
 
 function locNode(n){
-  if(n.nodeType===3){ const v=L(n.nodeValue); if(v!==n.nodeValue) n.nodeValue=v; return; }
+  if(n.nodeType===3){ if(n.parentNode&&n.parentNode.closest&&n.parentNode.closest("[translate=no],textarea")) return; const v=TR(n.nodeValue); if(v!==n.nodeValue) n.nodeValue=v; return; }
   if(n.nodeType!==1||n.tagName==="SCRIPT"||n.tagName==="STYLE") return;
-  if(n.placeholder){ const v=L(n.placeholder); if(v!==n.placeholder) n.placeholder=v; }
+  if(n.getAttribute&&n.getAttribute("aria-label")){ const a=n.getAttribute("aria-label"), v=TR(a); if(v!==a) n.setAttribute("aria-label",v); }
+  if(n.placeholder){ const v=TR(n.placeholder); if(v!==n.placeholder) n.placeholder=v; }
   if(n.tagName==="TEXTAREA") return;
   n.childNodes.forEach(locNode);
 }
-if(CC().words.length){ locNode(document.body); new MutationObserver(ms=>ms.forEach(m=>{ if(m.type==="characterData") locNode(m.target); else m.addedNodes.forEach(locNode); })).observe(document.body,{subtree:true,childList:true,characterData:true}); }
-document.documentElement.lang=CC().loc;
+if(CC().words.length||cfg.lang==="en"){ locNode(document.body); new MutationObserver(ms=>ms.forEach(m=>{ if(m.type==="characterData") locNode(m.target); else m.addedNodes.forEach(locNode); })).observe(document.body,{subtree:true,childList:true,characterData:true}); }
+document.documentElement.lang=cfg.lang==="en"?"en":CC().loc;
 function renderAll(){ renderMeal(); renderSaved(); renderStock(); renderKid(); renderFoods(); renderDay(); renderRecipes(); if(document.querySelector("#s-week.on")) renderWeek(); }
 renderAll();
 if("serviceWorker" in navigator&&location.protocol==="https:") navigator.serviceWorker.register("sw.js").catch(()=>{});
