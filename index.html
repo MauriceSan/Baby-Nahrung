@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Brei-Check</title>
-<meta name="claude:search" content="Mobile Web-App, die einen selbst gekochten Babybrei aus Zutaten in Gramm prüft und berechnet. Eine Ampel vergleicht den Brei mit gängigen Grundrezepten für Breie, dazu Kalorien, Eisen, Vitamin C und Portionen zum Vorkochen. Außerdem ein Tracker für die Einführung von Allergenen und eine Teilen-Funktion. Warme helle Oberfläche mit Tab-Leiste unten, ähnlich einem Nährwert- oder Rezeptrechner.">
+<meta name="claude:search" content="Mobile Web-App, die einen selbst gekochten Babybrei aus Zutaten in Gramm prüft und berechnet. Eine Ampel vergleicht den Brei mit gängigen Grundrezepten für Breie, dazu Kalorien, Eisen, Vitamin C und Portionen zum Vorkochen. Ausserdem ein Tracker für die Einführung von Allergenen und eine Teilen-Funktion. Warme helle Oberfläche mit Tab-Leiste unten, ähnlich einem Nährwert- oder Rezeptrechner.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -152,7 +152,7 @@ textarea.f-in{min-height:220px;font-size:14px;line-height:1.45}
     <div class="macros">
       <div class="macro"><b id="tFe">0</b><span>Eisen</span></div>
       <div class="macro"><b id="tVc">0</b><span>Vitamin C</span></div>
-      <div class="macro"><b id="tP">0</b><span>Eiweiß</span></div>
+      <div class="macro"><b id="tP">0</b><span>Eiweiss</span></div>
       <div class="macro"><b id="tF">0</b><span>Fett</span></div>
       <div class="macro"><b id="tC">0</b><span>Kohlenhydr.</span></div>
       <div class="macro"><b id="tG">0</b><span>Menge</span></div>
@@ -171,7 +171,7 @@ textarea.f-in{min-height:220px;font-size:14px;line-height:1.45}
     <button class="btn ghost" id="shareBtn">Teilen</button>
     <button class="btn ghost" id="clearBtn">Neu</button>
   </div>
-  <p class="note" style="padding:10px 6px">Die Ampel vergleicht mit den Grundrezepten der BZgA (kindergesundheit-info.de) und ist eine Orientierung, keine medizinische Beratung. Nährwerte sind gerundete Richtwerte.</p>
+  <p class="note" style="padding:10px 6px">Die Regeln folgen den Empfehlungen des BLV und der SGE zur Ernährung von Säuglingen. Die Grammangaben sind Richtmengen aus gängigen Grundrezepten, da das BLV keine Mengen vorgibt. Nährwerte aus der Schweizer Nährwertdatenbank (BLV). Orientierung, keine medizinische Beratung.</p>
 </section>
 
 <section class="view" id="v-day">
@@ -199,7 +199,7 @@ textarea.f-in{min-height:220px;font-size:14px;line-height:1.45}
     <div id="weekList"></div>
   </div>
   <div class="sub-v" id="s-mine">
-    <div class="lbl" style="margin:4px 6px 8px">Vorrat im Gefrierfach</div><div class="card" id="stockList"></div>
+    <div class="lbl" style="margin:4px 6px 8px">Vorrat im Gefrierfach</div><div class="card" id="stockList"></div><div class="note" style="margin:-4px 6px 8px">Laut BLV: Gemüse- und Fleischbreie höchstens 2 Monate einfrieren, keine Milchbreie. Kurz vor dem Essen erwärmen, gut umrühren, Temperatur prüfen. Aufgetautes nie wieder einfrieren.</div>
     <div class="lbl" style="margin:14px 6px 8px">Meine gespeicherten Breie</div><div class="card" id="savedList"></div>
   </div>
 </section>
@@ -207,12 +207,12 @@ textarea.f-in{min-height:220px;font-size:14px;line-height:1.45}
 <section class="view" id="v-kid">
   <div class="card" id="kidCard"></div>
   <div class="card">
-    <div class="lbl">Allergene einführen (14 EU-Allergene)</div>
+    <div class="lbl">Allergene einführen (14 deklarationspflichtige Allergene)</div>
     <div id="allergyList"></div>
   </div>
-  <button class="btn ghost" id="shareKid">Übersicht teilen (Partner, Oma, Kita)</button>
+  <button class="btn ghost" id="shareKid">Übersicht teilen (Partner, Grosseltern, Kita)</button>
   <div class="btns" style="margin-top:8px"><button class="btn ghost" id="backupBtn">Daten sichern</button><button class="btn ghost" id="restoreBtn">Wiederherstellen</button></div>
-  <p class="note" style="padding:10px 6px">Neue Allergene einzeln einführen und ein paar Tage beobachten. Bei Unsicherheit oder bekannter Allergie in der Familie vorher mit der Kinderarztpraxis sprechen. Bei Atemnot, starker Schwellung oder Kreislaufproblemen sofort die Sanität rufen: <b>144</b>. Bei Verdacht auf Vergiftung: Tox Info Suisse <b>145</b>.</p>
+  <p class="note" style="padding:10px 6px">Neue Allergene einzeln einführen und ein paar Tage beobachten. Bei Unsicherheit oder bekannter Allergie in der Familie vorher mit der Kinderarztpraxis sprechen. Das BLV empfiehlt im ersten Lebensjahr täglich Vitamin-D-Tropfen. Bei Atemnot, starker Schwellung oder Kreislaufproblemen sofort die Sanität rufen: <b>144</b>. Bei Verdacht auf Vergiftung: Tox Info Suisse <b>145</b>.</p>
 </section>
 
 <section class="view" id="v-foods">
@@ -220,7 +220,7 @@ textarea.f-in{min-height:220px;font-size:14px;line-height:1.45}
   <div style="margin:10px 0"><button class="btn ghost" id="newFoodBtn">+ Eigenes Lebensmittel anlegen</button></div>
   <div class="card" id="foodList"></div>
   <div class="note" style="padding:4px 6px 14px">
-    Werte pro 100 g, gerundete Richtwerte aus Nährwerttabellen (Bundeslebensmittelschlüssel, USDA). Bei Fertigprodukten (Mus, Milchnahrung, Joghurt) weichen Marken ab: Tippe auf ein Lebensmittel und trage die Werte von der Packung ein.
+    Werte pro 100 g aus der Schweizer Nährwertdatenbank V7.1 des BLV (naehrwertdaten.ch). Mit * markierte Lebensmittel fehlen dort, ihre Werte sind Richtwerte. Bei Fertigprodukten (Mus, Milchnahrung, Joghurt) weichen Marken ab: Tippe auf ein Lebensmittel und trage die Werte von der Packung ein.
     <br><br><button class="btn small ghost" id="resetFoods">Standardwerte wiederherstellen</button>
   </div>
 </section>
@@ -240,88 +240,88 @@ textarea.f-in{min-height:220px;font-size:14px;line-height:1.45}
 
 <script>
 {
-// id, Name, Kategorie, Rolle, kcal, Eiweiß, Fett, KH, Eisen mg, Vit C mg (je 100 g), Allergene
+// id, Name, Kategorie, Rolle, kcal, Eiweiss, Fett, KH, Eisen mg, Vit C mg (je 100 g), Allergene
 const DEF=[
-["hafer","Haferflocken (zart)","Getreide","getreide",370,13.5,7,58.7,4.2,0,["gluten"]],
-["hirse","Hirseflocken","Getreide","getreide",356,10.6,3.9,69,6.9,0,[]],
-["dinkel","Dinkelflocken","Getreide","getreide",345,12,2.7,64,3.5,0,["gluten"]],
-["reisfl","Reisflocken","Getreide","getreide",350,7,1,77,1,0,[]],
-["griess","Weizengrieß","Getreide","getreide",336,9.6,0.8,69,1.2,0,["gluten"]],
-["zwieback","Zwieback","Getreide","getreide",400,10,5,75,1.5,0,["gluten"]],
-["kartoffel","Kartoffel, gekocht","Beilage","beilage",72,2,0.1,15,0.4,12,[]],
-["suesskart","Süßkartoffel, gekocht","Beilage","beilage",76,1.4,0.1,17.7,0.7,12,[]],
-["nudeln","Nudeln, gekocht","Beilage","beilage",140,5,0.9,28,0.5,0,["gluten"]],
-["reis","Reis, gekocht","Beilage","beilage",130,2.7,0.3,28,0.2,0,[]],
-["banane","Banane","Obst","obst",89,1.1,0.3,20,0.3,9,[]],
-["apfel","Apfel","Obst","obst",52,0.3,0.2,12,0.1,7,[]],
-["apfelmus","Apfelmus, ungesüßt","Obst","obst",42,0.2,0.1,11,0.2,2,[]],
-["birne","Birne","Obst","obst",57,0.4,0.1,13,0.2,4,[]],
-["mango","Mango, frisch","Obst","obst",60,0.8,0.4,15,0.2,36,[]],
-["mangomus","Mangomus, ungesüßt","Obst","obst",65,0.6,0.3,15,0.2,20,[]],
-["heidel","Heidelbeeren","Obst","obst",57,0.7,0.3,12,0.3,10,[]],
-["erdbeer","Erdbeeren","Obst","obst",32,0.7,0.3,7.7,0.4,59,[]],
-["pfirsich","Pfirsich","Obst","obst",39,0.9,0.3,9.5,0.3,7,[]],
-["avocado","Avocado","Obst","obst",160,2,14.7,1.8,0.6,10,[]],
-["osaft","Orangensaft (Vitamin-C-Saft)","Obst","saft",45,0.7,0.2,10,0.2,40,[]],
-["karotte","Karotte, gekocht","Gemüse","gemuese",35,0.8,0.2,8,0.3,4,[]],
-["pastinake","Pastinake, gekocht","Gemüse","gemuese",71,1.3,0.3,17,0.6,13,[]],
-["kuerbis","Kürbis (Hokkaido), gekocht","Gemüse","gemuese",60,1.7,0.5,12,0.6,10,[]],
-["zucchini","Zucchini, gekocht","Gemüse","gemuese",17,1.2,0.3,3.1,0.4,13,[]],
-["brokkoli","Brokkoli, gekocht","Gemüse","gemuese",35,2.4,0.4,7,0.7,65,[]],
-["blumenkohl","Blumenkohl, gekocht","Gemüse","gemuese",23,1.8,0.5,4.1,0.3,44,[]],
-["fenchel","Fenchel, gekocht","Gemüse","gemuese",22,1.3,0.2,3.5,0.5,25,[]],
-["erbsen","Erbsen, gekocht","Gemüse","gemuese",84,5.4,0.2,15.6,1.5,14,[]],
-["spinat","Spinat, gekocht","Gemüse","gemuese",23,2.9,0.4,3.6,3.6,10,[]],
-["vollmilch","Vollmilch 3,5 %","Milch","milch",64,3.3,3.5,4.8,0,1,["milch"]],
-["mumi","Muttermilch","Milch","milch",70,1,4.4,6.9,0,5,[]],
-["pre","Pre-Nahrung, zubereitet","Milch","milch",66,1.3,3.4,7.3,0.6,9,["milch"]],
-["joghurt35","Naturjoghurt 3,5 %","Milch","joghurt",64,3.4,3.5,4.4,0.1,1,["milch"]],
-["joghurt15","Naturjoghurt 1,5 %","Milch","joghurt",47,3.4,1.5,4.5,0.1,1,["milch"]],
-["griech","Griechischer Joghurt 10 %","Milch","joghurt",122,4.5,10,3.5,0.1,0,["milch"]],
-["quark","Speisequark 20 %","Milch","joghurt",109,11,5,3.4,0.3,0,["milch"]],
-["rind","Rindfleisch mager, gegart","Fleisch, Fisch & Ei","fleisch",170,28,6,0,2.7,0,[]],
-["huhn","Hähnchenbrust, gegart","Fleisch, Fisch & Ei","fleisch",165,31,3.6,0,1,0,[]],
-["lachs","Lachs, gegart","Fleisch, Fisch & Ei","fleisch",206,22,13,0,0.5,0,["fisch"]],
-["ei","Ei, hart gekocht","Fleisch, Fisch & Ei","eiweiss",155,13,11,1.1,1.2,0,["ei"]],
-["linsen","Rote Linsen, gekocht","Fleisch, Fisch & Ei","eiweiss",116,9,0.4,20,3.3,1.5,[]],
-["rapsoel","Rapsöl","Fette & Sonstiges","oel",900,0,100,0,0,0,[]],
-["butter","Butter","Fette & Sonstiges","fett",741,0.7,83,0.6,0,0,["milch"]],
-["erdnuss","Erdnussmus 100 %","Fette & Sonstiges","nuss",600,25,50,12,1.9,0,["erdnuss"]],
-["mandel","Mandelmus 100 %","Fette & Sonstiges","nuss",614,21,55,7,3.5,0,["nuesse"]],
-["wasser","Wasser","Fette & Sonstiges","wasser",0,0,0,0,0,0,[]],
-["honig","Honig","Fette & Sonstiges","honig",304,0.3,0,82,0.4,0,[]],
-["zucker","Zucker","Fette & Sonstiges","zucker",400,0,0,100,0,0,[]],
-["salz","Salz","Fette & Sonstiges","salz",0,0,0,0,0,0,[]],
-["hafervk","Haferflocken (kernig)","Getreide","getreide",370,13.5,7,58.7,4.2,0,["gluten"]],
-["polenta","Maisgrieß (Polenta), trocken","Getreide","getreide",360,8,1.5,75,1,0,[]],
-["couscous","Couscous, gekocht","Beilage","beilage",112,3.8,0.2,23,0.4,0,["gluten"]],
-["hirsegek","Hirse, gekocht","Beilage","beilage",119,3.5,1,23,1.1,0,[]],
-["quinoa","Quinoa, gekocht","Beilage","beilage",120,4.4,1.9,21,1.5,0,[]],
-["aprikose","Aprikose","Obst","obst",48,0.9,0.4,10,0.4,10,[]],
-["pflaume","Pflaume","Obst","obst",46,0.7,0.3,11,0.2,5,[]],
-["melone","Honigmelone","Obst","obst",36,0.5,0.1,9,0.2,18,[]],
-["kiwi","Kiwi","Obst","obst",61,1.1,0.5,11,0.3,90,[]],
-["himbeer","Himbeeren","Obst","obst",52,1.2,0.7,5.4,0.7,26,[]],
-["orange","Orange","Obst","obst",47,0.9,0.1,9,0.1,50,[]],
-["butternut","Butternut-Kürbis, gekocht","Gemüse","gemuese",40,0.9,0.1,10,0.6,15,[]],
-["kohlrabi","Kohlrabi, gekocht","Gemüse","gemuese",29,1.8,0.1,5,0.4,40,[]],
-["paprika","Paprika rot, gekocht","Gemüse","gemuese",28,1,0.2,5,0.4,120,[]],
-["mais","Mais, gekocht","Gemüse","gemuese",96,3.4,1.5,19,0.5,6,[]],
-["rotebete","Rote Bete, gekocht","Gemüse","gemuese",44,1.7,0.2,8,0.8,4,[]],
-["tomate","Tomate","Gemüse","gemuese",18,0.9,0.2,3,0.3,19,[]],
-["pute","Putenbrust, gegart","Fleisch, Fisch & Ei","fleisch",150,30,2,0,1.2,0,[]],
-["schwein","Schweinefilet, gegart","Fleisch, Fisch & Ei","fleisch",160,28,4.5,0,1.5,0,[]],
-["seelachs","Seelachs, gegart","Fleisch, Fisch & Ei","fleisch",110,24,1,0,0.6,0,["fisch"]],
-["forelle","Forelle, gegart","Fleisch, Fisch & Ei","fleisch",150,23,6,0,0.4,0,["fisch"]],
-["kichererb","Kichererbsen, gekocht","Fleisch, Fisch & Ei","eiweiss",164,8.9,2.6,27,2.9,1,[]],
-["tofu","Tofu natur","Fleisch, Fisch & Ei","eiweiss",120,13,7,1.5,2.5,0,["soja"]],
-["frischk","Frischkäse natur","Milch","joghurt",250,6,24,3,0.1,0,["milch"]],
-["sojajog","Sojajoghurt natur","Milch","joghurt",50,4,2.3,2,0.5,0,["soja"]],
-["tahin","Sesammus (Tahin)","Fette & Sonstiges","nuss",620,18,55,10,6,0,["sesam"]],
-["vkbrot","Vollkornbrot","Getreide","getreide",220,7.5,1.5,40,2.4,0,["gluten"]],
+["hafer", "Haferflocken", "Getreide", "getreide", 381, 13.5, 7.5, 59.5, 3.5, 0, ["gluten"], 198],
+["hafervk", "Haferflocken, kernig", "Getreide", "getreide", 381, 13.5, 7.5, 59.5, 3.5, 0, ["gluten"], 198],
+["hirse", "Hirseflocken", "Getreide", "getreide", 360, 10.6, 3.9, 68.8, 6.9, 0, [], 938],
+["dinkel", "Dinkelflocken", "Getreide", "getreide", 345, 15, 2.5, 58, 3.7, 0, ["gluten"], 0],
+["reisfl", "Reisflocken", "Getreide", "getreide", 350, 7, 1, 77, 1, 0, [], 0],
+["griess", "Hartweizengriess", "Getreide", "getreide", 347, 13.3, 1.6, 66.8, 2.6, 0, ["gluten"], 423],
+["polenta", "Maisgriess (Polenta), trocken", "Getreide", "getreide", 350, 8.8, 1.1, 73.8, 1, 0, [], 425],
+["zwieback", "Zwieback", "Getreide", "getreide", 421, 11.6, 7.8, 74.6, 1.4, 0, ["gluten"], 930],
+["vkbrot", "Vollkornbrot", "Getreide", "getreide", 213, 8.6, 1.3, 38.3, 3.1, 0, ["gluten"], 821],
+["kartoffel", "Kartoffel, gedämpft", "Beilage", "beilage", 75, 2, 0.1, 15.6, 0.2, 15.8, [], 1057],
+["suesskart", "Süsskartoffel, gedämpft", "Beilage", "beilage", 81, 1.6, 0.1, 17.1, 0.5, 15.8, [], 13407],
+["nudeln", "Teigwaren, gekocht", "Beilage", "beilage", 158, 5.9, 0.6, 31.2, 0.5, 0, ["gluten"], 1063],
+["reis", "Reis, gekocht", "Beilage", "beilage", 117, 2.5, 0.3, 25.8, 0.1, 0, [], 1066],
+["couscous", "Couscous, gekocht", "Beilage", "beilage", 158, 5, 1, 31, 0.5, 0.5, ["gluten"], 14191],
+["hirsegek", "Hirse, gekocht", "Beilage", "beilage", 119, 3.5, 1, 23, 1.1, 0, [], 0],
+["quinoa", "Quinoa, gekocht", "Beilage", "beilage", 117, 4.4, 2, 19.1, 1.2, 0.1, [], 13396],
+["banane", "Banane", "Obst", "obst", 90, 1.1, 0.2, 19.7, 0.2, 11.9, [], 381],
+["apfel", "Apfel", "Obst", "obst", 52, 0.3, 0.3, 11.6, 0.1, 7.2, [], 378],
+["apfelmus", "Apfelmus, ungezuckert", "Obst", "obst", 55, 0.3, 0.3, 11.7, 0.2, 2.5, [], 628],
+["birne", "Birne", "Obst", "obst", 54, 0.5, 0.3, 10.9, 0.1, 4.5, [], 382],
+["mango", "Mango", "Obst", "obst", 68, 0.6, 0.6, 14.3, 0.1, 37.3, [], 396],
+["mangomus", "Mangomus, ungezuckert", "Obst", "obst", 65, 0.6, 0.3, 15, 0.2, 20, [], 0],
+["heidel", "Heidelbeeren", "Obst", "obst", 51, 0.9, 0.2, 10.6, 0.6, 7.5, [], 389],
+["erdbeer", "Erdbeeren", "Obst", "obst", 38, 0.6, 0.4, 6, 0.2, 55.8, [], 385],
+["himbeer", "Himbeeren", "Obst", "obst", 44, 1.2, 0.8, 5.8, 0.4, 20.7, [], 390],
+["pfirsich", "Pfirsich", "Obst", "obst", 43, 0.8, 0.1, 8.9, 0.2, 6.1, [], 401],
+["aprikose", "Aprikose", "Obst", "obst", 44, 0.8, 0.1, 9, 0.2, 3.6, [], 379],
+["pflaume", "Zwetschge", "Obst", "obst", 43, 0.6, 0.1, 8.8, 0.4, 3.4, [], 479],
+["melone", "Honigmelone", "Obst", "obst", 62, 1.1, 0.1, 14.8, 0.2, 41.9, [], 399],
+["kiwi", "Kiwi", "Obst", "obst", 58, 0.9, 0.6, 11, 0.2, 75.3, [], 395],
+["orange", "Orange", "Obst", "obst", 45, 0.8, 0.2, 8, 0.3, 50.9, [], 405],
+["avocado", "Avocado", "Obst", "obst", 158, 1.6, 15.1, 1.2, 0.5, 3.7, [], 380],
+["osaft", "Orangensaft (Vitamin-C-Saft)", "Obst", "saft", 42, 0.6, 0.1, 9.6, 0.1, 37, [], 576],
+["karotte", "Karotte, gedämpft", "Gemüse", "gemuese", 44, 0.7, 0.4, 8, 0.1, 2.8, [], 1002],
+["pastinake", "Pastinake, gekocht", "Gemüse", "gemuese", 58, 1.2, 0.4, 11.4, 0.3, 8.3, [], 13443],
+["kuerbis", "Kürbis Hokkaido, gedämpft", "Gemüse", "gemuese", 60, 1.7, 0.5, 12, 0.6, 10, [], 0],
+["butternut", "Kürbis (z. B. Butternut), gedämpft", "Gemüse", "gemuese", 29, 1.1, 0.1, 4.7, 0.2, 12.2, [], 1020],
+["zucchini", "Zucchetti, gedämpft", "Gemüse", "gemuese", 18, 1.3, 0.3, 1.9, 0.3, 12.6, [], 1654],
+["brokkoli", "Broccoli, gedämpft", "Gemüse", "gemuese", 35, 3.3, 0.5, 2.9, 0.7, 74.2, [], 1005],
+["blumenkohl", "Blumenkohl, gedämpft", "Gemüse", "gemuese", 26, 1.8, 0.7, 2.1, 0.2, 47.5, [], 1004],
+["fenchel", "Fenchel, gedämpft", "Gemüse", "gemuese", 22, 1, 0.4, 2.5, 0.2, 2.5, [], 1008],
+["kohlrabi", "Kohlrabi, gedämpft", "Gemüse", "gemuese", 28, 2, 0.2, 3.9, 0.2, 48, [], 1014],
+["erbsen", "Erbsen, gedämpft", "Gemüse", "gemuese", 99, 7.6, 0.8, 12.5, 1.1, 35.1, [], 1010],
+["spinat", "Spinat, gedämpft", "Gemüse", "gemuese", 31, 3.3, 0.8, 1.6, 1.9, 36.9, [], 1025],
+["paprika", "Peperoni rot, gedünstet", "Gemüse", "gemuese", 39, 1.1, 0.1, 7.2, 0.4, 143.1, [], 1018],
+["mais", "Mais, gedämpft", "Gemüse", "gemuese", 92, 3.5, 1.9, 13.6, 0.6, 5.8, [], 1032],
+["rotebete", "Randen, gedämpft", "Gemüse", "gemuese", 56, 2, 0.4, 10, 0.3, 4.8, [], 1019],
+["tomate", "Tomate", "Gemüse", "gemuese", 21, 0.9, 0.3, 3.3, 0.1, 25.5, [], 348],
+["vollmilch", "Vollmilch", "Milch", "milch", 68, 3.2, 4, 4.7, 0, 1, ["milch"], 62],
+["mumi", "Muttermilch", "Milch", "milch", 70, 1, 4.4, 6.9, 0, 5, [], 0],
+["pre", "Säuglingsanfangsnahrung (Pre), zubereitet", "Milch", "milch", 66, 1.3, 3.4, 7.3, 0.6, 9, ["milch"], 0],
+["joghurt35", "Joghurt nature", "Milch", "joghurt", 66, 3.9, 3.6, 4.5, 0, 2, ["milch"], 52],
+["joghurt15", "Joghurt nature, mager", "Milch", "joghurt", 42, 4.7, 0.1, 5.5, 0.1, 0, ["milch"], 587],
+["griech", "Rahmjoghurt nature", "Milch", "joghurt", 114, 3.6, 9.2, 4.3, 0, 0.1, ["milch"], 14204],
+["quark", "Quark nature, halbfett", "Milch", "joghurt", 99, 9.4, 5, 4.1, 0, 0.2, ["milch"], 571],
+["frischk", "Frischkäse nature", "Milch", "joghurt", 226, 7.5, 21.2, 1.4, 0, 0, ["milch"], 14207],
+["sojajog", "Sojajoghurt nature", "Milch", "joghurt", 43, 4.1, 1.9, 2.1, 0.4, 0.5, ["soja"], 13451],
+["rind", "Rind, mager, gekocht", "Fleisch, Fisch & Ei", "fleisch", 186, 31.1, 6.9, 0, 2.8, 0, [], 13292],
+["huhn", "Pouletbrust, gegart", "Fleisch, Fisch & Ei", "fleisch", 128, 30.1, 0.8, 0, 0.4, 0, [], 13276],
+["pute", "Trutenbrust, gegart", "Fleisch, Fisch & Ei", "fleisch", 150, 30, 2, 0, 1.2, 0, [], 0],
+["schwein", "Schweinsfilet, gegart", "Fleisch, Fisch & Ei", "fleisch", 153, 29.3, 4, 0, 1.7, 0, [], 13269],
+["lachs", "Lachs, gedämpft", "Fleisch, Fisch & Ei", "fleisch", 200, 18.7, 13.9, 0, 0.4, 1, ["fisch"], 13354],
+["seelachs", "Seelachs", "Fleisch, Fisch & Ei", "fleisch", 84, 19.3, 0.8, 0, 0.2, 0, ["fisch"], 754],
+["forelle", "Forelle, gekocht", "Fleisch, Fisch & Ei", "fleisch", 115, 16.6, 5.4, 0, 2, 0, ["fisch"], 13349],
+["ei", "Ei, hart gekocht", "Fleisch, Fisch & Ei", "eiweiss", 156, 14, 10.9, 0.3, 1.7, 0, ["ei"], 1070],
+["linsen", "Rote Linsen, gekocht", "Fleisch, Fisch & Ei", "eiweiss", 116, 9, 0.4, 20, 3.3, 1.5, [], 0],
+["kichererb", "Kichererbsen, gekocht", "Fleisch, Fisch & Ei", "eiweiss", 131, 7.3, 2, 16.8, 1.9, 1.2, [], 1059],
+["tofu", "Tofu nature", "Fleisch, Fisch & Ei", "eiweiss", 148, 14.7, 8.5, 2.9, 2, 0.5, ["soja"], 13437],
+["rapsoel", "Rapsöl", "Fette & Sonstiges", "oel", 900, 0, 100, 0, 0, 0, [], 600],
+["butter", "Butter", "Fette & Sonstiges", "fett", 746, 0.7, 82.3, 0.7, 0, 0, ["milch"], 49],
+["erdnuss", "Erdnussbutter", "Fette & Sonstiges", "nuss", 636, 26.1, 51.8, 12.5, 2, 0, ["erdnuss"], 751],
+["mandel", "Mandelmus", "Fette & Sonstiges", "nuss", 614, 21, 55, 7, 3.5, 0, ["nuesse"], 0],
+["tahin", "Sesammus (Tahin)", "Fette & Sonstiges", "nuss", 620, 18, 55, 10, 6, 0, ["sesam"], 0],
+["wasser", "Wasser", "Fette & Sonstiges", "wasser", 0, 0, 0, 0, 0, 0, [], 0],
+["honig", "Honig", "Fette & Sonstiges", "honig", 306, 0.4, 0, 76, 0.5, 1.7, [], 472],
+["zucker", "Zucker", "Fette & Sonstiges", "zucker", 400, 0, 0, 100, 0.1, 0, [], 470],
+["salz", "Salz", "Fette & Sonstiges", "salz", 0, 0, 0, 0, 0.3, 0, [], 634],
 ];
 const CATS=["Getreide","Beilage","Obst","Gemüse","Milch","Fleisch, Fisch & Ei","Fette & Sonstiges","Eigene"];
-const ROLES={gemuese:"Gemüse",beilage:"Kartoffel, Nudeln, Reis",getreide:"Getreideflocken",obst:"Obst",saft:"Vitamin-C-Saft",milch:"Milch",joghurt:"Joghurt, Quark",fleisch:"Fleisch, Fisch",eiweiss:"Ei, Hülsenfrüchte",oel:"Öl",fett:"Butter, andere Fette",nuss:"Nussmus",wasser:"Wasser",sonst:"Sonstiges"};
+const ROLES={gemuese:"Gemüse",beilage:"Kartoffel, Teigwaren, Reis",getreide:"Getreideflocken",obst:"Obst",saft:"Vitamin-C-Saft",milch:"Milch",joghurt:"Joghurt, Quark",fleisch:"Fleisch, Fisch",eiweiss:"Ei, Hülsenfrüchte",oel:"Öl",fett:"Butter, andere Fette",nuss:"Nussmus",wasser:"Wasser",sonst:"Sonstiges"};
 const ALL=[["milch","Milch"],["ei","Ei"],["erdnuss","Erdnuss"],["gluten","Gluten (Weizen, Hafer, Dinkel …)"],["nuesse","Schalenfrüchte (Nüsse)"],["fisch","Fisch"],["soja","Soja"],["sesam","Sesam"],["krebs","Krebstiere"],["weich","Weichtiere"],["sellerie","Sellerie"],["senf","Senf"],["lupine","Lupine"],["sulfite","Sulfite"]];
 const ALN=Object.fromEntries(ALL);
 
@@ -335,7 +335,7 @@ const TYPES={
   tpl:[["karotte",100],["kartoffel",50],["hafer",10],["osaft",50],["rapsoel",10],["wasser",30]]},
  milch:{name:"Milch-Getreide",short:"Milch-Getreide",from:6,
   req:[["milchall",200,180,220],["getreide",20,18,25],["obstall",20,10,40]],
-  tpl:[["vollmilch",200],["hafer",20],["apfelmus",20]]},
+  tpl:[["pre",200],["hafer",20],["apfelmus",20]]},
  go:{name:"Getreide-Obst",short:"Getreide-Obst",from:7,
   req:[["getreide",20,18,25],["wasser",90,70,110,true],["obstall",100,80,120],["fat",5,4,7]],
   tpl:[["hafer",20],["wasser",90],["birne",100],["rapsoel",5]]},
@@ -343,29 +343,29 @@ const TYPES={
 // Rezepte: id, Name, Typ, ab Monat, Zutaten pro Portion, Tipp
 const RECIPES=[
 ["r1","Karotte-Kartoffel-Rind (Klassiker)","gkf",5,[["karotte",100],["kartoffel",50],["rind",30],["rapsoel",10],["osaft",22]],"Der Startbrei. Erst nur Karotte, dann Kartoffel, dann Fleisch dazu."],
-["r2","Kürbis-Kartoffel-Pute","gkf",5,[["kuerbis",100],["kartoffel",50],["pute",30],["rapsoel",10],["osaft",22]],"Hokkaido muss nicht geschält werden."],
+["r2","Kürbis-Kartoffel-Trute","gkf",5,[["kuerbis",100],["kartoffel",50],["pute",30],["rapsoel",10],["osaft",22]],"Hokkaido muss nicht geschält werden."],
 ["r3","Pastinake-Kartoffel-Rind mit Mango","gkf",5,[["pastinake",100],["kartoffel",50],["rind",30],["rapsoel",10],["mango",30]],"Mango liefert das Vitamin C statt Saft."],
-["r4","Zucchini-Hirse-Hähnchen","gkf",6,[["zucchini",100],["hirsegek",50],["huhn",30],["rapsoel",10],["osaft",22]],"Hirse sehr weich kochen."],
-["r5","Brokkoli-Kartoffel-Rind","gkf",6,[["brokkoli",100],["kartoffel",50],["rind",30],["rapsoel",10]],"Brokkoli bringt selbst viel Vitamin C mit."],
+["r4","Zucchetti-Hirse-Poulet","gkf",6,[["zucchini",100],["hirsegek",50],["huhn",30],["rapsoel",10],["osaft",22]],"Hirse sehr weich kochen."],
+["r5","Broccoli-Kartoffel-Rind","gkf",6,[["brokkoli",100],["kartoffel",50],["rind",30],["rapsoel",10]],"Brokkoli bringt selbst viel Vitamin C mit."],
 ["r6","Blumenkohl-Kartoffel-Lachs","gkf",6,[["blumenkohl",100],["kartoffel",50],["lachs",30],["rapsoel",10]],"Fisch ein- bis zweimal pro Woche statt Fleisch. Gräten gründlich entfernen."],
 ["r7","Fenchel-Kartoffel-Seelachs","gkf",6,[["fenchel",100],["kartoffel",50],["seelachs",30],["rapsoel",10],["osaft",22]],""],
-["r8","Karotte-Süßkartoffel-Schwein","gkf",6,[["karotte",100],["suesskart",50],["schwein",30],["rapsoel",10],["osaft",22]],""],
-["r9","Kohlrabi-Nudeln-Rind","gkf",7,[["kohlrabi",100],["nudeln",50],["rind",30],["rapsoel",10]],"Kohlrabi hat viel Vitamin C."],
+["r8","Karotte-Süsskartoffel-Schwein","gkf",6,[["karotte",100],["suesskart",50],["schwein",30],["rapsoel",10],["osaft",22]],""],
+["r9","Kohlrabi-Teigwaren-Rind","gkf",7,[["kohlrabi",100],["nudeln",50],["rind",30],["rapsoel",10]],"Kohlrabi hat viel Vitamin C."],
 ["r10","Erbsen-Karotte-Rind","gkf",7,[["erbsen",40],["karotte",60],["kartoffel",50],["rind",30],["rapsoel",10],["osaft",22]],"Erbsen gut pürieren, die Schalen sind faserig."],
-["r11","Butternut-Quinoa-Pute","gkf",7,[["butternut",100],["quinoa",50],["pute",30],["rapsoel",10]],"Quinoa vor dem Kochen heiß abspülen."],
-["r12","Paprika-Reis-Rind","gkf",8,[["paprika",100],["reis",50],["rind",30],["rapsoel",10]],"Paprika nach dem Garen häuten, dann wird es feiner."],
+["r11","Butternut-Quinoa-Trute","gkf",7,[["butternut",100],["quinoa",50],["pute",30],["rapsoel",10]],"Quinoa vor dem Kochen heiss abspülen."],
+["r12","Peperoni-Reis-Rind","gkf",8,[["paprika",100],["reis",50],["rind",30],["rapsoel",10]],"Peperoni nach dem Garen häuten, dann wird es feiner."],
 ["r13","Kürbis-Kartoffel-Hafer","veg",5,[["kuerbis",100],["kartoffel",50],["hafer",10],["rapsoel",10],["osaft",50]],"Ohne Fleisch ist der Vitamin-C-Saft wichtig für das Eisen."],
-["r14","Brokkoli-Kartoffel-Hirse","veg",6,[["brokkoli",100],["kartoffel",50],["hirse",10],["rapsoel",10],["wasser",30]],"Hirse ist besonders eisenreich."],
+["r14","Broccoli-Kartoffel-Hirse","veg",6,[["brokkoli",100],["kartoffel",50],["hirse",10],["rapsoel",10],["wasser",30]],"Hirse ist besonders eisenreich."],
 ["r15","Pastinake-Kartoffel-Hirse","veg",5,[["pastinake",100],["kartoffel",50],["hirse",10],["rapsoel",10],["osaft",50]],""],
 ["r16","Blumenkohl-Kartoffel-Hafer","veg",6,[["blumenkohl",100],["kartoffel",50],["hafer",10],["rapsoel",10],["wasser",30]],""],
-["r17","Zucchini-Hirse-Brei","veg",6,[["zucchini",100],["hirsegek",50],["hirse",10],["rapsoel",10],["osaft",50]],""],
-["r18","Paprika-Süßkartoffel-Dinkel","veg",8,[["paprika",100],["suesskart",50],["dinkel",10],["rapsoel",10],["wasser",30]],""],
-["r19","Haferbrei mit Apfel","milch",6,[["vollmilch",200],["hafer",20],["apfelmus",20]],"Milch kurz aufkochen, Flocken einrühren, quellen lassen."],
-["r20","Hirse-Milchbrei mit Birne","milch",6,[["vollmilch",200],["hirse",20],["birne",20]],""],
-["r21","Grießbrei mit Banane","milch",6,[["vollmilch",200],["griess",20],["banane",20]],""],
+["r17","Zucchetti-Hirse-Brei","veg",6,[["zucchini",100],["hirsegek",50],["hirse",10],["rapsoel",10],["osaft",50]],""],
+["r18","Peperoni-Süsskartoffel-Dinkel","veg",8,[["paprika",100],["suesskart",50],["dinkel",10],["rapsoel",10],["wasser",30]],""],
+["r19","Haferbrei mit Apfel","milch",7,[["vollmilch",200],["hafer",20],["apfelmus",20]],"Milch kurz aufkochen, Flocken einrühren, quellen lassen."],
+["r20","Hirse-Milchbrei mit Birne","milch",7,[["vollmilch",200],["hirse",20],["birne",20]],""],
+["r21","Griessbrei mit Banane","milch",7,[["vollmilch",200],["griess",20],["banane",20]],""],
 ["r22","Dinkel-Milchbrei mit Heidelbeeren","milch",7,[["vollmilch",200],["dinkel",20],["heidel",20]],""],
-["r23","Pre-Hirsebrei mit Mango","milch",6,[["pre",200],["hirse",20],["mangomus",20]],"Mit Pre-Nahrung oder Muttermilch, wenn Kuhmilch noch nicht eingeführt ist."],
-["r24","Reisflocken-Milchbrei mit Pfirsich","milch",6,[["vollmilch",200],["reisfl",20],["pfirsich",20]],"Glutenfrei."],
+["r23","Pre-Hirsebrei mit Mango","milch",6,[["pre",200],["hirse",20],["mangomus",20]],"Mit Säuglingsanfangsnahrung oder Muttermilch: ab dem 6. Monat möglich. Vollmilch im Brei erst ab dem 7. Monat."],
+["r24","Reisflocken-Milchbrei mit Pfirsich","milch",7,[["vollmilch",200],["reisfl",20],["pfirsich",20]],"Glutenfrei."],
 ["r25","Hafer-Birne","go",7,[["hafer",20],["wasser",90],["birne",100],["rapsoel",5]],""],
 ["r26","Hirse-Apfel","go",7,[["hirse",20],["wasser",90],["apfel",100],["rapsoel",5]],"Apfel kurz dünsten, dann wird er bekömmlicher."],
 ["r27","Dinkel-Pfirsich","go",7,[["dinkel",20],["wasser",90],["pfirsich",100],["rapsoel",5]],""],
@@ -373,22 +373,22 @@ const RECIPES=[
 ["r29","Hirse-Erdbeer-Banane","go",8,[["hirse",20],["wasser",90],["erdbeer",50],["banane",50],["rapsoel",5]],""],
 ["r30","Hafer-Mango","go",7,[["hafer",20],["wasser",90],["mango",100],["rapsoel",5]],""],
 ["r31","Hafer-Aprikose","go",7,[["hafer",20],["wasser",90],["aprikose",100],["rapsoel",5]],""],
-["r32","Rührei mit Brokkoli und Kartoffel","frei",10,[["ei",50],["brokkoli",60],["kartoffel",60],["rapsoel",5]],"Ei immer vollständig durchgaren."],
+["r32","Rührei mit Broccoli und Kartoffel","frei",10,[["ei",50],["brokkoli",60],["kartoffel",60],["rapsoel",5]],"Ei immer vollständig durchgaren."],
 ["r33","Lachs-Kartoffel-Stampf mit Erbsen","frei",10,[["lachs",40],["kartoffel",100],["erbsen",40],["vollmilch",30],["rapsoel",5]],""],
 ["r34","Mildes Linsen-Dal mit Reis","frei",10,[["linsen",60],["karotte",40],["reis",60],["tomate",30],["rapsoel",5]],"Rote Linsen zerfallen beim Kochen fast von selbst."],
 ["r35","Joghurt mit Haferflocken und Beeren","frei",10,[["joghurt35",100],["hafer",15],["heidel",40]],""],
 ["r36","Kichererbsen-Gemüse-Stampf","frei",10,[["kichererb",50],["zucchini",60],["suesskart",60],["rapsoel",5],["paprika",30]],""],
-["r37","Nudeln mit Tomaten-Hack-Soße","frei",10,[["nudeln",70],["tomate",60],["rind",30],["karotte",30],["rapsoel",5]],"Ohne Salz kochen, für die Familie danach würzen."],
+["r37","Teigwaren mit Tomatensauce und Gehacktem","frei",10,[["nudeln",70],["tomate",60],["rind",30],["karotte",30],["rapsoel",5]],"Ohne Salz kochen, für die Familie danach würzen."],
 ];
 const SLOTTYPE={Mittag:["gkf","veg","frei"],Nachmittag:["go"],Abend:["milch"]};
 const GDEF={gemuese:"karotte",beilage:"kartoffel",fleisch:"rind",fat:"rapsoel",getreide:"hafer",milchall:"vollmilch",obstall:"apfelmus",wasser:"wasser"};
 const GROLES={gemuese:["gemuese"],beilage:["beilage"],fleisch:["fleisch"],fat:["oel","fett"],getreide:["getreide"],milchall:["milch","joghurt"],obstall:["obst","saft"],wasser:["wasser"]};
-const GROUPN={gemuese:"Gemüse",beilage:"Kartoffel/Nudeln/Reis",fleisch:"Fleisch oder Fisch",fat:"Öl",getreide:"Getreideflocken",milchall:"Milch",obstall:"Obst",wasser:"Wasser"};
+const GROUPN={gemuese:"Gemüse",beilage:"Kartoffel/Teigwaren/Reis",fleisch:"Fleisch oder Fisch",fat:"Öl",getreide:"Getreideflocken",milchall:"Milch",obstall:"Obst",wasser:"Wasser"};
 
 const K={foods:"bc_foods",meal:"bc_meal",saved:"bc_saved",kid:"bc_kid",al:"bc_allergy",log:"bc_log",stock:"bc_stock",plan:"bc_plan",ropt:"bc_ropt"};
 const load=(k,fb)=>{try{const v=JSON.parse(localStorage.getItem(k));return v??fb}catch(e){return fb}};
 const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
-const defaults=()=>DEF.map(d=>({id:d[0],name:d[1],cat:d[2],role:d[3],kcal:d[4],p:d[5],f:d[6],c:d[7],fe:d[8],vc:d[9],al:d[10],custom:false}));
+const defaults=()=>DEF.map(d=>({id:d[0],name:d[1],cat:d[2],role:d[3],kcal:d[4],p:d[5],f:d[6],c:d[7],fe:d[8],vc:d[9],al:d[10],sid:d[11],custom:false}));
 
 let foods=load(K.foods,null), meal=load(K.meal,null), saved=load(K.saved,null), kid=load(K.kid,{name:"",birth:""}), allergy=load(K.al,[]), log=load(K.log,[]), stock=load(K.stock,[]), plan=load(K.plan,null), ropt=load(K.ropt,{type:"all",age:true,veg:false,safe:false,q:""});
 
@@ -405,12 +405,17 @@ if(!foods){
   store(K.foods,foods);
 }
 { const have=new Set(foods.map(f=>f.id)); const add=defaults().filter(f=>!have.has(f.id)); if(add.length){ foods=foods.concat(add); store(K.foods,foods); } }
-if(!meal) meal={name:"",items:[["hafer",20],["banane",10],["joghurt35",60],["mangomus",20]].map(([foodId,g])=>({foodId,g})),type:"auto",portions:1};
+if(load("bc_dbv",0)<2){ const dm=Object.fromEntries(defaults().map(f=>[f.id,f]));
+  foods=foods.map(f=>{ const d=dm[f.id]; if(!d||f.custom) return f; return f.edited?{...d,kcal:f.kcal,p:f.p,f:f.f,c:f.c,fe:f.fe,vc:f.vc,edited:true}:d; });
+  store(K.foods,foods); store("bc_dbv",2); }
+if(!meal) meal={name:"",items:[],type:"auto",portions:1};
+// altes Beispiel (Version 1-4) entfernen, falls unverändert
+if(!meal.name&&meal.items.length===4&&JSON.stringify(meal.items.map(i=>[i.foodId,i.g]))===JSON.stringify([["hafer",20],["banane",10],["joghurt35",60],["mangomus",20]])) meal={name:"",items:[],type:"auto",portions:1};
 if(!saved) saved=[];
 store(K.meal,meal); store(K.saved,saved);
 
 const $=s=>document.querySelector(s);
-const fmt=(n,d=0)=>(+n||0).toLocaleString("de-DE",{minimumFractionDigits:d,maximumFractionDigits:d});
+const fmt=(n,d=0)=>(+n||0).toLocaleString("de-CH",{minimumFractionDigits:d,maximumFractionDigits:d});
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const num=v=>{const n=parseFloat(String(v).replace(",","."));return isFinite(n)&&n>=0?n:0};
 const byId=id=>foods.find(f=>f.id===id);
@@ -465,7 +470,7 @@ function evaluate(items,typeSel,portions){
       else if(v<lo||v>hi){ lv="y"; txt+=v<lo?" (etwas wenig)":" (etwas viel)"; fix={label:`Auf ${target} g ${v<lo?"erhöhen":"senken"}`,scale:[GROLES[g],target/v]}; }
       if(g==="fat"&&v>0&&(t.roles.fett||0)>(t.roles.oel||0)){ if(lv==="g") lv="y"; hint+=". Rapsöl ist wegen der Fettsäuren besser als Butter"; }
       if(g==="fat"&&v===0) hint="Fett gehört in den Brei, z. B. "+(target>=8?"1 EL":"1 TL")+" Rapsöl. Es liefert Energie und hilft, Vitamine aufzunehmen";
-      if(g==="milchall"&&v>0&&(t.roles.joghurt||0)>(t.roles.milch||0)){ if(lv==="g") lv="y"; hint+=" Milch. Joghurt und Quark haben deutlich mehr Eiweiß"; }
+      if(g==="milchall"&&v>0&&(t.roles.joghurt||0)>(t.roles.milch||0)){ if(lv==="g") lv="y"; hint+=" Milch. Joghurt und Quark haben deutlich mehr Eiweiss"; }
       out.push({lv,txt,hint,fix});
     });
     if(T.vc){ const [ok,min]=T.vc, v=t.vc;
@@ -479,6 +484,13 @@ function evaluate(items,typeSel,portions){
     if(t.g>ref.g*1.4) out.push({lv:"y",txt:`Portion: ${fmt(t.g)} g`,hint:`Deutlich mehr als das Grundrezept (${fmt(ref.g)} g). Stimmt die Zahl der Portionen?`});
     const age=ageMonths();
     if(age!==null&&age<T.from) out.push({lv:"y",txt:`Alter: ${age} Monate`,hint:`Dieser Brei kommt meist ab etwa ${T.from} Monaten dazu`});
+  }
+  { const age=ageMonths(), r=t.roles;
+    const has=id=>items.some(i=>i.foodId===id&&i.g>0);
+    if(has("vollmilch")&&age!==null&&age<7) out.push({lv:"y",txt:"Vollmilch",hint:"In der Schweiz empfohlen: kleine Mengen Vollmilch im Brei erst ab dem 7. Monat. Vorher Muttermilch oder Säuglingsanfangsnahrung nehmen",fix:{label:"Durch Pre ersetzen",swap:["vollmilch","pre"]}});
+    if((r.joghurt||0)>0&&age!==null&&age<7&&!["quark","frischk"].some(has)) out.push({lv:"y",txt:"Joghurt",hint:"Kleine Mengen Joghurt im Brei empfiehlt das BLV erst ab dem 7. Monat"});
+    ["quark","frischk"].forEach(id=>{ if(has(id)&&(age===null||age<12)) out.push({lv:age===null?"y":"r",txt:byId(id).name.split(" ")[0],hint:"Quark, Frischkäse und Käse laut BLV erst nach dem 1. Lebensjahr",fix:{label:"Entfernen",removeId:id}}); });
+    if(type==="veg"&&age!==null&&age>=7) out.push({lv:"g",txt:"Vegetarisch",hint:"Das BLV empfiehlt ab dem 7. Monat regelmässig kleine Mengen Fleisch wegen des Eisens. Vegetarisch ernährte Babys: Eisen mit Kinderärztin oder Mütter- und Väterberatung besprechen"});
   }
   if(t.bad.includes("honig")){ const age=ageMonths(); out.push({lv:age!==null&&age>=12?"y":"r",txt:"Honig",hint:"Im ersten Lebensjahr keinen Honig geben (Gefahr von Säuglingsbotulismus)",fix:{label:"Entfernen",remove:"honig"}}); }
   if(t.bad.includes("zucker")) out.push({lv:"r",txt:"Zucker",hint:"Babybrei braucht keinen Zucker",fix:{label:"Entfernen",remove:"zucker"}});
@@ -496,6 +508,8 @@ function applyFix(fx){
   if(fx.add){ const [id,g]=fx.add; const ex=meal.items.find(i=>i.foodId===id); ex?ex.g+=g:meal.items.push({foodId:id,g}); }
   if(fx.scale){ const [roles,f]=fx.scale; meal.items.forEach(i=>{const fd=byId(i.foodId); if(fd&&roles.includes(fd.role)) i.g=Math.round(i.g*f*10)/10;}); }
   if(fx.remove){ meal.items=meal.items.filter(i=>byId(i.foodId)?.role!==fx.remove); }
+  if(fx.removeId){ meal.items=meal.items.filter(i=>i.foodId!==fx.removeId); }
+  if(fx.swap){ const [a,b]=fx.swap; meal.items.forEach(i=>{ if(i.foodId===a) i.foodId=b; }); }
 }
 let curFixes=[];
 function renderTypes(){
@@ -506,7 +520,7 @@ function renderTypes(){
 function renderMeal(){
   renderTypes();
   const ev=evaluate(meal.items,meal.type,meal.portions), t=ev.t, T=TYPES[ev.type];
-  const head={g:["Passt gut","Entspricht dem Grundrezept"],y:["Fast gut","Ein paar Punkte anschauen"],r:["Bitte prüfen","Mindestens ein wichtiger Punkt"],n:["Noch leer","Zutaten hinzufügen oder Grundrezept laden"]}[ev.level];
+  const head={g:["Passt gut","Entspricht dem Grundrezept"],y:["Fast gut","Ein paar Punkte anschauen"],r:["Bitte prüfen","Mindestens ein wichtiger Punkt"],n:["Noch kein Brei","Unten Zutaten hinzufügen, Grundrezept laden oder Rezept wählen"]}[ev.level];
   const PF=portionFactor();
   const typeLine=T?`${meal.type==="auto"?"Erkannt: ":""}${T.name}, ab ca. ${T.from} Monaten${PF!==1?` · Portion angepasst ×${fmt(PF,1)}`:""}`:"Ohne Breityp nur allgemeine Prüfung";
   $("#checkCard").innerHTML=`<div class="verdict ${ev.level}"><div class="lamp"><i class="r ${ev.level==="r"?"on":""}"></i><i class="y ${ev.level==="y"?"on":""}"></i><i class="g ${ev.level==="g"?"on":""}"></i></div>
@@ -524,9 +538,11 @@ function renderMeal(){
   $("#rows").innerHTML=meal.items.length?meal.items.map((i,idx)=>{const fd=byId(i.foodId); if(!fd) return "";
     const k=fd.kcal*i.g/100, pct=tot?k/tot*100:0;
     return `<div class="row"><div class="name">${esc(fd.name)}<small>${fmt(fd.kcal)} kcal/100 g</small><div class="bar"><i style="width:${pct.toFixed(1)}%"></i></div></div>
-      <label class="gram"><input inputmode="decimal" data-idx="${idx}" value="${String(i.g).replace(".",",")}" aria-label="Gramm ${esc(fd.name)}"><span>g</span></label>
+      <label class="gram"><input inputmode="decimal" data-idx="${idx}" value="${String(i.g)}" aria-label="Gramm ${esc(fd.name)}"><span>g</span></label>
       <div class="kcal">${fmt(k)}<small>kcal</small></div><button class="x" data-del="${idx}" aria-label="Entfernen">×</button></div>`}).join("")
-    :`<div class="empty">Noch keine Zutaten.</div>`;
+    :`<div class="empty" style="padding:10px 6px 4px"><b style="color:var(--ink)">So geht's</b><br>Füge Zutaten mit Grammangaben hinzu, lade ein Grundrezept oder wähle ein Rezept. Die Ampel zeigt dir dann, ob der Brei gut zusammengesetzt ist.</div>
+       <button class="btn ghost" id="emptyRec" style="margin-top:8px">Rezept auswählen</button>`;
+  if($("#emptyRec")) $("#emptyRec").onclick=()=>{show("saved");showSub("book")};
 }
 $("#checkCard").addEventListener("click",e=>{
   const b=e.target.closest(".fixbtn");
@@ -545,7 +561,7 @@ $("#rows").addEventListener("keydown",e=>{if(e.key==="Enter") e.target.blur()});
 $("#rows").addEventListener("click",e=>{const d=e.target.dataset.del; if(d===undefined) return; meal.items.splice(+d,1); store(K.meal,meal); renderMeal();});
 $("#addBtn").onclick=()=>openPicker();
 $("#tplBtn").onclick=()=>{
-  openSheet(`<h2>Grundrezept laden</h2><div class="note" style="margin:0 4px 10px">Nach den Rezepten der BZgA, für eine Portion. Danach kannst du Zutaten tauschen und die Portionen erhöhen.</div>
+  openSheet(`<h2>Grundrezept laden</h2><div class="note" style="margin:0 4px 10px">Richtmengen für eine Portion nach gängigen Grundrezepten, Regeln nach BLV/SGE. Danach kannst du Zutaten tauschen und die Portionen erhöhen.</div>
    ${Object.entries(TYPES).map(([k,T])=>`<div class="item" data-tpl="${k}" style="cursor:pointer"><div><div class="n">${T.name}</div><div class="d">${T.tpl.map(([id,g])=>`${g} g ${(byId(id)?.name||"").split(",")[0].split(" (")[0]}`).join(" · ")}</div></div><span class="pill n">ab ${T.from} Mon.</span></div>`).join("")}`);
   $("#sheet").querySelectorAll("[data-tpl]").forEach(el=>el.onclick=()=>{const k=el.dataset.tpl;
     const go=()=>{meal={name:"",type:k,portions:1,items:scaleItems(TYPES[k].tpl)};store(K.meal,meal);closeSheet();renderMeal();toast("Grundrezept geladen")};
@@ -555,9 +571,9 @@ $("#clearBtn").onclick=()=>{const go=()=>{meal={name:"",items:[],type:"auto",por
 $("#saveBtn").onclick=()=>{
   if(!meal.items.length) return toast("Erst Zutaten hinzufügen");
   openSheet(`<h2>Brei speichern</h2><label class="f">Name</label><input class="f-in" id="mName" placeholder="z. B. Kürbis-Rind-Brei" value="${esc(meal.name)}">
-   ${meal.portions>1?`<label class="checkgrid" style="display:flex;gap:8px;align-items:center;margin:12px 4px 0;font-size:15px"><input type="checkbox" id="mStock" checked> ${meal.portions} Portionen als Vorrat einfrieren</label>`:""}
+   ${meal.portions>1?(meal.items.some(i=>["milch","joghurt"].includes(byId(i.foodId)?.role))?`<div class="note" style="margin:12px 4px 0">Breie mit Milch sollte man laut BLV nicht einfrieren. Im Kühlschrank höchstens 48 Stunden.</div>`:`<label class="checkgrid" style="display:flex;gap:8px;align-items:center;margin:12px 4px 0;font-size:15px"><input type="checkbox" id="mStock" checked> ${meal.portions} Portionen als Vorrat einfrieren (höchstens 2 Monate)</label>`):""}
    <div style="margin-top:14px"><button class="btn primary" id="mSave">Speichern</button></div>`);
-  $("#mSave").onclick=()=>{const name=$("#mName").value.trim()||"Brei vom "+new Date().toLocaleDateString("de-DE");
+  $("#mSave").onclick=()=>{const name=$("#mName").value.trim()||"Brei vom "+new Date().toLocaleDateString("de-CH");
     const entry={name,items:JSON.parse(JSON.stringify(meal.items)),type:meal.type,portions:meal.portions,date:Date.now()};
     const ex=saved.find(s=>s.name===name); ex?Object.assign(ex,entry):saved.unshift(entry);
     if($("#mStock")?.checked){ stock.unshift({id:"s"+Date.now(),name,type:meal.type,items:meal.items.map(i=>({foodId:i.foodId,g:i.g/meal.portions})),count:meal.portions,date:today()}); store(K.stock,stock); renderStock(); }
@@ -583,7 +599,7 @@ $("#shareBtn").onclick=()=>meal.items.length?share(mealText(meal),"Brei teilen")
 function foodListHTML(q){
   q=q.trim().toLowerCase(); const list=foods.filter(f=>!q||f.name.toLowerCase().includes(q));
   if(!list.length) return '<div class="empty">Nichts gefunden.</div>';
-  const row=f=>`<div class="food" data-id="${esc(f.id)}"><div>${esc(f.name)}${f.edited?'<span class="tag">angepasst</span>':""}${["honig","zucker","salz"].includes(f.role)?'<span class="tag">meiden</span>':""}</div><div class="v">${fmt(f.kcal)} kcal</div></div>`;
+  const row=f=>`<div class="food" data-id="${esc(f.id)}"><div>${esc(f.name)}${!f.custom&&!f.sid&&f.role!=="wasser"?"*":""}${f.edited?'<span class="tag">angepasst</span>':""}${["honig","zucker","salz"].includes(f.role)?'<span class="tag">meiden</span>':""}</div><div class="v">${fmt(f.kcal)} kcal</div></div>`;
   if(q){ const score=f=>{const n=f.name.toLowerCase(); return n.startsWith(q)?0:n.split(/[\s,(-]+/).some(w=>w.startsWith(q))?1:2};
     return list.sort((a,b)=>score(a)-score(b)||a.name.localeCompare(b.name,"de")).map(row).join(""); }
   return CATS.map(cat=>{const it=list.filter(f=>(f.custom?"Eigene":f.cat)===cat); if(!it.length) return "";
@@ -623,16 +639,16 @@ function renderKid(){
   const age=ageMonths();
   const m=lastM(), en=energyNeed(), F=portionFactor();
   const sexN={f:"Mädchen",m:"Junge"}[kid.sex]||"";
-  const milkN={vollmilch:"Vollmilch",pre:"Pre-Nahrung",mumi:"Muttermilch"}[kid.milk||"vollmilch"];
+  const milkN={vollmilch:"Vollmilch",pre:"Pre",mumi:"Muttermilch"}[kid.milk||"vollmilch"];
   $("#kidCard").innerHTML=kid.birth||kid.name
     ?`<div class="item"><div><div class="n">${esc(kid.name||"Mein Kind")}</div><div class="d">${[sexN,age!==null?`${age} Monate`:"",kid.birth?`geboren ${deDate(kid.birth)}`:""].filter(Boolean).join(" · ")}</div></div><button class="btn small ghost" id="kidEdit">Ändern</button></div>
-      <div class="macros" style="margin-top:6px"><div class="macro"><b>${m?fmt(m.kg,2)+" kg":"–"}</b><span>Gewicht</span></div><div class="macro"><b>${m&&m.cm?fmt(m.cm,1)+" cm":"–"}</b><span>Größe</span></div><div class="macro"><b>${en?"~"+fmt(en):"–"}</b><span>kcal/Tag ges.</span></div></div>
+      <div class="macros" style="margin-top:6px"><div class="macro"><b>${m?fmt(m.kg,2)+" kg":"–"}</b><span>Gewicht</span></div><div class="macro"><b>${m&&m.cm?fmt(m.cm,1)+" cm":"–"}</b><span>Grösse</span></div><div class="macro"><b>${en?"~"+fmt(en):"–"}</b><span>kcal/Tag ges.</span></div></div>
       ${m?`<div class="note" style="margin-top:6px">Zuletzt gemessen am ${deDate(m.date)}.</div>`:""}
       ${(kid.meas||[]).filter(x=>x.kg>0).length>1?`<div class="fig" id="wFig" style="min-height:120px;margin-top:8px"><svg id="wSvg"></svg></div>`:""}
       <div class="item" style="margin-top:6px"><div><div class="n">Portionen ans Kind anpassen</div><div class="d">${kid.adapt?(F!==1?`Aktiv: Rezepte und Brei-Check ×${fmt(F,1)}`:"Aktiv: Gewicht passt zum Durchschnitt, Portionen bleiben ×1"):"Aus: Grundrezept-Mengen"}</div></div><span class="pill ${kid.adapt?"g":"n"}">${kid.adapt?"an":"aus"}</span></div>
       <div class="note">Milchbrei mit ${milkN}${kid.diet==="veg"?" · vegetarisch":""}</div>
       <div class="btns" style="margin-top:10px"><button class="btn ghost" id="measBtn">Messung eintragen</button></div>`
-    :`<div class="note" style="margin-bottom:10px">Mit Geburtsdatum, Gewicht und Größe passt der Brei-Check Alter, Portionen und Rezepte an dein Kind an. Alles freiwillig.</div><button class="btn primary" id="kidEdit">Kind anlegen</button>`;
+    :`<div class="note" style="margin-bottom:10px">Mit Geburtsdatum, Gewicht und Grösse passt der Brei-Check Alter, Portionen und Rezepte an dein Kind an. Alles freiwillig.</div><button class="btn primary" id="kidEdit">Kind anlegen</button>`;
   $("#kidEdit").onclick=editKid; if($("#measBtn")) $("#measBtn").onclick=addMeasurement;
   if($("#wSvg")) drawWeight();
   const st=allergenStatus();
@@ -647,29 +663,29 @@ function editKid(){
    <label class="f">Name</label><input class="f-in" id="kName" value="${esc(kid.name)}">
    <label class="f">Geburtsdatum</label><input class="f-in" id="kBirth" type="date" value="${esc(kid.birth)}" max="${today()}">
    <label class="f">Geschlecht</label>${ch("kSex",[["f","Mädchen"],["m","Junge"],["","keine Angabe"]],kid.sex||"")}
-   <div class="grid2"><div><label class="f">Gewicht (kg)</label><input class="f-in" id="kKg" inputmode="decimal" placeholder="z. B. 7,8" value="${m?String(m.kg).replace(".",","):""}"></div>
-   <div><label class="f">Größe (cm)</label><input class="f-in" id="kCm" inputmode="decimal" placeholder="z. B. 68" value="${m&&m.cm?String(m.cm).replace(".",","):""}"></div></div>
-   <label class="f">Milch im Milchbrei</label>${ch("kMilk",[["vollmilch","Vollmilch"],["pre","Pre-Nahrung"],["mumi","Muttermilch"]],kid.milk||"vollmilch")}
+   <div class="grid2"><div><label class="f">Gewicht (kg)</label><input class="f-in" id="kKg" inputmode="decimal" placeholder="z. B. 7.8" value="${m?String(m.kg):""}"></div>
+   <div><label class="f">Grösse (cm)</label><input class="f-in" id="kCm" inputmode="decimal" placeholder="z. B. 68" value="${m&&m.cm?String(m.cm):""}"></div></div>
+   <label class="f">Milch im Milchbrei</label>${ch("kMilk",[["vollmilch","Vollmilch"],["pre","Pre"],["mumi","Muttermilch"]],kid.milk||"vollmilch")}
    <label class="f">Ernährung</label>${ch("kDiet",[["","mit Fleisch/Fisch"],["veg","vegetarisch"]],kid.diet||"")}
-   <label class="item" style="margin-top:10px;cursor:pointer"><div><div class="n">Portionen ans Kind anpassen</div><div class="d">Mengen in Rezepten und im Brei-Check werden nach Gewicht im Vergleich zum WHO-Durchschnitt für Alter und Geschlecht angepasst (×0,8 bis ×1,2).</div></div><input type="checkbox" id="kAdapt" ${kid.adapt?"checked":""} style="width:22px;height:22px;flex:none"></label>
+   <label class="item" style="margin-top:10px;cursor:pointer"><div><div class="n">Portionen ans Kind anpassen</div><div class="d">Mengen in Rezepten und im Brei-Check werden nach Gewicht im Vergleich zum WHO-Durchschnitt für Alter und Geschlecht angepasst (×0.8 bis ×1.2).</div></div><input type="checkbox" id="kAdapt" ${kid.adapt?"checked":""} style="width:22px;height:22px;flex:none"></label>
    <div style="margin-top:14px"><button class="btn primary" id="kOk">Speichern</button></div>`);
   chipSel("#kSex",kid.sex||""); chipSel("#kMilk",kid.milk||"vollmilch"); chipSel("#kDiet",kid.diet||"");
   $("#kOk").onclick=()=>{
     const kg=num($("#kKg").value), cm=num($("#kCm").value), meas=kid.meas||[];
-    if(kg&&(kg<2||kg>25)) return toast("Gewicht bitte in kg, z. B. 7,8");
-    if(cm&&(cm<40||cm>120)) return toast("Größe bitte in cm, z. B. 68");
+    if(kg&&(kg<2||kg>25)) return toast("Gewicht bitte in kg, z. B. 7.8");
+    if(cm&&(cm<40||cm>120)) return toast("Grösse bitte in cm, z. B. 68");
     if((kg||cm)&&(!m||kg!==m.kg||cm!==(m.cm||0))){ const t=today(), ex=meas.find(x=>x.date===t); ex?Object.assign(ex,{kg,cm}):meas.push({date:t,kg,cm}); }
     kid={name:$("#kName").value.trim(),birth:$("#kBirth").value,sex:$("#kSex").dataset.val,milk:$("#kMilk").dataset.val,diet:$("#kDiet").dataset.val,adapt:$("#kAdapt").checked,meas};store(K.kid,kid);closeSheet();renderKid();renderMeal();renderSaved();renderDay();renderRecipes();if(document.querySelector("#s-week.on")) renderWeek();};
 }
 function addMeasurement(){
   const m=lastM();
   openSheet(`<h2>Messung eintragen</h2><div class="grid2"><div><label class="f">Datum</label><input class="f-in" id="mDate" type="date" value="${today()}" max="${today()}"></div><div></div>
-   <div><label class="f">Gewicht (kg)</label><input class="f-in" id="mKg" inputmode="decimal" placeholder="${m?String(m.kg).replace(".",","):"z. B. 7,8"}"></div>
-   <div><label class="f">Größe (cm)</label><input class="f-in" id="mCm" inputmode="decimal" placeholder="${m&&m.cm?String(m.cm).replace(".",","):"z. B. 68"}"></div></div>
+   <div><label class="f">Gewicht (kg)</label><input class="f-in" id="mKg" inputmode="decimal" placeholder="${m?String(m.kg):"z. B. 7.8"}"></div>
+   <div><label class="f">Grösse (cm)</label><input class="f-in" id="mCm" inputmode="decimal" placeholder="${m&&m.cm?String(m.cm):"z. B. 68"}"></div></div>
    <div style="margin-top:14px"><button class="btn primary" id="mOk">Eintragen</button></div>
    ${(kid.meas||[]).length?`<div class="cat">Verlauf</div><div class="card" style="padding:4px 12px">${kid.meas.map((x,i)=>({...x,i})).reverse().map(x=>`<div class="item"><div>${deDate(x.date)}</div><div style="display:flex;gap:10px;align-items:center"><b>${x.kg?fmt(x.kg,2)+" kg":""}${x.cm?" · "+fmt(x.cm,1)+" cm":""}</b><button class="x" data-mdel="${x.i}" aria-label="Löschen">×</button></div></div>`).join("")}</div>`:""}`);
-  $("#mOk").onclick=()=>{ const kg=num($("#mKg").value), cm=num($("#mCm").value); if(!kg&&!cm) return toast("Gewicht oder Größe eingeben");
-    if(kg&&(kg<2||kg>25)) return toast("Gewicht bitte in kg"); if(cm&&(cm<40||cm>120)) return toast("Größe bitte in cm");
+  $("#mOk").onclick=()=>{ const kg=num($("#mKg").value), cm=num($("#mCm").value); if(!kg&&!cm) return toast("Gewicht oder Grösse eingeben");
+    if(kg&&(kg<2||kg>25)) return toast("Gewicht bitte in kg"); if(cm&&(cm<40||cm>120)) return toast("Grösse bitte in cm");
     kid.meas=kid.meas||[]; const d=$("#mDate").value||today(), ex=kid.meas.find(x=>x.date===d), prev=lastM();
     const e={date:d,kg:kg||(ex?.kg)||(prev?.kg)||0,cm:cm||(ex?.cm)||(prev?.cm)||0}; ex?Object.assign(ex,e):kid.meas.push(e);
     kid.meas.sort((a,b)=>a.date.localeCompare(b.date)); store(K.kid,kid); closeSheet(); renderKid(); renderMeal(); renderRecipes(); renderDay(); toast("Eingetragen"); };
@@ -703,7 +719,7 @@ function openAllergen(a){
 }
 function kidText(){
   const st=allergenStatus(), age=ageMonths();
-  const L=[`👶 ${kid.name||"Unser Kind"}${age!==null?` (${age} Monate)`:""}: Essen-Übersicht vom ${new Date().toLocaleDateString("de-DE")}`,""];
+  const L=[`👶 ${kid.name||"Unser Kind"}${age!==null?` (${age} Monate)`:""}: Essen-Übersicht vom ${new Date().toLocaleDateString("de-CH")}`,""];
   const bad=ALL.filter(([k])=>st[k]==="r"), ok=ALL.filter(([k])=>st[k]==="g"), open=ALL.filter(([k])=>!st[k]);
   if(bad.length){L.push("⛔ BITTE NICHT GEBEN (Reaktion beobachtet):"); bad.forEach(([k,n])=>{const e=allergy.filter(x=>x.a===k&&x.reaction>0).pop(); L.push(`• ${n}${e?.note?` – ${e.note}`:""}`)}); L.push("")}
   if(ok.length){L.push("✅ Wird vertragen:"); L.push(ok.map(([,n])=>n.split(" (")[0]).join(", ")); L.push("")}
@@ -721,13 +737,13 @@ $("#resetFoods").onclick=()=>ask("Standardwerte wiederherstellen? Eigene Lebensm
   foods=defaults().concat(foods.filter(f=>f.custom)); store(K.foods,foods); renderFoods(); renderMeal(); renderSaved(); toast("Wiederhergestellt")});
 function editFood(f){
   const isNew=!f; f=f||{name:"",role:"sonst",kcal:"",p:"",f:"",c:"",fe:"",vc:"",al:[],custom:true};
-  const v=x=>x===""||x===undefined?"":String(x).replace(".",",");
+  const v=x=>x===""||x===undefined?"":String(x);
   const avoid=["honig","zucker","salz"].includes(f.role);
   openSheet(`<h2>${isNew?"Neues Lebensmittel":esc(f.name)}</h2><div class="note" style="margin:0 4px">Alle Werte pro 100 g, am besten von der Packung.</div>
    <label class="f">Name</label><input class="f-in" id="eN" value="${esc(f.name)}" placeholder="z. B. Mango-Mus von Marke X">
    <label class="f">Zählt im Brei-Check als</label><select class="f-in" id="eR">${Object.entries(ROLES).map(([k,n])=>`<option value="${k}" ${f.role===k?"selected":""}>${n}</option>`).join("")}${avoid?`<option value="${f.role}" selected>meiden</option>`:""}</select>
    <div class="grid2"><div><label class="f">Kalorien (kcal)</label><input class="f-in" id="eK" inputmode="decimal" value="${v(f.kcal)}"></div>
-   <div><label class="f">Eiweiß (g)</label><input class="f-in" id="eP" inputmode="decimal" value="${v(f.p)}"></div>
+   <div><label class="f">Eiweiss (g)</label><input class="f-in" id="eP" inputmode="decimal" value="${v(f.p)}"></div>
    <div><label class="f">Fett (g)</label><input class="f-in" id="eF" inputmode="decimal" value="${v(f.f)}"></div>
    <div><label class="f">Kohlenhydrate (g)</label><input class="f-in" id="eC" inputmode="decimal" value="${v(f.c)}"></div>
    <div><label class="f">Eisen (mg)</label><input class="f-in" id="eFe" inputmode="decimal" value="${v(f.fe)}"></div>
@@ -746,7 +762,7 @@ function editFood(f){
     store(K.foods,foods); store(K.meal,meal); store(K.saved,saved); renderFoods(); renderMeal(); renderSaved()});
 }
 
-function openSheet(html){$("#sheet").innerHTML='<div class="handle"></div><button class="x sheetx" aria-label="Schließen">×</button>'+html;$("#sheetBg").style.display="block";requestAnimationFrame(()=>$("#sheet").classList.add("on"))}
+function openSheet(html){$("#sheet").innerHTML='<div class="handle"></div><button class="x sheetx" aria-label="Schliessen">×</button>'+html;$("#sheetBg").style.display="block";requestAnimationFrame(()=>$("#sheet").classList.add("on"))}
 function closeSheet(){$("#sheet").classList.remove("on");$("#sheetBg").style.display="none";document.activeElement?.blur?.()}
 function ask(text,label,yes,color){openSheet(`<h2>${esc(text)}</h2><div class="btns"><button class="btn ghost" id="aNo">Abbrechen</button><button class="btn primary" id="aYes" style="background:${color||"var(--r)"}">${esc(label)}</button></div>`);
   $("#aNo").onclick=closeSheet; $("#aYes").onclick=()=>{closeSheet();yes()}}
@@ -800,13 +816,13 @@ function planSlots(age){
 function renderDay(){
   const isToday=day===today();
   const [y,m,d]=day.split("-").map(Number);
-  $("#dLabel").textContent=isToday?"Heute":day===shiftDay(today(),-1)?"Gestern":new Date(y,m-1,d).toLocaleDateString("de-DE",{weekday:"long"});
+  $("#dLabel").textContent=isToday?"Heute":day===shiftDay(today(),-1)?"Gestern":new Date(y,m-1,d).toLocaleDateString("de-CH",{weekday:"long"});
   $("#dSub").textContent=deDate(day); $("#dNext").disabled=isToday; $("#dNext").style.opacity=isToday?.3:1;
   const es=log.filter(e=>e.date===day), age=ageMonths(), slots=planSlots(age);
   let plan=`<div class="lbl">Breiplan${age!==null?` mit ${age} Monaten`:""}</div>`;
   if(age!==null&&age<5) plan+=`<div class="note">Noch Milch. Mit Beikost starten die meisten Familien zwischen dem 5. und 7. Monat, wenn das Kind bereit ist.</div>`;
   else { plan+=slots.map(s=>{const done=es.some(e=>e.slot===s.slot); return `<div class="item"><div><div class="n">${s.slot}: ${s.n}</div><div class="d">${age===null?`ab ca. ${s.from} Monaten`:"laut Breischema"}</div></div><span class="pill ${done?"g":"n"}">${done?"✓ gegessen":"offen"}</span></div>`}).join("");
-    plan+=`<div class="note" style="margin-top:6px">Dazu weiter Milchmahlzeiten (Stillen oder Fläschchen).${age!==null&&age>=10?" Ab etwa 10 Monaten kann dein Kind schrittweise am Familienessen teilnehmen.":""}${age===null?" Unter „Kind“ das Geburtsdatum eintragen, dann passt sich der Plan an.":""}</div>`; }
+    plan+=`<div class="note" style="margin-top:6px">Dazu weiter Milchmahlzeiten (Stillen oder Schoppen). Laut BLV bis 8 Monate 2 bis 3, mit 9 bis 11 Monaten 3 bis 4 Beikostmahlzeiten pro Tag. Ab drei Breimahlzeiten etwa 2 dl Wasser zusätzlich anbieten.${age!==null&&age>=10?" Ab etwa 10 Monaten kann dein Kind schrittweise am Familienessen teilnehmen (laut BLV ab 10 bis 12 Monaten).":""}${age===null?" Unter „Kind“ das Geburtsdatum eintragen, dann passt sich der Plan an.":""}</div>`; }
   $("#planCard").innerHTML=plan;
   const tot={k:0,fe:0,vc:0,p:0,g:0}; es.forEach(e=>{const t=sums(e.items); ["k","fe","vc","p","g"].forEach(k=>tot[k]+=t[k]*e.eaten)});
   $("#dayTotals").innerHTML=`<div class="lbl">Aus Beikost gegessen</div><div class="macros" style="margin-top:0"><div class="macro"><b>${fmt(tot.k)}</b><span>kcal</span></div><div class="macro"><b>${fmt(tot.fe,1)} mg</b><span>Eisen</span></div><div class="macro"><b>${fmt(tot.g)} g</b><span>Menge</span></div></div><div class="note" style="margin-top:8px">Milchmahlzeiten sind nicht mitgezählt.${energyNeed()?` Geschätzter Gesamtbedarf ca. ${fmt(energyNeed())} kcal pro Tag (Milch und Beikost zusammen, FAO/WHO-Formel). Das ist eine grobe Orientierung, kein Ziel: Babys regeln ihre Menge selbst gut.`:""}</div>`;
@@ -823,7 +839,8 @@ function renderStock(){
   const el=$("#stockList");
   if(!stock.length){el.innerHTML='<div class="empty">Kein Vorrat.<br>Beim Speichern mit mehreren Portionen kannst du den Brei einfrieren.</div>';return}
   el.innerHTML=stock.map((s,i)=>{const t=sums(s.items); const days=Math.round((new Date(today())-new Date(s.date))/864e5);
-    return `<div class="item"><div><div class="n">${esc(s.name)}</div><div class="d">${s.count} Portion${s.count===1?"":"en"} · eingefroren ${deDate(s.date)} (vor ${days} Tag${days===1?"":"en"}) · ${fmt(t.k)} kcal/Portion</div></div>
+    const old=days>60, soon=days>50&&!old;
+    return `<div class="item"><div><div class="n">${esc(s.name)}</div><div class="d">${s.count} Portion${s.count===1?"":"en"} · eingefroren ${deDate(s.date)} (vor ${days} Tag${days===1?"":"en"}) · ${fmt(t.k)} kcal/Portion</div>${old?`<div class="d" style="color:var(--r)">Länger als 2 Monate eingefroren. Das BLV empfiehlt höchstens 2 Monate.</div>`:soon?`<div class="d" style="color:#9a6c00">Bald aufbrauchen (höchstens 2 Monate).</div>`:""}</div>
      <div style="display:flex;gap:6px;align-items:center;flex:none"><button class="btn small primary" data-feed="${i}">Füttern</button><button class="x" data-stdel="${i}" aria-label="Entfernen">×</button></div></div>`}).join("");
 }
 $("#stockList").addEventListener("click",e=>{const f=e.target.dataset.feed, d=e.target.dataset.stdel;
@@ -910,7 +927,7 @@ function renderWeek(){
   $("#wNew").onclick=()=>{makePlan({veg:plan?.veg,safe:plan?.safe}); renderWeek(); toast("Neuer Plan")};
   if(!plan){ $("#weekList").innerHTML=`<div class="card note">Der Plan verteilt passende Rezepte auf 7 Tage, abwechslungsreich und nach Alter. Jedes Rezept kannst du einzeln tauschen.</div>`; return; }
   $("#wShop").onclick=shopList; $("#wShare").onclick=()=>share(planText(),"Wochenplan teilen");
-  $("#weekList").innerHTML=plan.days.map((d,di)=>{const [y,m,dd]=d.date.split("-").map(Number); const wd=new Date(y,m-1,dd).toLocaleDateString("de-DE",{weekday:"long",day:"2-digit",month:"2-digit"});
+  $("#weekList").innerHTML=plan.days.map((d,di)=>{const [y,m,dd]=d.date.split("-").map(Number); const wd=new Date(y,m-1,dd).toLocaleDateString("de-CH",{weekday:"long",day:"2-digit",month:"2-digit"});
     return `<div class="card dayc"><div class="lbl">${d.date===today()?"Heute, ":""}${wd}</div>${Object.entries(d.m).map(([sl,id])=>{const r=RECIPES.find(x=>x[0]===id);
       return `<div class="slot"><div><div class="d">${sl}</div><div class="n" data-wrec="${id||""}">${r?esc(r[1]):"Kein passendes Rezept"}</div></div><button class="btn small ghost" data-swap="${di}|${sl}" aria-label="Tauschen">↻</button></div>`}).join("")}</div>`}).join("");
 }
@@ -918,14 +935,14 @@ $("#weekList").addEventListener("click",e=>{const sw=e.target.dataset.swap, rc=e
   if(sw){ const [di,sl]=sw.split("|"); const d=plan.days[+di]; const near=plan.days.slice(Math.max(0,di-3),+di+4).map(x=>x.m[sl]); d.m[sl]=pick(sl,near); store(K.plan,plan); renderWeek(); }
   if(rc) openRecipe(rc);});
 function planText(){
-  const L=["📅 Breiplan"]; plan.days.forEach(d=>{const [y,m,dd]=d.date.split("-").map(Number); L.push("",new Date(y,m-1,dd).toLocaleDateString("de-DE",{weekday:"long",day:"2-digit",month:"2-digit"})+":");
+  const L=["📅 Breiplan"]; plan.days.forEach(d=>{const [y,m,dd]=d.date.split("-").map(Number); L.push("",new Date(y,m-1,dd).toLocaleDateString("de-CH",{weekday:"long",day:"2-digit",month:"2-digit"})+":");
     Object.entries(d.m).forEach(([sl,id])=>{const r=RECIPES.find(x=>x[0]===id); L.push(`• ${sl}: ${r?r[1]:"–"}`)})}); return L.join("\n"); }
 function shopList(){
   const tot={}; plan.days.forEach(d=>Object.values(d.m).forEach(id=>{const r=RECIPES.find(x=>x[0]===id); if(r) rItems(r).forEach(({foodId:fid,g})=>tot[fid]=(tot[fid]||0)+g)}));
   const byCat={}; Object.entries(tot).forEach(([fid,g])=>{const f=byId(fid); if(!f||f.role==="wasser") return; (byCat[f.cat]=byCat[f.cat]||[]).push([f.name,g])});
   const round=g=>g>=1000?fmt(g/1000,1)+" kg":fmt(Math.ceil(g/10)*10)+" g";
   const txt=["🛒 Einkaufsliste Breiplan (7 Tage)",...CATS.filter(c=>byCat[c]).flatMap(c=>["",c+":",...byCat[c].sort((a,b)=>b[1]-a[1]).map(([n,g])=>`• ${n}: ${round(g)}`)])].join("\n");
-  openSheet(`<h2>Einkaufsliste für 7 Tage</h2><div class="note" style="margin:0 4px 8px">Gegarte Mengen. Bei Kartoffeln, Reis und Nudeln roh etwas weniger einkaufen, bei Fleisch etwas mehr.</div>
+  openSheet(`<h2>Einkaufsliste für 7 Tage</h2><div class="note" style="margin:0 4px 8px">Gegarte Mengen. Bei Kartoffeln, Reis und Teigwaren roh etwas weniger einkaufen, bei Fleisch etwas mehr.</div>
    ${CATS.filter(c=>byCat[c]).map(c=>`<div class="cat">${c}</div><div class="card" style="padding:4px 12px">${byCat[c].sort((a,b)=>b[1]-a[1]).map(([n,g])=>`<label class="item" style="cursor:pointer"><span style="display:flex;gap:8px;align-items:center"><input type="checkbox"> ${esc(n)}</span><b>${round(g)}</b></label>`).join("")}</div>`).join("")}
    <button class="btn primary" id="shopShare">Liste teilen</button>`);
   $("#shopShare").onclick=()=>share(txt,"Einkaufsliste");
