@@ -171,7 +171,7 @@ textarea.f-in{min-height:220px;font-size:14px;line-height:1.45}
     <button class="btn ghost" id="shareBtn">Teilen</button>
     <button class="btn ghost" id="clearBtn">Neu</button>
   </div>
-  <p class="note" style="padding:10px 6px">Die Regeln folgen den Empfehlungen des BLV und der SGE zur Ernährung von Säuglingen. Die Grammangaben sind Richtmengen aus gängigen Grundrezepten, da das BLV keine Mengen vorgibt. Nährwerte aus der Schweizer Nährwertdatenbank (BLV). Orientierung, keine medizinische Beratung.</p>
+  <p class="note" style="padding:10px 6px" id="srcNote"></p>
 </section>
 
 <section class="view" id="v-day">
@@ -199,12 +199,13 @@ textarea.f-in{min-height:220px;font-size:14px;line-height:1.45}
     <div id="weekList"></div>
   </div>
   <div class="sub-v" id="s-mine">
-    <div class="lbl" style="margin:4px 6px 8px">Vorrat im Gefrierfach</div><div class="card" id="stockList"></div><div class="note" style="margin:-4px 6px 8px">Laut BLV: Gemüse- und Fleischbreie höchstens 2 Monate einfrieren, keine Milchbreie. Kurz vor dem Essen erwärmen, gut umrühren, Temperatur prüfen. Aufgetautes nie wieder einfrieren.</div>
+    <div class="lbl" style="margin:4px 6px 8px">Vorrat im Gefrierfach</div><div class="card" id="stockList"></div><div class="note" style="margin:-4px 6px 8px" id="freezeNote"></div>
     <div class="lbl" style="margin:14px 6px 8px">Meine gespeicherten Breie</div><div class="card" id="savedList"></div>
   </div>
 </section>
 
 <section class="view" id="v-kid">
+  <div class="card" id="regionCard"></div>
   <div class="card" id="kidCard"></div>
   <div class="card">
     <div class="lbl">Allergene einführen (14 deklarationspflichtige Allergene)</div>
@@ -212,7 +213,7 @@ textarea.f-in{min-height:220px;font-size:14px;line-height:1.45}
   </div>
   <button class="btn ghost" id="shareKid">Übersicht teilen (Partner, Grosseltern, Kita)</button>
   <div class="btns" style="margin-top:8px"><button class="btn ghost" id="backupBtn">Daten sichern</button><button class="btn ghost" id="restoreBtn">Wiederherstellen</button></div>
-  <p class="note" style="padding:10px 6px">Neue Allergene einzeln einführen und ein paar Tage beobachten. Bei Unsicherheit oder bekannter Allergie in der Familie vorher mit der Kinderarztpraxis sprechen. Das BLV empfiehlt im ersten Lebensjahr täglich Vitamin-D-Tropfen. Bei Atemnot, starker Schwellung oder Kreislaufproblemen sofort die Sanität rufen: <b>144</b>. Bei Verdacht auf Vergiftung: Tox Info Suisse <b>145</b>.</p>
+  <p class="note" style="padding:10px 6px" id="kidNote"></p>
 </section>
 
 <section class="view" id="v-foods">
@@ -220,7 +221,7 @@ textarea.f-in{min-height:220px;font-size:14px;line-height:1.45}
   <div style="margin:10px 0"><button class="btn ghost" id="newFoodBtn">+ Eigenes Lebensmittel anlegen</button></div>
   <div class="card" id="foodList"></div>
   <div class="note" style="padding:4px 6px 14px">
-    Werte pro 100 g aus der Schweizer Nährwertdatenbank V7.1 des BLV (naehrwertdaten.ch). Mit * markierte Lebensmittel fehlen dort, ihre Werte sind Richtwerte. Bei Fertigprodukten (Mus, Milchnahrung, Joghurt) weichen Marken ab: Tippe auf ein Lebensmittel und trage die Werte von der Packung ein.
+    <span id="dbNote"></span> Bei Fertigprodukten (Mus, Milchnahrung, Joghurt) weichen Marken ab: Tippe auf ein Lebensmittel und trage die Werte von der Packung ein.
     <br><br><button class="btn small ghost" id="resetFoods">Standardwerte wiederherstellen</button>
   </div>
 </section>
@@ -414,8 +415,67 @@ if(!meal.name&&meal.items.length===4&&JSON.stringify(meal.items.map(i=>[i.foodId
 if(!saved) saved=[];
 store(K.meal,meal); store(K.saved,saved);
 
+// ---------- Land ----------
+const COUNTRIES={
+ ch:{flag:"🇨🇭",name:"Schweiz",loc:"de-CH",milkAge:7,quarkLv:"r",
+  src:"Die Regeln folgen den Empfehlungen des BLV und der SGE zur Ernährung von Säuglingen. Die Grammangaben sind Richtmengen aus gängigen Grundrezepten, da das BLV keine Mengen vorgibt. Nährwerte aus der Schweizer Nährwertdatenbank (BLV). Orientierung, keine medizinische Beratung.",
+  tplSrc:"Regeln nach BLV/SGE",
+  freeze:"Laut BLV: Gemüse- und Fleischbreie höchstens 2 Monate einfrieren, keine Milchbreie. Kurz vor dem Essen erwärmen, gut umrühren, Temperatur prüfen. Aufgetautes nie wieder einfrieren.",
+  freezeMilk:"Breie mit Milch sollte man laut BLV nicht einfrieren. Im Kühlschrank höchstens 48 Stunden.",
+  freezeOld:"Länger als 2 Monate eingefroren. Das BLV empfiehlt höchstens 2 Monate.",
+  kid:"Neue Allergene einzeln einführen und ein paar Tage beobachten. Bei Unsicherheit oder bekannter Allergie in der Familie vorher mit der Kinderarztpraxis sprechen. Das BLV empfiehlt im ersten Lebensjahr täglich Vitamin-D-Tropfen. Bei Atemnot, starker Schwellung oder Kreislaufproblemen sofort die Sanität rufen: <b>144</b>. Bei Verdacht auf Vergiftung: Tox Info Suisse <b>145</b>.",
+  db:"Werte pro 100 g aus der Schweizer Nährwertdatenbank V7.1 des BLV (naehrwertdaten.ch). Mit * markierte Lebensmittel fehlen dort, ihre Werte sind Richtwerte.",
+  meals:"Dazu weiter Milchmahlzeiten (Stillen oder Schoppen). Laut BLV bis 8 Monate 2 bis 3, mit 9 bis 11 Monaten 3 bis 4 Beikostmahlzeiten pro Tag. Ab drei Breimahlzeiten etwa 2 dl Wasser zusätzlich anbieten.",
+  family:" Ab etwa 10 Monaten kann dein Kind schrittweise am Familienessen teilnehmen (laut BLV ab 10 bis 12 Monaten).",
+  milk:"In der Schweiz empfohlen: kleine Mengen Vollmilch im Brei erst ab dem 7. Monat. Vorher Muttermilch oder Säuglingsanfangsnahrung nehmen",
+  yog:"Kleine Mengen Joghurt im Brei empfiehlt das BLV erst ab dem 7. Monat",
+  quark:"Quark, Frischkäse und Käse laut BLV erst nach dem 1. Lebensjahr",
+  veg:"Das BLV empfiehlt ab dem 7. Monat regelmässig kleine Mengen Fleisch wegen des Eisens. Vegetarisch ernährte Babys: Eisen mit Kinderärztin oder Mütter- und Väterberatung besprechen",
+  words:[]},
+ de:{flag:"🇩🇪",name:"Deutschland",loc:"de-DE",milkAge:6,quarkLv:"r",
+  src:"Die Regeln folgen dem Ernährungsplan für das 1. Lebensjahr des Netzwerks Gesund ins Leben. Die Grammangaben sind Richtmengen aus den dortigen Grundrezepten. Nährwerte aus der Schweizer Nährwertdatenbank (BLV), die Werte sind für Grundzutaten mit deutschen Tabellen vergleichbar. Orientierung, keine medizinische Beratung.",
+  tplSrc:"Regeln nach Netzwerk Gesund ins Leben",
+  freeze:"Selbst gekochten Gemüse-Fleisch-Brei portionsweise einfrieren und innerhalb von etwa 2 Monaten aufbrauchen. Milchbreie frisch zubereiten. Kurz vor dem Essen erwärmen, gut umrühren, Temperatur prüfen. Aufgetautes nie wieder einfrieren.",
+  freezeMilk:"Milchbreie besser frisch zubereiten und nicht einfrieren.",
+  freezeOld:"Länger als 2 Monate eingefroren. Besser bald aufbrauchen oder entsorgen.",
+  kid:"Neue Allergene einzeln einführen und ein paar Tage beobachten. Bei Unsicherheit oder bekannter Allergie in der Familie vorher mit der Kinderarztpraxis sprechen. Im ersten Lebensjahr wird Vitamin D empfohlen (meist als Tablette mit Fluorid, Absprache mit der Kinderarztpraxis). Bei Atemnot, starker Schwellung oder Kreislaufproblemen sofort den Notruf <b>112</b> wählen. Bei Verdacht auf Vergiftung: Giftnotruf deines Bundeslandes, z. B. Berlin <b>030 19240</b>.",
+  db:"Werte pro 100 g aus der Schweizer Nährwertdatenbank V7.1 des BLV (naehrwertdaten.ch), für Grundzutaten mit deutschen Werten vergleichbar. Mit * markierte Lebensmittel fehlen dort, ihre Werte sind Richtwerte.",
+  meals:"Dazu weiter Milchmahlzeiten (Stillen oder Fläschchen). Nach dem Ernährungsplan ersetzt etwa jeden Monat ein Brei eine Milchmahlzeit: zuerst mittags, dann abends, dann nachmittags. Ab dem dritten Brei zusätzlich Wasser aus dem Becher anbieten.",
+  family:" Gegen Ende des 1. Lebensjahres kann dein Kind schrittweise am Familienessen teilnehmen.",
+  milk:"Vollmilch im Milch-Getreide-Brei laut Netzwerk Gesund ins Leben ab etwa dem 6. Monat (bis 200 ml am Tag). Vorher Muttermilch oder Säuglingsmilch nehmen",
+  yog:"Joghurt statt Milch im Brei erst ab etwa dem 6. Monat",
+  quark:"Quark und andere Milchprodukte als Extra im 1. Lebensjahr laut Netzwerk Gesund ins Leben noch nicht",
+  veg:"Fleisch liefert gut verfügbares Eisen und gehört laut Ernährungsplan regelmässig in den Mittagsbrei. Bei vegetarischem Brei eisenreiche Flocken und Vitamin C kombinieren und mit der Kinderarztpraxis sprechen",
+  words:[]},
+ at:{flag:"🇦🇹",name:"Österreich",loc:"de-AT",milkAge:6,quarkLv:"y",
+  src:"Die Regeln folgen den Österreichischen Beikostempfehlungen (Richtig essen von Anfang an). Die Grammangaben sind Richtmengen aus gängigen Grundrezepten. Nährwerte aus der Schweizer Nährwertdatenbank (BLV), für Grundzutaten mit österreichischen Werten vergleichbar. Orientierung, keine medizinische Beratung.",
+  tplSrc:"Regeln nach Richtig essen von Anfang an",
+  freeze:"Selbst gekochten Gemüse-Fleisch-Brei portionsweise einfrieren und innerhalb von etwa 2 Monaten aufbrauchen. Milchbreie frisch zubereiten. Kurz vor dem Essen erwärmen, gut umrühren, Temperatur prüfen. Aufgetautes nie wieder einfrieren.",
+  freezeMilk:"Milchbreie besser frisch zubereiten und nicht einfrieren.",
+  freezeOld:"Länger als 2 Monate eingefroren. Besser bald aufbrauchen oder entsorgen.",
+  kid:"Neue Allergene einzeln einführen und ein paar Tage beobachten. Bei Unsicherheit oder bekannter Allergie in der Familie vorher mit der Kinderarztpraxis sprechen. Im ersten Lebensjahr wird Vitamin D empfohlen (Absprache mit der Kinderarztpraxis). Bei Atemnot, starker Schwellung oder Kreislaufproblemen sofort die Rettung rufen: <b>144</b>. Bei Verdacht auf Vergiftung: Vergiftungsinformationszentrale <b>01 406 43 43</b>.",
+  db:"Werte pro 100 g aus der Schweizer Nährwertdatenbank V7.1 des BLV (naehrwertdaten.ch), für Grundzutaten mit österreichischen Werten vergleichbar. Mit * markierte Lebensmittel fehlen dort, ihre Werte sind Richtwerte.",
+  meals:"Dazu weiter Milchmahlzeiten (Stillen oder Fläschchen). Etwa jeden Monat ersetzt ein Brei eine Milchmahlzeit. Ab dem dritten Brei zusätzlich Wasser aus dem Becher anbieten.",
+  family:" Gegen Ende des 1. Lebensjahres kann dein Kind schrittweise am Familienessen teilnehmen.",
+  milk:"Kuhmilch laut Österreichischen Beikostempfehlungen erst ab dem 6. Monat und nur in kleinen Mengen im Brei. Vorher Muttermilch oder Säuglingsnahrung nehmen",
+  yog:"Joghurt im Brei erst ab dem 6. Monat und in kleinen Mengen",
+  quark:"Topfen und Frischkäse sind sehr eiweissreich und im 1. Lebensjahr besser noch nicht",
+  veg:"Fleisch liefert gut verfügbares Eisen und gehört regelmässig in den Mittagsbrei. Bei vegetarischem Brei eisenreiche Flocken und Vitamin C kombinieren und mit der Kinderarztpraxis sprechen",
+  words:[]}
+};
+const W_DE=[["Hartweizengriess","Hartweizengrieß"],["Griess","Grieß"],["griess","grieß"],["Zucchetti","Zucchini"],["Broccoli","Brokkoli"],["Peperoni","Paprika"],["Randen","Rote Bete"],["Pouletbrust","Hähnchenbrust"],["Poulet","Hähnchen"],["Trutenbrust","Putenbrust"],["Trute","Pute"],["Teigwaren","Nudeln"],["Schoppen","Fläschchen"],["Grösse","Größe"],["grösse","größe"],["grösser","größer"],["Süss","Süß"],["süss","süß"],["mässig","mäßig"],["Grosseltern","Großeltern"],["grosse","große"],["gross","groß"],["heiss","heiß"],["weiss","weiß"],["schliess","schließ"],["Spass","Spaß"],["giess","gieß"],["geniess","genieß"],["eiweiss","eiweiß"],["Eiweiss","Eiweiß"]];
+const W_AT=[["Quark nature","Topfen"],["Quark","Topfen"],["Blumenkohl","Karfiol"],["Aprikose","Marille"],["Randen","Rote Rüben"],["Pouletbrust","Hühnerbrust"],["Poulet","Huhn"],["Rahm","Obers"],...W_DE.filter(([a])=>a!=="Randen"&&!a.startsWith("Poulet"))];
+COUNTRIES.de.words=W_DE.map(([a,b])=>[new RegExp(a,"g"),b]);
+COUNTRIES.at.words=W_AT.map(([a,b])=>[new RegExp(a,"g"),b]);
+const detectCountry=()=>{const l=(navigator.languages||[navigator.language||""]).join(",");return /-AT/i.test(l)?"at":/-DE/i.test(l)?"de":"ch"};
+let cfg=load("bc_cfg",null); if(!cfg){cfg={country:detectCountry(),lang:"de"}; store("bc_cfg",cfg);}
+const CC=()=>COUNTRIES[cfg.country]||COUNTRIES.ch;
+const L=t=>{t=String(t??""); for(const [re,b] of CC().words) t=t.replace(re,b); return t};
+const MILK_AGE6=new Set(["r19","r20","r21","r24"]);
+const rAge=r=>MILK_AGE6.has(r[0])?CC().milkAge:r[3];
+
 const $=s=>document.querySelector(s);
-const fmt=(n,d=0)=>(+n||0).toLocaleString("de-CH",{minimumFractionDigits:d,maximumFractionDigits:d});
+const fmt=(n,d=0)=>(+n||0).toLocaleString(CC().loc,{minimumFractionDigits:d,maximumFractionDigits:d});
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const num=v=>{const n=parseFloat(String(v).replace(",","."));return isFinite(n)&&n>=0?n:0};
 const byId=id=>foods.find(f=>f.id===id);
@@ -487,10 +547,10 @@ function evaluate(items,typeSel,portions){
   }
   { const age=ageMonths(), r=t.roles;
     const has=id=>items.some(i=>i.foodId===id&&i.g>0);
-    if(has("vollmilch")&&age!==null&&age<7) out.push({lv:"y",txt:"Vollmilch",hint:"In der Schweiz empfohlen: kleine Mengen Vollmilch im Brei erst ab dem 7. Monat. Vorher Muttermilch oder Säuglingsanfangsnahrung nehmen",fix:{label:"Durch Pre ersetzen",swap:["vollmilch","pre"]}});
-    if((r.joghurt||0)>0&&age!==null&&age<7&&!["quark","frischk"].some(has)) out.push({lv:"y",txt:"Joghurt",hint:"Kleine Mengen Joghurt im Brei empfiehlt das BLV erst ab dem 7. Monat"});
-    ["quark","frischk"].forEach(id=>{ if(has(id)&&(age===null||age<12)) out.push({lv:age===null?"y":"r",txt:byId(id).name.split(" ")[0],hint:"Quark, Frischkäse und Käse laut BLV erst nach dem 1. Lebensjahr",fix:{label:"Entfernen",removeId:id}}); });
-    if(type==="veg"&&age!==null&&age>=7) out.push({lv:"g",txt:"Vegetarisch",hint:"Das BLV empfiehlt ab dem 7. Monat regelmässig kleine Mengen Fleisch wegen des Eisens. Vegetarisch ernährte Babys: Eisen mit Kinderärztin oder Mütter- und Väterberatung besprechen"});
+    if(has("vollmilch")&&age!==null&&age<CC().milkAge) out.push({lv:"y",txt:"Vollmilch",hint:CC().milk,fix:{label:"Durch Pre ersetzen",swap:["vollmilch","pre"]}});
+    if((r.joghurt||0)>0&&age!==null&&age<CC().milkAge&&!["quark","frischk"].some(has)) out.push({lv:"y",txt:"Joghurt",hint:CC().yog});
+    ["quark","frischk"].forEach(id=>{ if(has(id)&&(age===null||age<12)) out.push({lv:age===null?"y":CC().quarkLv,txt:byId(id).name.split(" ")[0],hint:CC().quark,fix:{label:"Entfernen",removeId:id}}); });
+    if(type==="veg"&&age!==null&&age>=7) out.push({lv:"g",txt:"Vegetarisch",hint:CC().veg});
   }
   if(t.bad.includes("honig")){ const age=ageMonths(); out.push({lv:age!==null&&age>=12?"y":"r",txt:"Honig",hint:"Im ersten Lebensjahr keinen Honig geben (Gefahr von Säuglingsbotulismus)",fix:{label:"Entfernen",remove:"honig"}}); }
   if(t.bad.includes("zucker")) out.push({lv:"r",txt:"Zucker",hint:"Babybrei braucht keinen Zucker",fix:{label:"Entfernen",remove:"zucker"}});
@@ -561,7 +621,7 @@ $("#rows").addEventListener("keydown",e=>{if(e.key==="Enter") e.target.blur()});
 $("#rows").addEventListener("click",e=>{const d=e.target.dataset.del; if(d===undefined) return; meal.items.splice(+d,1); store(K.meal,meal); renderMeal();});
 $("#addBtn").onclick=()=>openPicker();
 $("#tplBtn").onclick=()=>{
-  openSheet(`<h2>Grundrezept laden</h2><div class="note" style="margin:0 4px 10px">Richtmengen für eine Portion nach gängigen Grundrezepten, Regeln nach BLV/SGE. Danach kannst du Zutaten tauschen und die Portionen erhöhen.</div>
+  openSheet(`<h2>Grundrezept laden</h2><div class="note" style="margin:0 4px 10px">Richtmengen für eine Portion nach gängigen Grundrezepten, ${CC().tplSrc}. Danach kannst du Zutaten tauschen und die Portionen erhöhen.</div>
    ${Object.entries(TYPES).map(([k,T])=>`<div class="item" data-tpl="${k}" style="cursor:pointer"><div><div class="n">${T.name}</div><div class="d">${T.tpl.map(([id,g])=>`${g} g ${(byId(id)?.name||"").split(",")[0].split(" (")[0]}`).join(" · ")}</div></div><span class="pill n">ab ${T.from} Mon.</span></div>`).join("")}`);
   $("#sheet").querySelectorAll("[data-tpl]").forEach(el=>el.onclick=()=>{const k=el.dataset.tpl;
     const go=()=>{meal={name:"",type:k,portions:1,items:scaleItems(TYPES[k].tpl)};store(K.meal,meal);closeSheet();renderMeal();toast("Grundrezept geladen")};
@@ -571,9 +631,9 @@ $("#clearBtn").onclick=()=>{const go=()=>{meal={name:"",items:[],type:"auto",por
 $("#saveBtn").onclick=()=>{
   if(!meal.items.length) return toast("Erst Zutaten hinzufügen");
   openSheet(`<h2>Brei speichern</h2><label class="f">Name</label><input class="f-in" id="mName" placeholder="z. B. Kürbis-Rind-Brei" value="${esc(meal.name)}">
-   ${meal.portions>1?(meal.items.some(i=>["milch","joghurt"].includes(byId(i.foodId)?.role))?`<div class="note" style="margin:12px 4px 0">Breie mit Milch sollte man laut BLV nicht einfrieren. Im Kühlschrank höchstens 48 Stunden.</div>`:`<label class="checkgrid" style="display:flex;gap:8px;align-items:center;margin:12px 4px 0;font-size:15px"><input type="checkbox" id="mStock" checked> ${meal.portions} Portionen als Vorrat einfrieren (höchstens 2 Monate)</label>`):""}
+   ${meal.portions>1?(meal.items.some(i=>["milch","joghurt"].includes(byId(i.foodId)?.role))?`<div class="note" style="margin:12px 4px 0">${CC().freezeMilk}</div>`:`<label class="checkgrid" style="display:flex;gap:8px;align-items:center;margin:12px 4px 0;font-size:15px"><input type="checkbox" id="mStock" checked> ${meal.portions} Portionen als Vorrat einfrieren (höchstens 2 Monate)</label>`):""}
    <div style="margin-top:14px"><button class="btn primary" id="mSave">Speichern</button></div>`);
-  $("#mSave").onclick=()=>{const name=$("#mName").value.trim()||"Brei vom "+new Date().toLocaleDateString("de-CH");
+  $("#mSave").onclick=()=>{const name=$("#mName").value.trim()||"Brei vom "+new Date().toLocaleDateString(CC().loc);
     const entry={name,items:JSON.parse(JSON.stringify(meal.items)),type:meal.type,portions:meal.portions,date:Date.now()};
     const ex=saved.find(s=>s.name===name); ex?Object.assign(ex,entry):saved.unshift(entry);
     if($("#mStock")?.checked){ stock.unshift({id:"s"+Date.now(),name,type:meal.type,items:meal.items.map(i=>({foodId:i.foodId,g:i.g/meal.portions})),count:meal.portions,date:today()}); store(K.stock,stock); renderStock(); }
@@ -588,7 +648,7 @@ function mealText(m){
   ev.out.filter(o=>o.lv!=="g").forEach(o=>L.push(`  – ${o.txt}: ${o.hint}`));
   return L.join("\n");
 }
-async function share(text,title){
+async function share(text,title){ text=L(text); title=L(title);
   if(navigator.share){ try{ await navigator.share({title,text}); return; }catch(e){ if(e.name==="AbortError") return; } }
   openSheet(`<h2>${esc(title)}</h2><textarea class="f-in" id="shareTxt" readonly>${esc(text)}</textarea>
    <div style="margin-top:10px"><button class="btn primary" id="copyBtn">Kopieren</button></div>`);
@@ -597,11 +657,11 @@ async function share(text,title){
 $("#shareBtn").onclick=()=>meal.items.length?share(mealText(meal),"Brei teilen"):toast("Erst Zutaten hinzufügen");
 
 function foodListHTML(q){
-  q=q.trim().toLowerCase(); const list=foods.filter(f=>!q||f.name.toLowerCase().includes(q));
+  q=q.trim().toLowerCase(); const list=foods.filter(f=>!q||L(f.name).toLowerCase().includes(q)||f.name.toLowerCase().includes(q));
   if(!list.length) return '<div class="empty">Nichts gefunden.</div>';
   const row=f=>`<div class="food" data-id="${esc(f.id)}"><div>${esc(f.name)}${!f.custom&&!f.sid&&f.role!=="wasser"?"*":""}${f.edited?'<span class="tag">angepasst</span>':""}${["honig","zucker","salz"].includes(f.role)?'<span class="tag">meiden</span>':""}</div><div class="v">${fmt(f.kcal)} kcal</div></div>`;
-  if(q){ const score=f=>{const n=f.name.toLowerCase(); return n.startsWith(q)?0:n.split(/[\s,(-]+/).some(w=>w.startsWith(q))?1:2};
-    return list.sort((a,b)=>score(a)-score(b)||a.name.localeCompare(b.name,"de")).map(row).join(""); }
+  if(q){ const score=f=>{const n=L(f.name).toLowerCase(); return n.startsWith(q)?0:n.split(/[\s,(-]+/).some(w=>w.startsWith(q))?1:2};
+    return list.sort((a,b)=>score(a)-score(b)||L(a.name).localeCompare(L(b.name),"de")).map(row).join(""); }
   return CATS.map(cat=>{const it=list.filter(f=>(f.custom?"Eigene":f.cat)===cat); if(!it.length) return "";
     return `<div class="cat">${cat}</div>`+it.map(row).join("")}).join("");
 }
@@ -635,7 +695,12 @@ $("#savedList").addEventListener("click",e=>{const l=e.target.dataset.load,d=e.t
   if(l!==undefined){const s=saved[l]; meal={name:s.name,items:JSON.parse(JSON.stringify(s.items)),type:s.type||"auto",portions:s.portions||1}; store(K.meal,meal); renderMeal(); show("meal"); toast("Geladen")}
   if(d!==undefined) ask(`„${saved[d].name}“ löschen?`,"Löschen",()=>{saved.splice(+d,1);store(K.saved,saved);renderSaved()});});
 
-function renderKid(){
+function renderRegion(){
+  $("#regionCard").innerHTML=`<div class="lbl">Land</div><div class="chips" id="ctySel">${Object.entries(COUNTRIES).map(([k,c])=>`<button class="chip${cfg.country===k?" on":""}" data-cty="${k}">${c.flag} ${c.name}</button>`).join("")}</div><div class="note" style="margin-top:8px">Bestimmt Empfehlungen, Notrufnummern, Begriffe und Zahlenformat.</div>`;
+  $("#ctySel").onclick=e=>{const k=e.target.closest("[data-cty]")?.dataset.cty; if(!k||k===cfg.country) return; cfg.country=k; store("bc_cfg",cfg); location.reload();};
+  $("#srcNote").textContent=CC().src; $("#freezeNote").textContent=CC().freeze; $("#kidNote").innerHTML=CC().kid; $("#dbNote").textContent=CC().db;
+}
+function renderKid(){ renderRegion();
   const age=ageMonths();
   const m=lastM(), en=energyNeed(), F=portionFactor();
   const sexN={f:"Mädchen",m:"Junge"}[kid.sex]||"";
@@ -719,7 +784,7 @@ function openAllergen(a){
 }
 function kidText(){
   const st=allergenStatus(), age=ageMonths();
-  const L=[`👶 ${kid.name||"Unser Kind"}${age!==null?` (${age} Monate)`:""}: Essen-Übersicht vom ${new Date().toLocaleDateString("de-CH")}`,""];
+  const L=[`👶 ${kid.name||"Unser Kind"}${age!==null?` (${age} Monate)`:""}: Essen-Übersicht vom ${new Date().toLocaleDateString(CC().loc)}`,""];
   const bad=ALL.filter(([k])=>st[k]==="r"), ok=ALL.filter(([k])=>st[k]==="g"), open=ALL.filter(([k])=>!st[k]);
   if(bad.length){L.push("⛔ BITTE NICHT GEBEN (Reaktion beobachtet):"); bad.forEach(([k,n])=>{const e=allergy.filter(x=>x.a===k&&x.reaction>0).pop(); L.push(`• ${n}${e?.note?` – ${e.note}`:""}`)}); L.push("")}
   if(ok.length){L.push("✅ Wird vertragen:"); L.push(ok.map(([,n])=>n.split(" (")[0]).join(", ")); L.push("")}
@@ -816,13 +881,13 @@ function planSlots(age){
 function renderDay(){
   const isToday=day===today();
   const [y,m,d]=day.split("-").map(Number);
-  $("#dLabel").textContent=isToday?"Heute":day===shiftDay(today(),-1)?"Gestern":new Date(y,m-1,d).toLocaleDateString("de-CH",{weekday:"long"});
+  $("#dLabel").textContent=isToday?"Heute":day===shiftDay(today(),-1)?"Gestern":new Date(y,m-1,d).toLocaleDateString(CC().loc,{weekday:"long"});
   $("#dSub").textContent=deDate(day); $("#dNext").disabled=isToday; $("#dNext").style.opacity=isToday?.3:1;
   const es=log.filter(e=>e.date===day), age=ageMonths(), slots=planSlots(age);
   let plan=`<div class="lbl">Breiplan${age!==null?` mit ${age} Monaten`:""}</div>`;
   if(age!==null&&age<5) plan+=`<div class="note">Noch Milch. Mit Beikost starten die meisten Familien zwischen dem 5. und 7. Monat, wenn das Kind bereit ist.</div>`;
   else { plan+=slots.map(s=>{const done=es.some(e=>e.slot===s.slot); return `<div class="item"><div><div class="n">${s.slot}: ${s.n}</div><div class="d">${age===null?`ab ca. ${s.from} Monaten`:"laut Breischema"}</div></div><span class="pill ${done?"g":"n"}">${done?"✓ gegessen":"offen"}</span></div>`}).join("");
-    plan+=`<div class="note" style="margin-top:6px">Dazu weiter Milchmahlzeiten (Stillen oder Schoppen). Laut BLV bis 8 Monate 2 bis 3, mit 9 bis 11 Monaten 3 bis 4 Beikostmahlzeiten pro Tag. Ab drei Breimahlzeiten etwa 2 dl Wasser zusätzlich anbieten.${age!==null&&age>=10?" Ab etwa 10 Monaten kann dein Kind schrittweise am Familienessen teilnehmen (laut BLV ab 10 bis 12 Monaten).":""}${age===null?" Unter „Kind“ das Geburtsdatum eintragen, dann passt sich der Plan an.":""}</div>`; }
+    plan+=`<div class="note" style="margin-top:6px">${CC().meals}${age!==null&&age>=10?CC().family:""}${age===null?" Unter „Kind“ das Geburtsdatum eintragen, dann passt sich der Plan an.":""}</div>`; }
   $("#planCard").innerHTML=plan;
   const tot={k:0,fe:0,vc:0,p:0,g:0}; es.forEach(e=>{const t=sums(e.items); ["k","fe","vc","p","g"].forEach(k=>tot[k]+=t[k]*e.eaten)});
   $("#dayTotals").innerHTML=`<div class="lbl">Aus Beikost gegessen</div><div class="macros" style="margin-top:0"><div class="macro"><b>${fmt(tot.k)}</b><span>kcal</span></div><div class="macro"><b>${fmt(tot.fe,1)} mg</b><span>Eisen</span></div><div class="macro"><b>${fmt(tot.g)} g</b><span>Menge</span></div></div><div class="note" style="margin-top:8px">Milchmahlzeiten sind nicht mitgezählt.${energyNeed()?` Geschätzter Gesamtbedarf ca. ${fmt(energyNeed())} kcal pro Tag (Milch und Beikost zusammen, FAO/WHO-Formel). Das ist eine grobe Orientierung, kein Ziel: Babys regeln ihre Menge selbst gut.`:""}</div>`;
@@ -840,7 +905,7 @@ function renderStock(){
   if(!stock.length){el.innerHTML='<div class="empty">Kein Vorrat.<br>Beim Speichern mit mehreren Portionen kannst du den Brei einfrieren.</div>';return}
   el.innerHTML=stock.map((s,i)=>{const t=sums(s.items); const days=Math.round((new Date(today())-new Date(s.date))/864e5);
     const old=days>60, soon=days>50&&!old;
-    return `<div class="item"><div><div class="n">${esc(s.name)}</div><div class="d">${s.count} Portion${s.count===1?"":"en"} · eingefroren ${deDate(s.date)} (vor ${days} Tag${days===1?"":"en"}) · ${fmt(t.k)} kcal/Portion</div>${old?`<div class="d" style="color:var(--r)">Länger als 2 Monate eingefroren. Das BLV empfiehlt höchstens 2 Monate.</div>`:soon?`<div class="d" style="color:#9a6c00">Bald aufbrauchen (höchstens 2 Monate).</div>`:""}</div>
+    return `<div class="item"><div><div class="n">${esc(s.name)}</div><div class="d">${s.count} Portion${s.count===1?"":"en"} · eingefroren ${deDate(s.date)} (vor ${days} Tag${days===1?"":"en"}) · ${fmt(t.k)} kcal/Portion</div>${old?`<div class="d" style="color:var(--r)">${CC().freezeOld}</div>`:soon?`<div class="d" style="color:#9a6c00">Bald aufbrauchen (höchstens 2 Monate).</div>`:""}</div>
      <div style="display:flex;gap:6px;align-items:center;flex:none"><button class="btn small primary" data-feed="${i}">Füttern</button><button class="x" data-stdel="${i}" aria-label="Entfernen">×</button></div></div>`}).join("");
 }
 $("#stockList").addEventListener("click",e=>{const f=e.target.dataset.feed, d=e.target.dataset.stdel;
@@ -866,10 +931,10 @@ const rAllergens=r=>{const a=new Set(); r[4].map(([id0])=>milkSub(id0)).forEach(
 function recipeOk(r,o){
   const age=ageMonths(), st=allergenStatus();
   if(o.type!=="all"&&r[2]!==o.type) return false;
-  if(o.age&&age!==null&&r[3]>age) return false;
+  if(o.age&&age!==null&&rAge(r)>age) return false;
   if((o.veg||kid.diet==="veg")&&r[4].some(([id])=>byId(id)?.role==="fleisch")) return false;
   if(o.safe&&rAllergens(r).some(a=>st[a]!=="g")) return false;
-  if(o.q){ const q=o.q.toLowerCase(); if(!r[1].toLowerCase().includes(q)&&!r[4].some(([id])=>(byId(id)?.name||"").toLowerCase().includes(q))) return false; }
+  if(o.q){ const q=o.q.toLowerCase(); if(!L(r[1]).toLowerCase().includes(q)&&!r[1].toLowerCase().includes(q)&&!r[4].some(([id])=>L(byId(id)?.name||"").toLowerCase().includes(q)||(byId(id)?.name||"").toLowerCase().includes(q))) return false; }
   return true;
 }
 function renderRecipes(){
@@ -880,7 +945,7 @@ function renderRecipes(){
   const list=RECIPES.filter(r=>recipeOk(r,ropt));
   $("#recipeList").innerHTML=list.length?list.map(r=>{const ev=evaluate(rItems(r),r[2]==="frei"?"frei":r[2],1); const al=rAllergens(r);
     return `<div class="rec" data-rec="${r[0]}"><div class="top"><div><div class="n">${esc(r[1])}</div>
-      <div class="d">${TYPEN[r[2]]} · ab ${r[3]} Mon. · ${fmt(ev.t.k)} kcal · ${fmt(ev.t.fe,1)} mg Eisen</div>
+      <div class="d">${TYPEN[r[2]]} · ab ${rAge(r)} Mon. · ${fmt(ev.t.k)} kcal · ${fmt(ev.t.fe,1)} mg Eisen</div>
       <div class="d">${rItems(r).map(({foodId:id,g})=>`${g} g ${(byId(id)?.name||"").split(",")[0].split(" (")[0]}`).join(", ")}</div>
       ${al.length?`<div class="d">Allergene: ${al.map(a=>`${ALN[a].split(" (")[0]}${st[a]==="g"?" ✓":st[a]==="r"?" ⚠":" (neu)"}`).join(", ")}</div>`:""}
       ${r[5]?`<div class="d" style="font-style:italic">${esc(r[5])}</div>`:""}</div>
@@ -894,7 +959,7 @@ $("#recipeList").addEventListener("click",e=>{const el=e.target.closest("[data-r
 function loadRecipe(r){ meal={name:r[1],type:r[2]==="frei"?"frei":r[2],portions:1,scale:true,items:rItems(r)}; store(K.meal,meal); renderMeal(); show("meal"); toast("Rezept geladen"); }
 function openRecipe(id){
   const r=RECIPES.find(x=>x[0]===id); if(!r) return;
-  openSheet(`<h2>${esc(r[1])}</h2><div class="note" style="margin:0 4px 8px">${TYPEN[r[2]]} · ab ${r[3]} Monaten · für 1 Portion${portionFactor()!==1?` (an ${esc(kid.name||"dein Kind")} angepasst: ×${fmt(portionFactor(),1)})`:""}</div>
+  openSheet(`<h2>${esc(r[1])}</h2><div class="note" style="margin:0 4px 8px">${TYPEN[r[2]]} · ab ${rAge(r)} Monaten · für 1 Portion${portionFactor()!==1?` (an ${esc(kid.name||"dein Kind")} angepasst: ×${fmt(portionFactor(),1)})`:""}</div>
    <div class="card" style="padding:4px 12px">${rItems(r).map(({foodId:fid,g})=>`<div class="item"><div>${esc(byId(fid)?.name||fid)}</div><b>${g} g</b></div>`).join("")}</div>
    ${r[5]?`<div class="note" style="margin:0 4px 10px">${esc(r[5])}</div>`:""}
    <div class="btns"><button class="btn primary" id="rLoad">In den Brei-Check</button><button class="btn ghost" id="rFeed">Gefüttert</button></div>`);
@@ -927,7 +992,7 @@ function renderWeek(){
   $("#wNew").onclick=()=>{makePlan({veg:plan?.veg,safe:plan?.safe}); renderWeek(); toast("Neuer Plan")};
   if(!plan){ $("#weekList").innerHTML=`<div class="card note">Der Plan verteilt passende Rezepte auf 7 Tage, abwechslungsreich und nach Alter. Jedes Rezept kannst du einzeln tauschen.</div>`; return; }
   $("#wShop").onclick=shopList; $("#wShare").onclick=()=>share(planText(),"Wochenplan teilen");
-  $("#weekList").innerHTML=plan.days.map((d,di)=>{const [y,m,dd]=d.date.split("-").map(Number); const wd=new Date(y,m-1,dd).toLocaleDateString("de-CH",{weekday:"long",day:"2-digit",month:"2-digit"});
+  $("#weekList").innerHTML=plan.days.map((d,di)=>{const [y,m,dd]=d.date.split("-").map(Number); const wd=new Date(y,m-1,dd).toLocaleDateString(CC().loc,{weekday:"long",day:"2-digit",month:"2-digit"});
     return `<div class="card dayc"><div class="lbl">${d.date===today()?"Heute, ":""}${wd}</div>${Object.entries(d.m).map(([sl,id])=>{const r=RECIPES.find(x=>x[0]===id);
       return `<div class="slot"><div><div class="d">${sl}</div><div class="n" data-wrec="${id||""}">${r?esc(r[1]):"Kein passendes Rezept"}</div></div><button class="btn small ghost" data-swap="${di}|${sl}" aria-label="Tauschen">↻</button></div>`}).join("")}</div>`}).join("");
 }
@@ -935,7 +1000,7 @@ $("#weekList").addEventListener("click",e=>{const sw=e.target.dataset.swap, rc=e
   if(sw){ const [di,sl]=sw.split("|"); const d=plan.days[+di]; const near=plan.days.slice(Math.max(0,di-3),+di+4).map(x=>x.m[sl]); d.m[sl]=pick(sl,near); store(K.plan,plan); renderWeek(); }
   if(rc) openRecipe(rc);});
 function planText(){
-  const L=["📅 Breiplan"]; plan.days.forEach(d=>{const [y,m,dd]=d.date.split("-").map(Number); L.push("",new Date(y,m-1,dd).toLocaleDateString("de-CH",{weekday:"long",day:"2-digit",month:"2-digit"})+":");
+  const L=["📅 Breiplan"]; plan.days.forEach(d=>{const [y,m,dd]=d.date.split("-").map(Number); L.push("",new Date(y,m-1,dd).toLocaleDateString(CC().loc,{weekday:"long",day:"2-digit",month:"2-digit"})+":");
     Object.entries(d.m).forEach(([sl,id])=>{const r=RECIPES.find(x=>x[0]===id); L.push(`• ${sl}: ${r?r[1]:"–"}`)})}); return L.join("\n"); }
 function shopList(){
   const tot={}; plan.days.forEach(d=>Object.values(d.m).forEach(id=>{const r=RECIPES.find(x=>x[0]===id); if(r) rItems(r).forEach(({foodId:fid,g})=>tot[fid]=(tot[fid]||0)+g)}));
@@ -948,6 +1013,15 @@ function shopList(){
   $("#shopShare").onclick=()=>share(txt,"Einkaufsliste");
 }
 
+function locNode(n){
+  if(n.nodeType===3){ const v=L(n.nodeValue); if(v!==n.nodeValue) n.nodeValue=v; return; }
+  if(n.nodeType!==1||n.tagName==="SCRIPT"||n.tagName==="STYLE") return;
+  if(n.placeholder){ const v=L(n.placeholder); if(v!==n.placeholder) n.placeholder=v; }
+  if(n.tagName==="TEXTAREA") return;
+  n.childNodes.forEach(locNode);
+}
+if(CC().words.length){ locNode(document.body); new MutationObserver(ms=>ms.forEach(m=>{ if(m.type==="characterData") locNode(m.target); else m.addedNodes.forEach(locNode); })).observe(document.body,{subtree:true,childList:true,characterData:true}); }
+document.documentElement.lang=CC().loc;
 function renderAll(){ renderMeal(); renderSaved(); renderStock(); renderKid(); renderFoods(); renderDay(); renderRecipes(); if(document.querySelector("#s-week.on")) renderWeek(); }
 renderAll();
 if("serviceWorker" in navigator&&location.protocol==="https:") navigator.serviceWorker.register("sw.js").catch(()=>{});
