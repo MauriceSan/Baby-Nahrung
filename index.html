@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Brei-Check</title>
+<meta name="claude:search" content="Mobile Web-App, die einen selbst gekochten Babybrei aus Zutaten in Gramm prüft und berechnet. Eine Ampel vergleicht den Brei mit gängigen Grundrezepten für Breie, dazu Kalorien, Eisen, Vitamin C und Portionen zum Vorkochen. Außerdem ein Tracker für die Einführung von Allergenen und eine Teilen-Funktion. Warme helle Oberfläche mit Tab-Leiste unten, ähnlich einem Nährwert- oder Rezeptrechner.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Brei-Check">
+<meta name="theme-color" content="#fff7f0">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.json">
+<style>
+:root{--bg:#fff7f0;--card:#fff;--ink:#2b2320;--muted:#85766e;--line:#f0e2d8;--accent:#e8784f;--soft:#ffe9db;
+  --g:#3f9b6b;--y:#e0a21b;--r:#cf4a3e;--gs:#e5f4ec;--ys:#fdf3dc;--rs:#fbe5e2}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif}
+body{padding:env(safe-area-inset-top) 0 calc(78px + env(safe-area-inset-bottom));overflow-x:clip}
+header{padding:18px 18px 6px;max-width:640px;margin:0 auto}
+h1{font-size:26px;margin:0;letter-spacing:-.02em}
+.sub{color:var(--muted);font-size:14px;margin-top:2px}
+main{padding:8px 14px;max-width:640px;margin:0 auto}
+.card{background:var(--card);border-radius:18px;padding:14px;margin-bottom:12px;box-shadow:0 1px 0 var(--line),0 6px 20px rgba(120,70,40,.06)}
+.lbl{font-size:13px;color:var(--muted);margin:0 2px 8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:20px;padding:8px 12px;font:inherit;font-size:14px;cursor:pointer;color:var(--ink);min-height:36px}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.portion{display:flex;align-items:center;justify-content:space-between;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.step{display:flex;align-items:center;gap:4px}
+.step button{width:40px;height:40px;border-radius:12px;border:0;background:var(--soft);font:inherit;font-size:20px;cursor:pointer;color:var(--ink)}
+.step b{min-width:34px;text-align:center;font-size:18px}
+.verdict{display:flex;gap:12px;align-items:center;padding:12px;border-radius:14px;margin-bottom:10px}
+.verdict.g{background:var(--gs)}.verdict.y{background:var(--ys)}.verdict.r{background:var(--rs)}.verdict.n{background:var(--soft)}
+.lamp{display:flex;flex-direction:column;gap:4px;background:#2b2320;padding:6px;border-radius:12px}
+.lamp i{width:14px;height:14px;border-radius:50%;background:#55473f}
+.lamp .r.on{background:var(--r)}.lamp .y.on{background:var(--y)}.lamp .g.on{background:var(--g)}
+.verdict b{font-size:18px;display:block}
+.verdict span{font-size:13px;color:var(--muted)}
+.checks{list-style:none;margin:0;padding:0}
+.checks li{display:flex;gap:10px;padding:8px 2px;border-top:1px solid var(--line);font-size:15px}
+.checks li:first-child{border-top:0}
+.dot{flex:none;width:12px;height:12px;border-radius:50%;margin-top:4px}
+.dot.g{background:var(--g)}.dot.y{background:var(--y)}.dot.r{background:var(--r)}
+.checks small{display:block;color:var(--muted);font-size:13px}
+.fixbtn{flex:none;align-self:center;padding:7px 10px;font-size:13px;max-width:46%}
+.total{display:flex;align-items:flex-end;justify-content:space-between;gap:10px}
+.big{font-size:42px;font-weight:700;letter-spacing:-.03em;line-height:1}
+.big small{font-size:17px;font-weight:600;color:var(--muted);margin-left:4px}
+.meta{color:var(--muted);font-size:13px;text-align:right}
+.macros{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.macro{background:var(--soft);border-radius:12px;padding:8px 10px}
+.macro b{display:block;font-size:16px;white-space:nowrap}
+.macro span{font-size:12px;color:var(--muted)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 84px 54px 28px;gap:8px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
+.row .name{font-weight:600;font-size:15px}
+.row .name small{display:block;font-weight:400;color:var(--muted);font-size:12px}
+.row .bar{height:4px;border-radius:2px;background:var(--soft);margin-top:5px;overflow:hidden}
+.row .bar i{display:block;height:100%;background:var(--accent)}
+.gram{display:flex;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:0 8px}
+.gram input{width:100%;border:0;background:transparent;font:inherit;font-size:16px;padding:8px 0;text-align:right;color:var(--ink);outline:none}
+.gram span{color:var(--muted);font-size:13px;margin-left:3px}
+.kcal{text-align:right;font-weight:600;font-variant-numeric:tabular-nums;font-size:15px}
+.kcal small{display:block;color:var(--muted);font-weight:400;font-size:11px}
+.x{border:0;background:none;color:var(--muted);font-size:22px;padding:0;cursor:pointer;min-height:40px}
+.empty{color:var(--muted);text-align:center;padding:16px 6px}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:14px;font:inherit;font-weight:600;cursor:pointer;color:var(--ink)}
+.btn.primary{background:var(--accent);color:#fff}
+.btn.ghost{background:var(--soft)}
+.btn.small{display:inline-block;width:auto;padding:8px 12px;font-size:14px;border-radius:10px}
+.btns{display:flex;gap:8px}.btns .btn{flex:1}
+.linkbtn{border:0;background:none;color:var(--accent);font:inherit;font-weight:600;padding:8px 0;cursor:pointer}
+nav{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.95);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line);display:flex;padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:5}
+nav button{flex:1;border:0;background:none;font:inherit;font-size:11px;color:var(--muted);padding:4px 0;cursor:pointer}
+nav svg{display:block;margin:0 auto 2px;width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav button.on{color:var(--accent);font-weight:600}
+.view{display:none}.view.on{display:block}
+.sub-v{display:none}.sub-v.on{display:block}
+.seg{display:flex;background:var(--soft);border-radius:12px;padding:3px;margin-bottom:12px}
+.seg button{flex:1;border:0;background:none;font:inherit;font-size:14px;padding:9px 4px;border-radius:9px;color:var(--muted);cursor:pointer}
+.seg button.on{background:var(--card);color:var(--ink);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.chip.opt.on{background:var(--accent);border-color:var(--accent)}
+.rec{padding:12px 2px;border-top:1px solid var(--line);cursor:pointer}
+.rec:first-child{border-top:0}
+.rec .top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.rec .n{font-weight:600}
+.rec .d{color:var(--muted);font-size:13px;margin-top:2px}
+.dayc .slot{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;border-top:1px solid var(--line)}
+.dayc .slot:first-of-type{border-top:0}
+.dayc .slot .n{font-weight:600;font-size:15px;cursor:pointer}
+.dayc .slot .d{font-size:12px;color:var(--muted)}
+.search,.f-in{width:100%;border:1px solid var(--line);border-radius:12px;padding:12px;font:inherit;font-size:16px;background:var(--card);outline:none;color:var(--ink)}
+.search:focus,.f-in:focus,.gram:focus-within{border-color:var(--accent)}
+.cat{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:14px 4px 6px}
+.food{display:flex;justify-content:space-between;align-items:center;padding:12px 4px;border-top:1px solid var(--line);cursor:pointer;gap:10px}
+.food .v{color:var(--muted);font-size:14px;white-space:nowrap}
+.tag{font-size:11px;background:var(--soft);color:var(--muted);padding:2px 6px;border-radius:6px;margin-left:6px;white-space:nowrap}
+.sheet-bg{position:fixed;inset:0;background:rgba(40,25,15,.35);display:none;z-index:10}
+.sheet{position:fixed;left:0;right:0;bottom:0;max-height:88vh;overflow:auto;background:var(--bg);border-radius:20px 20px 0 0;padding:14px 14px calc(18px + env(safe-area-inset-bottom));transform:translateY(100%);transition:transform .22s ease;z-index:11;max-width:640px;margin:0 auto}
+.sheet.on{transform:none}
+.sheet h2{font-size:18px;margin:4px 4px 12px}
+.sheetx{position:absolute;right:12px;top:8px;width:40px;height:40px;font-size:26px}
+.handle{width:40px;height:5px;border-radius:3px;background:#e3d3c8;margin:0 auto 10px}
+label.f{display:block;font-size:13px;color:var(--muted);margin:10px 4px 4px}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 2px;border-top:1px solid var(--line)}
+.item:first-child{border-top:0}
+.item .n{font-weight:600}
+.item .d{color:var(--muted);font-size:13px}
+.pill{flex:none;font-size:12px;padding:4px 9px;border-radius:10px;white-space:nowrap;font-weight:600}
+.pill.g{background:var(--gs);color:var(--g)}.pill.y{background:var(--ys);color:#9a6c00}.pill.r{background:var(--rs);color:var(--r)}.pill.n{background:#f3ece7;color:var(--muted)}
+.note{font-size:13px;color:var(--muted);line-height:1.5}
+textarea.f-in{min-height:220px;font-size:14px;line-height:1.45}
+.checkgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 10px;font-size:14px}
+.checkgrid label{display:flex;gap:6px;align-items:center;min-height:32px}
+.toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:20}
+.toast.on{opacity:.93}
+@media (prefers-reduced-motion:reduce){.sheet{transition:none}}
+</style>
+</head>
+<body>
+
+<header>
+  <h1 id="title">Brei-Check</h1>
+  <div class="sub" id="subtitle">Ist mein Brei gut zusammengesetzt?</div>
+</header>
+
+<main>
+<section class="view on" id="v-meal">
+  <div class="card">
+    <div class="lbl">Welcher Brei?</div>
+    <div class="chips" id="typeChips"></div>
+    <div class="portion">
+      <div><b>Portionen</b><label class="note" style="display:flex;gap:6px;align-items:center;margin-top:2px"><input type="checkbox" id="pScale"> Mengen mitrechnen</label></div>
+      <div class="step"><button id="pMinus" aria-label="Weniger">−</button><b id="pNum">1</b><button id="pPlus" aria-label="Mehr">+</button></div>
+    </div>
+  </div>
+
+  <div class="card" id="checkCard"></div>
+
+  <div class="card">
+    <div class="total">
+      <div>
+        <div class="lbl" id="perLbl" style="margin-bottom:6px">Gesamt</div>
+        <div class="big"><span id="tKcal">0</span><small>kcal</small></div>
+      </div>
+      <div class="meta" id="tMeta"></div>
+    </div>
+    <div class="macros">
+      <div class="macro"><b id="tFe">0</b><span>Eisen</span></div>
+      <div class="macro"><b id="tVc">0</b><span>Vitamin C</span></div>
+      <div class="macro"><b id="tP">0</b><span>Eiweiß</span></div>
+      <div class="macro"><b id="tF">0</b><span>Fett</span></div>
+      <div class="macro"><b id="tC">0</b><span>Kohlenhydr.</span></div>
+      <div class="macro"><b id="tG">0</b><span>Menge</span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div id="rows"></div>
+    <button class="btn primary" id="addBtn" style="margin-top:8px">+ Zutat hinzufügen</button>
+    <div style="text-align:center"><button class="linkbtn" id="tplBtn">Grundrezept laden</button></div>
+  </div>
+
+  <button class="btn primary" id="fedBtn" style="margin-bottom:8px">Gefüttert eintragen</button>
+  <div class="btns">
+    <button class="btn ghost" id="saveBtn">Speichern</button>
+    <button class="btn ghost" id="shareBtn">Teilen</button>
+    <button class="btn ghost" id="clearBtn">Neu</button>
+  </div>
+  <p class="note" style="padding:10px 6px">Die Ampel vergleicht mit den Grundrezepten der BZgA (kindergesundheit-info.de) und ist eine Orientierung, keine medizinische Beratung. Nährwerte sind gerundete Richtwerte.</p>
+</section>
+
+<section class="view" id="v-day">
+  <div class="card" style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+    <div class="step"><button id="dPrev" aria-label="Vortag">‹</button></div>
+    <div style="text-align:center"><b id="dLabel"></b><div class="note" id="dSub"></div></div>
+    <div class="step"><button id="dNext" aria-label="Nächster Tag">›</button></div>
+  </div>
+  <div class="card" id="planCard"></div>
+  <div class="card" id="dayTotals"></div>
+  <div class="card" id="dayList"></div>
+  <p class="note" style="padding:4px 6px">Einträge entstehen über „Gefüttert eintragen“ beim Brei oder über den Vorrat. Werte sind an die gegessene Menge angepasst.</p>
+</section>
+
+<section class="view" id="v-saved">
+  <div class="seg" id="rSeg"><button data-sub="book" class="on">Rezeptbuch</button><button data-sub="week">Wochenplan</button><button data-sub="mine">Meine &amp; Vorrat</button></div>
+  <div class="sub-v on" id="s-book">
+    <input class="search" id="rSearch" type="search" placeholder="Rezept oder Zutat suchen…" autocomplete="off">
+    <div class="chips" id="rType" style="margin:10px 0 6px"></div>
+    <div class="chips" id="rOpts" style="margin-bottom:10px"></div>
+    <div class="card" id="recipeList"></div>
+  </div>
+  <div class="sub-v" id="s-week">
+    <div class="card" id="weekHead"></div>
+    <div id="weekList"></div>
+  </div>
+  <div class="sub-v" id="s-mine">
+    <div class="lbl" style="margin:4px 6px 8px">Vorrat im Gefrierfach</div><div class="card" id="stockList"></div>
+    <div class="lbl" style="margin:14px 6px 8px">Meine gespeicherten Breie</div><div class="card" id="savedList"></div>
+  </div>
+</section>
+
+<section class="view" id="v-kid">
+  <div class="card" id="kidCard"></div>
+  <div class="card">
+    <div class="lbl">Allergene einführen (14 EU-Allergene)</div>
+    <div id="allergyList"></div>
+  </div>
+  <button class="btn ghost" id="shareKid">Übersicht teilen (Partner, Oma, Kita)</button>
+  <div class="btns" style="margin-top:8px"><button class="btn ghost" id="backupBtn">Daten sichern</button><button class="btn ghost" id="restoreBtn">Wiederherstellen</button></div>
+  <p class="note" style="padding:10px 6px">Neue Allergene einzeln einführen und ein paar Tage beobachten. Bei Unsicherheit oder bekannter Allergie in der Familie vorher mit der Kinderarztpraxis sprechen. Bei Atemnot, starker Schwellung oder Kreislaufproblemen sofort 112 rufen.</p>
+</section>
+
+<section class="view" id="v-foods">
+  <input class="search" id="foodSearch" type="search" placeholder="Lebensmittel suchen…" autocomplete="off">
+  <div style="margin:10px 0"><button class="btn ghost" id="newFoodBtn">+ Eigenes Lebensmittel anlegen</button></div>
+  <div class="card" id="foodList"></div>
+  <div class="note" style="padding:4px 6px 14px">
+    Werte pro 100 g, gerundete Richtwerte aus Nährwerttabellen (Bundeslebensmittelschlüssel, USDA). Bei Fertigprodukten (Mus, Milchnahrung, Joghurt) weichen Marken ab: Tippe auf ein Lebensmittel und trage die Werte von der Packung ein.
+    <br><br><button class="btn small ghost" id="resetFoods">Standardwerte wiederherstellen</button>
+  </div>
+</section>
+</main>
+
+<nav>
+  <button data-v="meal" class="on"><svg viewBox="0 0 24 24"><path d="M3 11h18a9 9 0 0 1-18 0z"/><path d="M8 20h8"/><path d="M14 4l3 4"/></svg>Brei</button>
+  <button data-v="day"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M8 15l2 2 4-4"/></svg>Tagebuch</button>
+  <button data-v="saved"><svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>Rezepte</button>
+  <button data-v="kid"><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="5"/><path d="M5 21c1-4 4-6 7-6s6 2 7 6"/><path d="M10.5 9h.01M13.5 9h.01"/></svg>Kind</button>
+  <button data-v="foods"><svg viewBox="0 0 24 24"><path d="M12 7c-1-3-4-4-6-3-3 2-2 8 1 12 2 3 3 4 5 4s3-1 5-4c3-4 4-10 1-12-2-1-5 0-6 3z"/><path d="M12 7c0-2 1-4 3-4"/></svg>Lebensmittel</button>
+</nav>
+
+<div class="sheet-bg" id="sheetBg"></div>
+<div class="sheet" id="sheet"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+// id, Name, Kategorie, Rolle, kcal, Eiweiß, Fett, KH, Eisen mg, Vit C mg (je 100 g), Allergene
+const DEF=[
+["hafer","Haferflocken (zart)","Getreide","getreide",370,13.5,7,58.7,4.2,0,["gluten"]],
+["hirse","Hirseflocken","Getreide","getreide",356,10.6,3.9,69,6.9,0,[]],
+["dinkel","Dinkelflocken","Getreide","getreide",345,12,2.7,64,3.5,0,["gluten"]],
+["reisfl","Reisflocken","Getreide","getreide",350,7,1,77,1,0,[]],
+["griess","Weizengrieß","Getreide","getreide",336,9.6,0.8,69,1.2,0,["gluten"]],
+["zwieback","Zwieback","Getreide","getreide",400,10,5,75,1.5,0,["gluten"]],
+["kartoffel","Kartoffel, gekocht","Beilage","beilage",72,2,0.1,15,0.4,12,[]],
+["suesskart","Süßkartoffel, gekocht","Beilage","beilage",76,1.4,0.1,17.7,0.7,12,[]],
+["nudeln","Nudeln, gekocht","Beilage","beilage",140,5,0.9,28,0.5,0,["gluten"]],
+["reis","Reis, gekocht","Beilage","beilage",130,2.7,0.3,28,0.2,0,[]],
+["banane","Banane","Obst","obst",89,1.1,0.3,20,0.3,9,[]],
+["apfel","Apfel","Obst","obst",52,0.3,0.2,12,0.1,7,[]],
+["apfelmus","Apfelmus, ungesüßt","Obst","obst",42,0.2,0.1,11,0.2,2,[]],
+["birne","Birne","Obst","obst",57,0.4,0.1,13,0.2,4,[]],
+["mango","Mango, frisch","Obst","obst",60,0.8,0.4,15,0.2,36,[]],
+["mangomus","Mangomus, ungesüßt","Obst","obst",65,0.6,0.3,15,0.2,20,[]],
+["heidel","Heidelbeeren","Obst","obst",57,0.7,0.3,12,0.3,10,[]],
+["erdbeer","Erdbeeren","Obst","obst",32,0.7,0.3,7.7,0.4,59,[]],
+["pfirsich","Pfirsich","Obst","obst",39,0.9,0.3,9.5,0.3,7,[]],
+["avocado","Avocado","Obst","obst",160,2,14.7,1.8,0.6,10,[]],
+["osaft","Orangensaft (Vitamin-C-Saft)","Obst","saft",45,0.7,0.2,10,0.2,40,[]],
+["karotte","Karotte, gekocht","Gemüse","gemuese",35,0.8,0.2,8,0.3,4,[]],
+["pastinake","Pastinake, gekocht","Gemüse","gemuese",71,1.3,0.3,17,0.6,13,[]],
+["kuerbis","Kürbis (Hokkaido), gekocht","Gemüse","gemuese",60,1.7,0.5,12,0.6,10,[]],
+["zucchini","Zucchini, gekocht","Gemüse","gemuese",17,1.2,0.3,3.1,0.4,13,[]],
+["brokkoli","Brokkoli, gekocht","Gemüse","gemuese",35,2.4,0.4,7,0.7,65,[]],
+["blumenkohl","Blumenkohl, gekocht","Gemüse","gemuese",23,1.8,0.5,4.1,0.3,44,[]],
+["fenchel","Fenchel, gekocht","Gemüse","gemuese",22,1.3,0.2,3.5,0.5,25,[]],
+["erbsen","Erbsen, gekocht","Gemüse","gemuese",84,5.4,0.2,15.6,1.5,14,[]],
+["spinat","Spinat, gekocht","Gemüse","gemuese",23,2.9,0.4,3.6,3.6,10,[]],
+["vollmilch","Vollmilch 3,5 %","Milch","milch",64,3.3,3.5,4.8,0,1,["milch"]],
+["mumi","Muttermilch","Milch","milch",70,1,4.4,6.9,0,5,[]],
+["pre","Pre-Nahrung, zubereitet","Milch","milch",66,1.3,3.4,7.3,0.6,9,["milch"]],
+["joghurt35","Naturjoghurt 3,5 %","Milch","joghurt",64,3.4,3.5,4.4,0.1,1,["milch"]],
+["joghurt15","Naturjoghurt 1,5 %","Milch","joghurt",47,3.4,1.5,4.5,0.1,1,["milch"]],
+["griech","Griechischer Joghurt 10 %","Milch","joghurt",122,4.5,10,3.5,0.1,0,["milch"]],
+["quark","Speisequark 20 %","Milch","joghurt",109,11,5,3.4,0.3,0,["milch"]],
+["rind","Rindfleisch mager, gegart","Fleisch, Fisch & Ei","fleisch",170,28,6,0,2.7,0,[]],
+["huhn","Hähnchenbrust, gegart","Fleisch, Fisch & Ei","fleisch",165,31,3.6,0,1,0,[]],
+["lachs","Lachs, gegart","Fleisch, Fisch & Ei","fleisch",206,22,13,0,0.5,0,["fisch"]],
+["ei","Ei, hart gekocht","Fleisch, Fisch & Ei","eiweiss",155,13,11,1.1,1.2,0,["ei"]],
+["linsen","Rote Linsen, gekocht","Fleisch, Fisch & Ei","eiweiss",116,9,0.4,20,3.3,1.5,[]],
+["rapsoel","Rapsöl","Fette & Sonstiges","oel",900,0,100,0,0,0,[]],
+["butter","Butter","Fette & Sonstiges","fett",741,0.7,83,0.6,0,0,["milch"]],
+["erdnuss","Erdnussmus 100 %","Fette & Sonstiges","nuss",600,25,50,12,1.9,0,["erdnuss"]],
+["mandel","Mandelmus 100 %","Fette & Sonstiges","nuss",614,21,55,7,3.5,0,["nuesse"]],
+["wasser","Wasser","Fette & Sonstiges","wasser",0,0,0,0,0,0,[]],
+["honig","Honig","Fette & Sonstiges","honig",304,0.3,0,82,0.4,0,[]],
+["zucker","Zucker","Fette & Sonstiges","zucker",400,0,0,100,0,0,[]],
+["salz","Salz","Fette & Sonstiges","salz",0,0,0,0,0,0,[]],
+["hafervk","Haferflocken (kernig)","Getreide","getreide",370,13.5,7,58.7,4.2,0,["gluten"]],
+["polenta","Maisgrieß (Polenta), trocken","Getreide","getreide",360,8,1.5,75,1,0,[]],
+["couscous","Couscous, gekocht","Beilage","beilage",112,3.8,0.2,23,0.4,0,["gluten"]],
+["hirsegek","Hirse, gekocht","Beilage","beilage",119,3.5,1,23,1.1,0,[]],
+["quinoa","Quinoa, gekocht","Beilage","beilage",120,4.4,1.9,21,1.5,0,[]],
+["aprikose","Aprikose","Obst","obst",48,0.9,0.4,10,0.4,10,[]],
+["pflaume","Pflaume","Obst","obst",46,0.7,0.3,11,0.2,5,[]],
+["melone","Honigmelone","Obst","obst",36,0.5,0.1,9,0.2,18,[]],
+["kiwi","Kiwi","Obst","obst",61,1.1,0.5,11,0.3,90,[]],
+["himbeer","Himbeeren","Obst","obst",52,1.2,0.7,5.4,0.7,26,[]],
+["orange","Orange","Obst","obst",47,0.9,0.1,9,0.1,50,[]],
+["butternut","Butternut-Kürbis, gekocht","Gemüse","gemuese",40,0.9,0.1,10,0.6,15,[]],
+["kohlrabi","Kohlrabi, gekocht","Gemüse","gemuese",29,1.8,0.1,5,0.4,40,[]],
+["paprika","Paprika rot, gekocht","Gemüse","gemuese",28,1,0.2,5,0.4,120,[]],
+["mais","Mais, gekocht","Gemüse","gemuese",96,3.4,1.5,19,0.5,6,[]],
+["rotebete","Rote Bete, gekocht","Gemüse","gemuese",44,1.7,0.2,8,0.8,4,[]],
+["tomate","Tomate","Gemüse","gemuese",18,0.9,0.2,3,0.3,19,[]],
+["pute","Putenbrust, gegart","Fleisch, Fisch & Ei","fleisch",150,30,2,0,1.2,0,[]],
+["schwein","Schweinefilet, gegart","Fleisch, Fisch & Ei","fleisch",160,28,4.5,0,1.5,0,[]],
+["seelachs","Seelachs, gegart","Fleisch, Fisch & Ei","fleisch",110,24,1,0,0.6,0,["fisch"]],
+["forelle","Forelle, gegart","Fleisch, Fisch & Ei","fleisch",150,23,6,0,0.4,0,["fisch"]],
+["kichererb","Kichererbsen, gekocht","Fleisch, Fisch & Ei","eiweiss",164,8.9,2.6,27,2.9,1,[]],
+["tofu","Tofu natur","Fleisch, Fisch & Ei","eiweiss",120,13,7,1.5,2.5,0,["soja"]],
+["frischk","Frischkäse natur","Milch","joghurt",250,6,24,3,0.1,0,["milch"]],
+["sojajog","Sojajoghurt natur","Milch","joghurt",50,4,2.3,2,0.5,0,["soja"]],
+["tahin","Sesammus (Tahin)","Fette & Sonstiges","nuss",620,18,55,10,6,0,["sesam"]],
+["vkbrot","Vollkornbrot","Getreide","getreide",220,7.5,1.5,40,2.4,0,["gluten"]],
+];
+const CATS=["Getreide","Beilage","Obst","Gemüse","Milch","Fleisch, Fisch & Ei","Fette & Sonstiges","Eigene"];
+const ROLES={gemuese:"Gemüse",beilage:"Kartoffel, Nudeln, Reis",getreide:"Getreideflocken",obst:"Obst",saft:"Vitamin-C-Saft",milch:"Milch",joghurt:"Joghurt, Quark",fleisch:"Fleisch, Fisch",eiweiss:"Ei, Hülsenfrüchte",oel:"Öl",fett:"Butter, andere Fette",nuss:"Nussmus",wasser:"Wasser",sonst:"Sonstiges"};
+const ALL=[["milch","Milch"],["ei","Ei"],["erdnuss","Erdnuss"],["gluten","Gluten (Weizen, Hafer, Dinkel …)"],["nuesse","Schalenfrüchte (Nüsse)"],["fisch","Fisch"],["soja","Soja"],["sesam","Sesam"],["krebs","Krebstiere"],["weich","Weichtiere"],["sellerie","Sellerie"],["senf","Senf"],["lupine","Lupine"],["sulfite","Sulfite"]];
+const ALN=Object.fromEntries(ALL);
+
+// Breischema nach BZgA-Grundrezepten, pro Portion: [Gruppe, Ziel, min, max, weich]
+const TYPES={
+ gkf:{name:"Gemüse-Kartoffel-Fleisch",short:"Gemüse-Fleisch",from:5,
+  req:[["gemuese",100,80,120],["beilage",50,40,60],["fleisch",30,20,35],["fat",10,8,12]],vc:[8,0],
+  tpl:[["karotte",100],["kartoffel",50],["rind",30],["rapsoel",10],["osaft",22]]},
+ veg:{name:"Gemüse-Kartoffel-Getreide (vegetarisch)",short:"Vegetarisch",from:5,
+  req:[["gemuese",100,80,120],["beilage",50,40,60],["getreide",10,8,15],["fat",10,8,12]],vc:[15,8],
+  tpl:[["karotte",100],["kartoffel",50],["hafer",10],["osaft",50],["rapsoel",10],["wasser",30]]},
+ milch:{name:"Milch-Getreide",short:"Milch-Getreide",from:6,
+  req:[["milchall",200,180,220],["getreide",20,18,25],["obstall",20,10,40]],
+  tpl:[["vollmilch",200],["hafer",20],["apfelmus",20]]},
+ go:{name:"Getreide-Obst",short:"Getreide-Obst",from:7,
+  req:[["getreide",20,18,25],["wasser",90,70,110,true],["obstall",100,80,120],["fat",5,4,7]],
+  tpl:[["hafer",20],["wasser",90],["birne",100],["rapsoel",5]]},
+};
+// Rezepte: id, Name, Typ, ab Monat, Zutaten pro Portion, Tipp
+const RECIPES=[
+["r1","Karotte-Kartoffel-Rind (Klassiker)","gkf",5,[["karotte",100],["kartoffel",50],["rind",30],["rapsoel",10],["osaft",22]],"Der Startbrei. Erst nur Karotte, dann Kartoffel, dann Fleisch dazu."],
+["r2","Kürbis-Kartoffel-Pute","gkf",5,[["kuerbis",100],["kartoffel",50],["pute",30],["rapsoel",10],["osaft",22]],"Hokkaido muss nicht geschält werden."],
+["r3","Pastinake-Kartoffel-Rind mit Mango","gkf",5,[["pastinake",100],["kartoffel",50],["rind",30],["rapsoel",10],["mango",30]],"Mango liefert das Vitamin C statt Saft."],
+["r4","Zucchini-Hirse-Hähnchen","gkf",6,[["zucchini",100],["hirsegek",50],["huhn",30],["rapsoel",10],["osaft",22]],"Hirse sehr weich kochen."],
+["r5","Brokkoli-Kartoffel-Rind","gkf",6,[["brokkoli",100],["kartoffel",50],["rind",30],["rapsoel",10]],"Brokkoli bringt selbst viel Vitamin C mit."],
+["r6","Blumenkohl-Kartoffel-Lachs","gkf",6,[["blumenkohl",100],["kartoffel",50],["lachs",30],["rapsoel",10]],"Fisch ein- bis zweimal pro Woche statt Fleisch. Gräten gründlich entfernen."],
+["r7","Fenchel-Kartoffel-Seelachs","gkf",6,[["fenchel",100],["kartoffel",50],["seelachs",30],["rapsoel",10],["osaft",22]],""],
+["r8","Karotte-Süßkartoffel-Schwein","gkf",6,[["karotte",100],["suesskart",50],["schwein",30],["rapsoel",10],["osaft",22]],""],
+["r9","Kohlrabi-Nudeln-Rind","gkf",7,[["kohlrabi",100],["nudeln",50],["rind",30],["rapsoel",10]],"Kohlrabi hat viel Vitamin C."],
+["r10","Erbsen-Karotte-Rind","gkf",7,[["erbsen",40],["karotte",60],["kartoffel",50],["rind",30],["rapsoel",10],["osaft",22]],"Erbsen gut pürieren, die Schalen sind faserig."],
+["r11","Butternut-Quinoa-Pute","gkf",7,[["butternut",100],["quinoa",50],["pute",30],["rapsoel",10]],"Quinoa vor dem Kochen heiß abspülen."],
+["r12","Paprika-Reis-Rind","gkf",8,[["paprika",100],["reis",50],["rind",30],["rapsoel",10]],"Paprika nach dem Garen häuten, dann wird es feiner."],
+["r13","Kürbis-Kartoffel-Hafer","veg",5,[["kuerbis",100],["kartoffel",50],["hafer",10],["rapsoel",10],["osaft",50]],"Ohne Fleisch ist der Vitamin-C-Saft wichtig für das Eisen."],
+["r14","Brokkoli-Kartoffel-Hirse","veg",6,[["brokkoli",100],["kartoffel",50],["hirse",10],["rapsoel",10],["wasser",30]],"Hirse ist besonders eisenreich."],
+["r15","Pastinake-Kartoffel-Hirse","veg",5,[["pastinake",100],["kartoffel",50],["hirse",10],["rapsoel",10],["osaft",50]],""],
+["r16","Blumenkohl-Kartoffel-Hafer","veg",6,[["blumenkohl",100],["kartoffel",50],["hafer",10],["rapsoel",10],["wasser",30]],""],
+["r17","Zucchini-Hirse-Brei","veg",6,[["zucchini",100],["hirsegek",50],["hirse",10],["rapsoel",10],["osaft",50]],""],
+["r18","Paprika-Süßkartoffel-Dinkel","veg",8,[["paprika",100],["suesskart",50],["dinkel",10],["rapsoel",10],["wasser",30]],""],
+["r19","Haferbrei mit Apfel","milch",6,[["vollmilch",200],["hafer",20],["apfelmus",20]],"Milch kurz aufkochen, Flocken einrühren, quellen lassen."],
+["r20","Hirse-Milchbrei mit Birne","milch",6,[["vollmilch",200],["hirse",20],["birne",20]],""],
+["r21","Grießbrei mit Banane","milch",6,[["vollmilch",200],["griess",20],["banane",20]],""],
+["r22","Dinkel-Milchbrei mit Heidelbeeren","milch",7,[["vollmilch",200],["dinkel",20],["heidel",20]],""],
+["r23","Pre-Hirsebrei mit Mango","milch",6,[["pre",200],["hirse",20],["mangomus",20]],"Mit Pre-Nahrung oder Muttermilch, wenn Kuhmilch noch nicht eingeführt ist."],
+["r24","Reisflocken-Milchbrei mit Pfirsich","milch",6,[["vollmilch",200],["reisfl",20],["pfirsich",20]],"Glutenfrei."],
+["r25","Hafer-Birne","go",7,[["hafer",20],["wasser",90],["birne",100],["rapsoel",5]],""],
+["r26","Hirse-Apfel","go",7,[["hirse",20],["wasser",90],["apfel",100],["rapsoel",5]],"Apfel kurz dünsten, dann wird er bekömmlicher."],
+["r27","Dinkel-Pfirsich","go",7,[["dinkel",20],["wasser",90],["pfirsich",100],["rapsoel",5]],""],
+["r28","Reisflocken-Banane-Heidelbeere","go",7,[["reisfl",20],["wasser",90],["banane",50],["heidel",50],["rapsoel",5]],"Glutenfrei."],
+["r29","Hirse-Erdbeer-Banane","go",8,[["hirse",20],["wasser",90],["erdbeer",50],["banane",50],["rapsoel",5]],""],
+["r30","Hafer-Mango","go",7,[["hafer",20],["wasser",90],["mango",100],["rapsoel",5]],""],
+["r31","Hafer-Aprikose","go",7,[["hafer",20],["wasser",90],["aprikose",100],["rapsoel",5]],""],
+["r32","Rührei mit Brokkoli und Kartoffel","frei",10,[["ei",50],["brokkoli",60],["kartoffel",60],["rapsoel",5]],"Ei immer vollständig durchgaren."],
+["r33","Lachs-Kartoffel-Stampf mit Erbsen","frei",10,[["lachs",40],["kartoffel",100],["erbsen",40],["vollmilch",30],["rapsoel",5]],""],
+["r34","Mildes Linsen-Dal mit Reis","frei",10,[["linsen",60],["karotte",40],["reis",60],["tomate",30],["rapsoel",5]],"Rote Linsen zerfallen beim Kochen fast von selbst."],
+["r35","Joghurt mit Haferflocken und Beeren","frei",10,[["joghurt35",100],["hafer",15],["heidel",40]],""],
+["r36","Kichererbsen-Gemüse-Stampf","frei",10,[["kichererb",50],["zucchini",60],["suesskart",60],["rapsoel",5],["paprika",30]],""],
+["r37","Nudeln mit Tomaten-Hack-Soße","frei",10,[["nudeln",70],["tomate",60],["rind",30],["karotte",30],["rapsoel",5]],"Ohne Salz kochen, für die Familie danach würzen."],
+];
+const SLOTTYPE={Mittag:["gkf","veg","frei"],Nachmittag:["go"],Abend:["milch"]};
+const GDEF={gemuese:"karotte",beilage:"kartoffel",fleisch:"rind",fat:"rapsoel",getreide:"hafer",milchall:"vollmilch",obstall:"apfelmus",wasser:"wasser"};
+const GROLES={gemuese:["gemuese"],beilage:["beilage"],fleisch:["fleisch"],fat:["oel","fett"],getreide:["getreide"],milchall:["milch","joghurt"],obstall:["obst","saft"],wasser:["wasser"]};
+const GROUPN={gemuese:"Gemüse",beilage:"Kartoffel/Nudeln/Reis",fleisch:"Fleisch oder Fisch",fat:"Öl",getreide:"Getreideflocken",milchall:"Milch",obstall:"Obst",wasser:"Wasser"};
+
+const K={foods:"bc_foods",meal:"bc_meal",saved:"bc_saved",kid:"bc_kid",al:"bc_allergy",log:"bc_log",stock:"bc_stock",plan:"bc_plan",ropt:"bc_ropt"};
+const load=(k,fb)=>{try{const v=JSON.parse(localStorage.getItem(k));return v??fb}catch(e){return fb}};
+const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const defaults=()=>DEF.map(d=>({id:d[0],name:d[1],cat:d[2],role:d[3],kcal:d[4],p:d[5],f:d[6],c:d[7],fe:d[8],vc:d[9],al:d[10],custom:false}));
+
+let foods=load(K.foods,null), meal=load(K.meal,null), saved=load(K.saved,null), kid=load(K.kid,{name:"",birth:""}), allergy=load(K.al,[]), log=load(K.log,[]), stock=load(K.stock,[]), plan=load(K.plan,null), ropt=load(K.ropt,{type:"all",age:true,veg:false,safe:false,q:""});
+
+// Übernahme aus Version 1 (Breirechner)
+if(!foods){
+  foods=defaults();
+  const old=load("br_foods_v1",null), map={};
+  if(old){ old.forEach(o=>{ const m=foods.find(f=>f.name===o.name);
+    if(m){ map[o.id]=m.id; if(o.edited) Object.assign(m,{kcal:o.kcal,p:o.p,f:o.f,c:o.c,edited:true}); }
+    else if(o.custom){ const id="c"+o.id; foods.push({id,name:o.name,cat:"Eigene",role:"sonst",kcal:o.kcal,p:o.p,f:o.f,c:o.c,fe:0,vc:0,al:[],custom:true}); map[o.id]=id; } }); }
+  const conv=items=>(items||[]).map(i=>({foodId:map[i.foodId],g:i.g})).filter(i=>i.foodId);
+  const om=load("br_meal_v1",null); if(om&&!meal) meal={name:om.name||"",items:conv(om.items),type:"auto",portions:1};
+  const os=load("br_saved_v1",null); if(os&&!saved) saved=os.map(s=>({name:s.name,items:conv(s.items),date:s.date,type:"auto",portions:1}));
+  store(K.foods,foods);
+}
+{ const have=new Set(foods.map(f=>f.id)); const add=defaults().filter(f=>!have.has(f.id)); if(add.length){ foods=foods.concat(add); store(K.foods,foods); } }
+if(!meal) meal={name:"",items:[["hafer",20],["banane",10],["joghurt35",60],["mangomus",20]].map(([foodId,g])=>({foodId,g})),type:"auto",portions:1};
+if(!saved) saved=[];
+store(K.meal,meal); store(K.saved,saved);
+
+const $=s=>document.querySelector(s);
+const fmt=(n,d=0)=>(+n||0).toLocaleString("de-DE",{minimumFractionDigits:d,maximumFractionDigits:d});
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const num=v=>{const n=parseFloat(String(v).replace(",","."));return isFinite(n)&&n>=0?n:0};
+const byId=id=>foods.find(f=>f.id===id);
+const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`};
+const deDate=s=>{if(!s)return"";const[y,m,d]=s.split("-");return `${d}.${m}.${y}`};
+function toast(t){const el=$("#toast");el.textContent=t;el.classList.add("on");clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove("on"),1700)}
+function ageMonths(){ if(!kid.birth) return null; const [y,m,d]=kid.birth.split("-").map(Number); const n=new Date();
+  let mo=(n.getFullYear()-y)*12+(n.getMonth()+1-m); if(n.getDate()<d) mo--; return mo<0?null:mo; }
+
+function sums(items,portions=1){
+  const t={k:0,p:0,f:0,c:0,fe:0,vc:0,g:0,roles:{},al:new Set(),bad:[]};
+  items.forEach(i=>{const fd=byId(i.foodId); if(!fd) return; const m=i.g/100;
+    t.k+=fd.kcal*m;t.p+=fd.p*m;t.f+=fd.f*m;t.c+=fd.c*m;t.fe+=(fd.fe||0)*m;t.vc+=(fd.vc||0)*m;t.g+=i.g;
+    t.roles[fd.role]=(t.roles[fd.role]||0)+i.g; (fd.al||[]).forEach(a=>t.al.add(a));
+    if(["honig","zucker","salz"].includes(fd.role)&&i.g>0) t.bad.push(fd.role); });
+  const d=Math.max(1,portions); ["k","p","f","c","fe","vc","g"].forEach(k=>t[k]/=d);
+  for(const r in t.roles) t.roles[r]/=d;
+  return t;
+}
+const grp=(t,g)=>{const r=t.roles;return g==="fat"?(r.oel||0)+(r.fett||0):g==="milchall"?(r.milch||0)+(r.joghurt||0):g==="obstall"?(r.obst||0)+(r.saft||0):(r[g]||0)};
+function detectType(t){const r=t.roles;
+  if((r.fleisch||0)>0) return "gkf";
+  if(grp(t,"milchall")>=80) return "milch";
+  if((r.gemuese||0)>=50) return "veg";
+  if((r.getreide||0)>0&&grp(t,"obstall")>0) return "go";
+  return "frei";}
+
+function allergenStatus(){const st={}; allergy.forEach(e=>{ if(e.reaction>0) st[e.a]="r"; else if(st[e.a]!=="r") st[e.a]="g"; }); return st;}
+
+function evaluate(items,typeSel,portions){
+  const t=sums(items,portions), out=[];
+  const type=typeSel==="auto"?detectType(t):typeSel, T=TYPES[type];
+  if(!items.length) return {t,type,out,level:"n"};
+  if(T){
+    T.req.forEach(([g,target,lo,hi,soft])=>{
+      const v=grp(t,g), name=GROUPN[g];
+      let lv="g", txt=`${name}: ${fmt(v)} g`, hint=`Grundrezept ${target} g`;
+      let fix=null; const P=Math.max(1,portions);
+      if(v===0){ lv=soft?"y":"r"; txt=`${name} fehlt`; const fid=g==="obstall"&&type==="go"?"birne":GDEF[g]; fix={label:`+ ${fmt(target*P)} g ${byId(fid)?.name.split(",")[0].split(" (")[0]}`,add:[fid,target*P]}; }
+      else if(v<lo||v>hi){ lv="y"; txt+=v<lo?" (etwas wenig)":" (etwas viel)"; fix={label:`Auf ${target} g ${v<lo?"erhöhen":"senken"}`,scale:[GROLES[g],target/v]}; }
+      if(g==="fat"&&v>0&&(t.roles.fett||0)>(t.roles.oel||0)){ if(lv==="g") lv="y"; hint+=". Rapsöl ist wegen der Fettsäuren besser als Butter"; }
+      if(g==="fat"&&v===0) hint="Fett gehört in den Brei, z. B. "+(target>=8?"1 EL":"1 TL")+" Rapsöl. Es liefert Energie und hilft, Vitamine aufzunehmen";
+      if(g==="milchall"&&v>0&&(t.roles.joghurt||0)>(t.roles.milch||0)){ if(lv==="g") lv="y"; hint+=" Milch. Joghurt und Quark haben deutlich mehr Eiweiß"; }
+      out.push({lv,txt,hint,fix});
+    });
+    if(T.vc){ const [ok,min]=T.vc, v=t.vc;
+      out.push({lv:v>=ok?"g":v>=min?"y":(type==="veg"?"r":"y"),txt:`Vitamin C: ${fmt(v)} mg`,
+        hint:v>=ok?"Gut für die Eisenaufnahme":"Etwas Vitamin-C-reiches Obst oder Saft verbessert die Eisenaufnahme"+(type==="veg"?", ohne Fleisch besonders wichtig":""),
+        fix:v>=ok?null:(()=>{const need=Math.ceil((ok-v)/40*100/5)*5*Math.max(1,portions); return {label:`+ ${fmt(need)} g Orangensaft`,add:["osaft",need]}})()});
+    }
+    const ref=sums(T.tpl.map(([foodId,g])=>({foodId,g})));
+    if(type==="gkf"||type==="veg"){ const low=t.fe<ref.fe*0.75, fish=t.al.has("fisch")&&type==="gkf";
+      out.push({lv:low&&!fish?"y":"g",txt:`Eisen: ${fmt(t.fe,1)} mg`,hint:`Grundrezept ca. ${fmt(ref.fe,1)} mg`+(low?(fish?". Fischbrei hat weniger Eisen, liefert dafür wertvolle Fettsäuren. Ein- bis zweimal pro Woche statt Fleisch ist ideal":". Eisenreicher wird es mit Fleisch, Hirse, Haferflocken oder Linsen"):"")}); }
+    if(t.g>ref.g*1.4) out.push({lv:"y",txt:`Portion: ${fmt(t.g)} g`,hint:`Deutlich mehr als das Grundrezept (${fmt(ref.g)} g). Stimmt die Zahl der Portionen?`});
+    const age=ageMonths();
+    if(age!==null&&age<T.from) out.push({lv:"y",txt:`Alter: ${age} Monate`,hint:`Dieser Brei kommt meist ab etwa ${T.from} Monaten dazu`});
+  }
+  if(t.bad.includes("honig")){ const age=ageMonths(); out.push({lv:age!==null&&age>=12?"y":"r",txt:"Honig",hint:"Im ersten Lebensjahr keinen Honig geben (Gefahr von Säuglingsbotulismus)",fix:{label:"Entfernen",remove:"honig"}}); }
+  if(t.bad.includes("zucker")) out.push({lv:"r",txt:"Zucker",hint:"Babybrei braucht keinen Zucker",fix:{label:"Entfernen",remove:"zucker"}});
+  if(t.bad.includes("salz")) out.push({lv:"r",txt:"Salz",hint:"Kein Salz an Babybrei, die Nieren sind noch nicht so weit",fix:{label:"Entfernen",remove:"salz"}});
+  const st=allergenStatus(), news=[];
+  t.al.forEach(a=>{ if(st[a]==="r") out.push({lv:"r",txt:`Allergen ${ALN[a]}`,hint:"Für dieses Allergen ist eine Reaktion notiert"});
+    else if(st[a]!=="g") news.push(ALN[a].split(" (")[0]); });
+  if(news.length) out.push({lv:"y",txt:`Neu für dein Kind: ${news.join(", ")}`,hint:news.length>1?"Mehrere neue Allergene auf einmal. Besser einzeln einführen, damit sich Reaktionen zuordnen lassen":"Nach dem Essen unter „Kind“ eintragen, wie es vertragen wurde"});
+  const level=out.some(o=>o.lv==="r")?"r":out.some(o=>o.lv==="y")?"y":"g";
+  return {t,type,out,level};
+}
+
+function applyFix(fx){
+  if(!fx) return;
+  if(fx.add){ const [id,g]=fx.add; const ex=meal.items.find(i=>i.foodId===id); ex?ex.g+=g:meal.items.push({foodId:id,g}); }
+  if(fx.scale){ const [roles,f]=fx.scale; meal.items.forEach(i=>{const fd=byId(i.foodId); if(fd&&roles.includes(fd.role)) i.g=Math.round(i.g*f*10)/10;}); }
+  if(fx.remove){ meal.items=meal.items.filter(i=>byId(i.foodId)?.role!==fx.remove); }
+}
+let curFixes=[];
+function renderTypes(){
+  const opts=[["auto","Automatisch"],...Object.entries(TYPES).map(([k,v])=>[k,v.short]),["frei","Frei"]];
+  $("#typeChips").innerHTML=opts.map(([k,n])=>`<button class="chip ${meal.type===k?"on":""}" data-type="${k}">${n}</button>`).join("");
+  $("#pNum").textContent=meal.portions; $("#pScale").checked=meal.scale!==false;
+}
+function renderMeal(){
+  renderTypes();
+  const ev=evaluate(meal.items,meal.type,meal.portions), t=ev.t, T=TYPES[ev.type];
+  const head={g:["Passt gut","Entspricht dem Grundrezept"],y:["Fast gut","Ein paar Punkte anschauen"],r:["Bitte prüfen","Mindestens ein wichtiger Punkt"],n:["Noch leer","Zutaten hinzufügen oder Grundrezept laden"]}[ev.level];
+  const typeLine=T?`${meal.type==="auto"?"Erkannt: ":""}${T.name}, ab ca. ${T.from} Monaten`:"Ohne Breityp nur allgemeine Prüfung";
+  $("#checkCard").innerHTML=`<div class="verdict ${ev.level}"><div class="lamp"><i class="r ${ev.level==="r"?"on":""}"></i><i class="y ${ev.level==="y"?"on":""}"></i><i class="g ${ev.level==="g"?"on":""}"></i></div>
+    <div><b>${head[0]}</b><span>${esc(meal.items.length?typeLine:head[1])}</span></div></div>
+    ${ev.out.length?`<ul class="checks">${ev.out.map((o,i)=>`<li><span class="dot ${o.lv}"></span><div style="flex:1">${esc(o.txt)}<small>${esc(o.hint)}</small></div>${o.fix?`<button class="btn small ghost fixbtn" data-fix="${i}">${esc(o.fix.label)}</button>`:""}</li>`).join("")}</ul>`:""}
+    ${ev.out.filter(o=>o.fix).length>1?`<button class="btn ghost" id="fixAll" style="margin-top:8px">Alle Vorschläge übernehmen</button>`:""}`;
+  curFixes=ev.out.map(o=>o.fix);
+  const multi=meal.portions>1;
+  $("#perLbl").textContent=multi?`Pro Portion (von ${meal.portions})`:"Gesamt";
+  $("#tKcal").textContent=fmt(t.k);
+  $("#tMeta").innerHTML=t.g?`${fmt(t.k/t.g*100)} kcal/100 g`+(multi?`<br>Topf gesamt: ${fmt(t.k*meal.portions)} kcal`:""):"";
+  $("#tFe").textContent=fmt(t.fe,1)+" mg"; $("#tVc").textContent=fmt(t.vc)+" mg";
+  $("#tP").textContent=fmt(t.p,1)+" g"; $("#tF").textContent=fmt(t.f,1)+" g"; $("#tC").textContent=fmt(t.c,1)+" g"; $("#tG").textContent=fmt(t.g)+" g";
+  const tot=sums(meal.items).k;
+  $("#rows").innerHTML=meal.items.length?meal.items.map((i,idx)=>{const fd=byId(i.foodId); if(!fd) return "";
+    const k=fd.kcal*i.g/100, pct=tot?k/tot*100:0;
+    return `<div class="row"><div class="name">${esc(fd.name)}<small>${fmt(fd.kcal)} kcal/100 g</small><div class="bar"><i style="width:${pct.toFixed(1)}%"></i></div></div>
+      <label class="gram"><input inputmode="decimal" data-idx="${idx}" value="${String(i.g).replace(".",",")}" aria-label="Gramm ${esc(fd.name)}"><span>g</span></label>
+      <div class="kcal">${fmt(k)}<small>kcal</small></div><button class="x" data-del="${idx}" aria-label="Entfernen">×</button></div>`}).join("")
+    :`<div class="empty">Noch keine Zutaten.</div>`;
+}
+$("#checkCard").addEventListener("click",e=>{
+  const b=e.target.closest(".fixbtn");
+  if(b){ applyFix(curFixes[+b.dataset.fix]); store(K.meal,meal); renderMeal(); toast("Übernommen"); }
+  if(e.target.id==="fixAll"){ curFixes.filter(f=>f&&!f.scale).forEach(applyFix); curFixes.filter(f=>f&&f.scale).forEach(applyFix); store(K.meal,meal); renderMeal(); toast("Vorschläge übernommen"); }
+});
+$("#typeChips").addEventListener("click",e=>{const k=e.target.dataset.type; if(!k) return; meal.type=k; store(K.meal,meal); renderMeal();});
+function setPortions(n){ n=Math.max(1,Math.min(30,n)); if(n===meal.portions) return;
+  if(meal.scale!==false){ const f=n/meal.portions; meal.items.forEach(i=>i.g=Math.round(i.g*f*10)/10); }
+  meal.portions=n; store(K.meal,meal); renderMeal(); }
+$("#pMinus").onclick=()=>setPortions(meal.portions-1);
+$("#pPlus").onclick=()=>setPortions(meal.portions+1);
+$("#pScale").onchange=e=>{meal.scale=e.target.checked; store(K.meal,meal); toast(e.target.checked?"Zutaten werden beim Ändern der Portionen hochgerechnet":"Zutaten bleiben, die Gesamtmenge wird auf die Portionen verteilt")};
+$("#rows").addEventListener("change",e=>{const idx=e.target.dataset.idx; if(idx===undefined) return; meal.items[idx].g=num(e.target.value); store(K.meal,meal); renderMeal();});
+$("#rows").addEventListener("keydown",e=>{if(e.key==="Enter") e.target.blur()});
+$("#rows").addEventListener("click",e=>{const d=e.target.dataset.del; if(d===undefined) return; meal.items.splice(+d,1); store(K.meal,meal); renderMeal();});
+$("#addBtn").onclick=()=>openPicker();
+$("#tplBtn").onclick=()=>{
+  openSheet(`<h2>Grundrezept laden</h2><div class="note" style="margin:0 4px 10px">Nach den Rezepten der BZgA, für eine Portion. Danach kannst du Zutaten tauschen und die Portionen erhöhen.</div>
+   ${Object.entries(TYPES).map(([k,T])=>`<div class="item" data-tpl="${k}" style="cursor:pointer"><div><div class="n">${T.name}</div><div class="d">${T.tpl.map(([id,g])=>`${g} g ${(byId(id)?.name||"").split(",")[0].split(" (")[0]}`).join(" · ")}</div></div><span class="pill n">ab ${T.from} Mon.</span></div>`).join("")}`);
+  $("#sheet").querySelectorAll("[data-tpl]").forEach(el=>el.onclick=()=>{const k=el.dataset.tpl;
+    const go=()=>{meal={name:"",type:k,portions:1,items:TYPES[k].tpl.map(([foodId,g])=>({foodId,g}))};store(K.meal,meal);closeSheet();renderMeal();toast("Grundrezept geladen")};
+    meal.items.length?ask("Aktuellen Brei ersetzen?","Ersetzen",go,"var(--accent)"):go();});
+};
+$("#clearBtn").onclick=()=>{const go=()=>{meal={name:"",items:[],type:"auto",portions:1};store(K.meal,meal);renderMeal()}; meal.items.length?ask("Aktuellen Brei leeren?","Leeren",go):go()};
+$("#saveBtn").onclick=()=>{
+  if(!meal.items.length) return toast("Erst Zutaten hinzufügen");
+  openSheet(`<h2>Brei speichern</h2><label class="f">Name</label><input class="f-in" id="mName" placeholder="z. B. Kürbis-Rind-Brei" value="${esc(meal.name)}">
+   ${meal.portions>1?`<label class="checkgrid" style="display:flex;gap:8px;align-items:center;margin:12px 4px 0;font-size:15px"><input type="checkbox" id="mStock" checked> ${meal.portions} Portionen als Vorrat einfrieren</label>`:""}
+   <div style="margin-top:14px"><button class="btn primary" id="mSave">Speichern</button></div>`);
+  $("#mSave").onclick=()=>{const name=$("#mName").value.trim()||"Brei vom "+new Date().toLocaleDateString("de-DE");
+    const entry={name,items:JSON.parse(JSON.stringify(meal.items)),type:meal.type,portions:meal.portions,date:Date.now()};
+    const ex=saved.find(s=>s.name===name); ex?Object.assign(ex,entry):saved.unshift(entry);
+    if($("#mStock")?.checked){ stock.unshift({id:"s"+Date.now(),name,type:meal.type,items:meal.items.map(i=>({foodId:i.foodId,g:i.g/meal.portions})),count:meal.portions,date:today()}); store(K.stock,stock); renderStock(); }
+    meal.name=name; store(K.meal,meal); store(K.saved,saved); closeSheet(); renderSaved(); toast($("#mStock")?.checked?"Gespeichert und im Vorrat":"Gespeichert");};
+};
+function mealText(m){
+  const ev=evaluate(m.items,m.type,m.portions), T=TYPES[ev.type], t=ev.t;
+  const L=[`🥣 ${m.name||"Brei"}${T?` (${T.name})`:""}`,m.portions>1?`Für ${m.portions} Portionen:`:"Zutaten:"];
+  m.items.forEach(i=>{const f=byId(i.foodId); if(f) L.push(`• ${fmt(i.g)} g ${f.name}`)});
+  L.push("",`${m.portions>1?"Pro Portion":"Gesamt"}: ${fmt(t.g)} g, ${fmt(t.k)} kcal, Eisen ${fmt(t.fe,1)} mg, Vitamin C ${fmt(t.vc)} mg`);
+  L.push(`Brei-Check: ${{g:"🟢 passt gut",y:"🟡 fast gut",r:"🔴 bitte prüfen",n:"–"}[ev.level]}`);
+  ev.out.filter(o=>o.lv!=="g").forEach(o=>L.push(`  – ${o.txt}: ${o.hint}`));
+  return L.join("\n");
+}
+async function share(text,title){
+  if(navigator.share){ try{ await navigator.share({title,text}); return; }catch(e){ if(e.name==="AbortError") return; } }
+  openSheet(`<h2>${esc(title)}</h2><textarea class="f-in" id="shareTxt" readonly>${esc(text)}</textarea>
+   <div style="margin-top:10px"><button class="btn primary" id="copyBtn">Kopieren</button></div>`);
+  $("#copyBtn").onclick=async()=>{ try{ await navigator.clipboard.writeText(text); toast("Kopiert"); }catch(e){ $("#shareTxt").select(); toast("Text markiert, jetzt kopieren"); } };
+}
+$("#shareBtn").onclick=()=>meal.items.length?share(mealText(meal),"Brei teilen"):toast("Erst Zutaten hinzufügen");
+
+function foodListHTML(q){
+  q=q.trim().toLowerCase(); const list=foods.filter(f=>!q||f.name.toLowerCase().includes(q));
+  if(!list.length) return '<div class="empty">Nichts gefunden.</div>';
+  const row=f=>`<div class="food" data-id="${esc(f.id)}"><div>${esc(f.name)}${f.edited?'<span class="tag">angepasst</span>':""}${["honig","zucker","salz"].includes(f.role)?'<span class="tag">meiden</span>':""}</div><div class="v">${fmt(f.kcal)} kcal</div></div>`;
+  if(q){ const score=f=>{const n=f.name.toLowerCase(); return n.startsWith(q)?0:n.split(/[\s,(-]+/).some(w=>w.startsWith(q))?1:2};
+    return list.sort((a,b)=>score(a)-score(b)||a.name.localeCompare(b.name,"de")).map(row).join(""); }
+  return CATS.map(cat=>{const it=list.filter(f=>(f.custom?"Eigene":f.cat)===cat); if(!it.length) return "";
+    return `<div class="cat">${cat}</div>`+it.map(row).join("")}).join("");
+}
+function openPicker(){
+  openSheet(`<h2>Zutat hinzufügen</h2><input class="search" id="pSearch" type="search" placeholder="Suchen, z. B. Kürbis" autocomplete="off"><div id="pList" style="margin-top:6px"></div>`);
+  const draw=()=>$("#pList").innerHTML=foodListHTML($("#pSearch").value); draw(); $("#pSearch").oninput=draw;
+  $("#pList").onclick=e=>{const el=e.target.closest(".food"); if(el) askGrams(byId(el.dataset.id))};
+}
+function askGrams(f){
+  if(!f) return;
+  openSheet(`<h2>${esc(f.name)}</h2><div class="note" style="margin:0 4px">${fmt(f.kcal)} kcal · ${fmt(f.fe||0,1)} mg Eisen pro 100 g</div>
+   <label class="f">Menge in Gramm${meal.portions>1?` (für alle ${meal.portions} Portionen)`:""}</label><input class="f-in" id="gIn" inputmode="decimal" placeholder="z. B. 20">
+   <div class="chips" style="margin-top:8px">${[5,10,20,30,50,100,200].map(g=>`<button class="chip" data-g="${g}">${g} g</button>`).join("")}</div>
+   <div class="note" id="gPrev" style="margin:12px 4px 0">&nbsp;</div><div style="margin-top:12px"><button class="btn primary" id="gOk">Hinzufügen</button></div>`);
+  const prev=()=>{const g=num($("#gIn").value); $("#gPrev").textContent=g?`= ${fmt(f.kcal*g/100)} kcal`:" "}; $("#gIn").oninput=prev;
+  $("#sheet").querySelectorAll("[data-g]").forEach(c=>c.onclick=()=>{$("#gIn").value=c.dataset.g;prev()});
+  $("#gOk").onclick=()=>{const g=num($("#gIn").value); if(!g) return toast("Bitte Gramm eingeben");
+    const ex=meal.items.find(i=>i.foodId===f.id); ex?ex.g+=g:meal.items.push({foodId:f.id,g});
+    store(K.meal,meal); closeSheet(); show("meal"); renderMeal(); toast(`${f.name} hinzugefügt`)};
+}
+
+function renderSaved(){
+  const el=$("#savedList");
+  if(!saved.length){el.innerHTML='<div class="empty">Noch nichts gespeichert.<br>Stell einen Brei zusammen und tippe auf „Speichern“.</div>';return}
+  el.innerHTML=saved.map((s,i)=>{const ev=evaluate(s.items,s.type||"auto",s.portions||1);
+    return `<div class="item"><div><div class="n">${esc(s.name)}</div><div class="d">${fmt(ev.t.k)} kcal ${(s.portions||1)>1?`pro Portion · ${s.portions} Portionen`:""}</div>
+     <div class="d">${esc(s.items.map(it=>(byId(it.foodId)?.name||"").split(",")[0]).filter(Boolean).join(", "))}</div></div>
+     <div style="display:flex;gap:6px;align-items:center;flex:none"><span class="pill ${ev.level}">${{g:"gut",y:"fast",r:"prüfen",n:"–"}[ev.level]}</span><button class="btn small ghost" data-load="${i}">Laden</button><button class="x" data-sdel="${i}" aria-label="Löschen">×</button></div></div>`}).join("");
+}
+$("#savedList").addEventListener("click",e=>{const l=e.target.dataset.load,d=e.target.dataset.sdel;
+  if(l!==undefined){const s=saved[l]; meal={name:s.name,items:JSON.parse(JSON.stringify(s.items)),type:s.type||"auto",portions:s.portions||1}; store(K.meal,meal); renderMeal(); show("meal"); toast("Geladen")}
+  if(d!==undefined) ask(`„${saved[d].name}“ löschen?`,"Löschen",()=>{saved.splice(+d,1);store(K.saved,saved);renderSaved()});});
+
+function renderKid(){
+  const age=ageMonths();
+  $("#kidCard").innerHTML=kid.birth||kid.name
+    ?`<div class="item"><div><div class="n">${esc(kid.name||"Mein Kind")}</div><div class="d">${age!==null?`${age} Monate alt`:""}${kid.birth?` · geboren ${deDate(kid.birth)}`:""}</div></div><button class="btn small ghost" id="kidEdit">Ändern</button></div>`
+    :`<div class="note" style="margin-bottom:10px">Mit dem Geburtsdatum prüft der Brei-Check auch, ob ein Brei zum Alter passt.</div><button class="btn primary" id="kidEdit">Kind anlegen</button>`;
+  $("#kidEdit").onclick=editKid;
+  const st=allergenStatus();
+  $("#allergyList").innerHTML=ALL.map(([k,n])=>{const es=allergy.filter(e=>e.a===k), last=es[es.length-1], s=st[k]||"n";
+    return `<div class="item" data-al="${k}" style="cursor:pointer"><div><div class="n">${n}</div><div class="d">${last?`${deDate(last.date)}${last.food?" · "+esc(last.food):""} · ${es.length}× gegeben`:"noch nicht gegeben"}</div></div>
+      <span class="pill ${s}">${{g:"verträgt",r:"Reaktion",n:"offen"}[s]}</span></div>`}).join("");
+}
+function editKid(){
+  openSheet(`<h2>Kind</h2><label class="f">Name (optional)</label><input class="f-in" id="kName" value="${esc(kid.name)}">
+   <label class="f">Geburtsdatum</label><input class="f-in" id="kBirth" type="date" value="${esc(kid.birth)}" max="${today()}">
+   <div style="margin-top:14px"><button class="btn primary" id="kOk">Speichern</button></div>`);
+  $("#kOk").onclick=()=>{kid={name:$("#kName").value.trim(),birth:$("#kBirth").value};store(K.kid,kid);closeSheet();renderKid();renderMeal();renderSaved();renderDay();renderRecipes()};
+}
+$("#allergyList").addEventListener("click",e=>{const el=e.target.closest("[data-al]"); if(el) openAllergen(el.dataset.al)});
+function openAllergen(a){
+  const es=allergy.map((e,i)=>({...e,i})).filter(e=>e.a===a).reverse();
+  openSheet(`<h2>${ALN[a]}</h2>
+   <div class="grid2"><div><label class="f">Datum</label><input class="f-in" id="aDate" type="date" value="${today()}" max="${today()}"></div>
+   <div><label class="f">Womit?</label><input class="f-in" id="aFood" placeholder="z. B. Rührei"></div></div>
+   <label class="f">Wie vertragen?</label><div class="chips" id="aRe"><button class="chip on" data-r="0">Gut</button><button class="chip" data-r="1">Leichte Reaktion</button><button class="chip" data-r="2">Deutliche Reaktion</button></div>
+   <label class="f">Notiz (optional)</label><input class="f-in" id="aNote" placeholder="z. B. Rötung am Mund nach 1 Std.">
+   <div style="margin-top:14px"><button class="btn primary" id="aOk">Eintragen</button></div>
+   ${es.length?`<div class="cat">Verlauf</div><div class="card" style="padding:4px 12px">${es.map(e=>`<div class="item"><div><div class="n">${deDate(e.date)}${e.food?" · "+esc(e.food):""}</div><div class="d">${["gut vertragen","leichte Reaktion","deutliche Reaktion"][e.reaction]}${e.note?" · "+esc(e.note):""}</div></div><button class="x" data-adel="${e.i}" aria-label="Eintrag löschen">×</button></div>`).join("")}</div>`:""}`);
+  let re=0; $("#aRe").onclick=e=>{const r=e.target.dataset.r; if(r===undefined) return; re=+r; $("#aRe").querySelectorAll(".chip").forEach(c=>c.classList.toggle("on",c.dataset.r===r))};
+  $("#aOk").onclick=()=>{allergy.push({a,date:$("#aDate").value||today(),food:$("#aFood").value.trim(),reaction:re,note:$("#aNote").value.trim()});
+    allergy.sort((x,y)=>x.date.localeCompare(y.date)); store(K.al,allergy); closeSheet(); renderKid(); renderMeal(); renderRecipes(); toast("Eingetragen");
+    if(re===2) setTimeout(()=>toast("Bei deutlicher Reaktion bitte die Kinderarztpraxis kontaktieren"),1800)};
+  $("#sheet").querySelectorAll("[data-adel]").forEach(b=>b.onclick=()=>{allergy.splice(+b.dataset.adel,1);store(K.al,allergy);renderKid();renderMeal();openAllergen(a)});
+}
+function kidText(){
+  const st=allergenStatus(), age=ageMonths();
+  const L=[`👶 ${kid.name||"Unser Kind"}${age!==null?` (${age} Monate)`:""}: Essen-Übersicht vom ${new Date().toLocaleDateString("de-DE")}`,""];
+  const bad=ALL.filter(([k])=>st[k]==="r"), ok=ALL.filter(([k])=>st[k]==="g"), open=ALL.filter(([k])=>!st[k]);
+  if(bad.length){L.push("⛔ BITTE NICHT GEBEN (Reaktion beobachtet):"); bad.forEach(([k,n])=>{const e=allergy.filter(x=>x.a===k&&x.reaction>0).pop(); L.push(`• ${n}${e?.note?` – ${e.note}`:""}`)}); L.push("")}
+  if(ok.length){L.push("✅ Wird vertragen:"); L.push(ok.map(([,n])=>n.split(" (")[0]).join(", ")); L.push("")}
+  if(open.length){L.push("❔ Noch nicht eingeführt (bitte nicht ohne Absprache geben):"); L.push(open.map(([,n])=>n.split(" (")[0]).join(", ")); L.push("")}
+  if(saved.length){L.push("🥣 Lieblingsbreie:"); saved.slice(0,5).forEach(s=>L.push("• "+s.name))}
+  return L.join("\n");
+}
+$("#shareKid").onclick=()=>share(kidText(),"Übersicht teilen");
+
+const renderFoods=()=>$("#foodList").innerHTML=foodListHTML($("#foodSearch").value);
+$("#foodSearch").oninput=renderFoods;
+$("#foodList").addEventListener("click",e=>{const el=e.target.closest(".food"); if(el) editFood(byId(el.dataset.id))});
+$("#newFoodBtn").onclick=()=>editFood(null);
+$("#resetFoods").onclick=()=>ask("Standardwerte wiederherstellen? Eigene Lebensmittel bleiben erhalten.","Wiederherstellen",()=>{
+  foods=defaults().concat(foods.filter(f=>f.custom)); store(K.foods,foods); renderFoods(); renderMeal(); renderSaved(); toast("Wiederhergestellt")});
+function editFood(f){
+  const isNew=!f; f=f||{name:"",role:"sonst",kcal:"",p:"",f:"",c:"",fe:"",vc:"",al:[],custom:true};
+  const v=x=>x===""||x===undefined?"":String(x).replace(".",",");
+  const avoid=["honig","zucker","salz"].includes(f.role);
+  openSheet(`<h2>${isNew?"Neues Lebensmittel":esc(f.name)}</h2><div class="note" style="margin:0 4px">Alle Werte pro 100 g, am besten von der Packung.</div>
+   <label class="f">Name</label><input class="f-in" id="eN" value="${esc(f.name)}" placeholder="z. B. Mango-Mus von Marke X">
+   <label class="f">Zählt im Brei-Check als</label><select class="f-in" id="eR">${Object.entries(ROLES).map(([k,n])=>`<option value="${k}" ${f.role===k?"selected":""}>${n}</option>`).join("")}${avoid?`<option value="${f.role}" selected>meiden</option>`:""}</select>
+   <div class="grid2"><div><label class="f">Kalorien (kcal)</label><input class="f-in" id="eK" inputmode="decimal" value="${v(f.kcal)}"></div>
+   <div><label class="f">Eiweiß (g)</label><input class="f-in" id="eP" inputmode="decimal" value="${v(f.p)}"></div>
+   <div><label class="f">Fett (g)</label><input class="f-in" id="eF" inputmode="decimal" value="${v(f.f)}"></div>
+   <div><label class="f">Kohlenhydrate (g)</label><input class="f-in" id="eC" inputmode="decimal" value="${v(f.c)}"></div>
+   <div><label class="f">Eisen (mg)</label><input class="f-in" id="eFe" inputmode="decimal" value="${v(f.fe)}"></div>
+   <div><label class="f">Vitamin C (mg)</label><input class="f-in" id="eVc" inputmode="decimal" value="${v(f.vc)}"></div></div>
+   <label class="f">Enthält Allergene</label><div class="checkgrid">${ALL.map(([k,n])=>`<label><input type="checkbox" value="${k}" ${(f.al||[]).includes(k)?"checked":""}>${n.split(" (")[0]}</label>`).join("")}</div>
+   <div class="btns" style="margin-top:14px">${!isNew?`<button class="btn ghost" id="eUse">In den Brei</button>`:""}<button class="btn primary" id="eOk">Speichern</button></div>
+   ${!isNew&&f.custom?`<div style="margin-top:8px"><button class="btn ghost" id="eDel" style="color:var(--r)">Löschen</button></div>`:""}`);
+  $("#eOk").onclick=()=>{const name=$("#eN").value.trim(); if(!name) return toast("Bitte Namen eingeben");
+    const data={name,role:$("#eR").value,kcal:num($("#eK").value),p:num($("#eP").value),f:num($("#eF").value),c:num($("#eC").value),fe:num($("#eFe").value),vc:num($("#eVc").value),
+      al:[...$("#sheet").querySelectorAll(".checkgrid input:checked")].map(i=>i.value)};
+    if(isNew) foods.push({id:"c"+Date.now(),cat:"Eigene",custom:true,...data}); else {Object.assign(f,data); if(!f.custom) f.edited=true;}
+    store(K.foods,foods); closeSheet(); renderFoods(); renderMeal(); renderSaved(); toast("Gespeichert")};
+  if($("#eUse")) $("#eUse").onclick=()=>askGrams(f);
+  if($("#eDel")) $("#eDel").onclick=()=>ask(`„${f.name}“ löschen? Es wird auch aus Breien entfernt.`,"Löschen",()=>{
+    foods=foods.filter(x=>x!==f); meal.items=meal.items.filter(i=>i.foodId!==f.id); saved.forEach(s=>s.items=s.items.filter(i=>i.foodId!==f.id));
+    store(K.foods,foods); store(K.meal,meal); store(K.saved,saved); renderFoods(); renderMeal(); renderSaved()});
+}
+
+function openSheet(html){$("#sheet").innerHTML='<div class="handle"></div><button class="x sheetx" aria-label="Schließen">×</button>'+html;$("#sheetBg").style.display="block";requestAnimationFrame(()=>$("#sheet").classList.add("on"))}
+function closeSheet(){$("#sheet").classList.remove("on");$("#sheetBg").style.display="none";document.activeElement?.blur?.()}
+function ask(text,label,yes,color){openSheet(`<h2>${esc(text)}</h2><div class="btns"><button class="btn ghost" id="aNo">Abbrechen</button><button class="btn primary" id="aYes" style="background:${color||"var(--r)"}">${esc(label)}</button></div>`);
+  $("#aNo").onclick=closeSheet; $("#aYes").onclick=()=>{closeSheet();yes()}}
+$("#sheetBg").onclick=closeSheet;
+$("#sheet").addEventListener("click",e=>{if(e.target.classList.contains("sheetx")) closeSheet()});
+const SUBS={meal:"Ist mein Brei gut zusammengesetzt?",day:"Was hat dein Kind gegessen?",saved:"Rezepte, Wochenplan und Vorrat",kid:"Alter und Allergene",foods:"Nährwerte pro 100 g"};
+function show(v){document.querySelectorAll(".view").forEach(s=>s.classList.toggle("on",s.id==="v-"+v));
+  document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.v===v)); $("#subtitle").textContent=SUBS[v]; window.scrollTo(0,0)}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>show(b.dataset.v));
+
+// ---------- Tagebuch ----------
+const SLOTS=["Frühstück","Mittag","Nachmittag","Abend","Snack"];
+const EATEN=[[1,"alles"],[0.75,"¾"],[0.5,"½"],[0.25,"¼"],[0.1,"kaum"]];
+let day=today();
+const shiftDay=(d,n)=>{const [y,m,dd]=d.split("-").map(Number); const x=new Date(y,m-1,dd+n); return `${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,"0")}-${String(x.getDate()).padStart(2,"0")}`};
+function defaultSlot(type){ if(type==="gkf"||type==="veg") return "Mittag"; if(type==="milch") return "Abend"; if(type==="go") return "Nachmittag";
+  const h=new Date().getHours(); return h<10?"Frühstück":h<14?"Mittag":h<17?"Nachmittag":"Abend"; }
+function feedSheet(src,onDone){
+  // src: {name,type,items (pro Portion)}
+  const ev=evaluate(src.items,src.type||"auto",1);
+  const now=new Date(), hm=`${String(now.getHours()).padStart(2,"0")}:${String(now.getMinutes()).padStart(2,"0")}`;
+  openSheet(`<h2>Gefüttert: ${esc(src.name||"Brei")}</h2><div class="note" style="margin:0 4px">1 Portion = ${fmt(ev.t.g)} g, ${fmt(ev.t.k)} kcal</div>
+   <label class="f">Mahlzeit</label><div class="chips" id="fSlot">${SLOTS.map(s=>`<button class="chip ${s===defaultSlot(ev.type)?"on":""}" data-s="${s}">${s}</button>`).join("")}</div>
+   <label class="f">Wie viel gegessen?</label><div class="chips" id="fEat">${EATEN.map(([v,n],i)=>`<button class="chip ${i===0?"on":""}" data-e="${v}">${n}</button>`).join("")}</div>
+   <div class="grid2"><div><label class="f">Datum</label><input class="f-in" id="fDate" type="date" value="${today()}" max="${today()}"></div><div><label class="f">Uhrzeit</label><input class="f-in" id="fTime" type="time" value="${hm}"></div></div>
+   <label class="f">Notiz (optional)</label><input class="f-in" id="fNote" placeholder="z. B. mochte die Karotte nicht">
+   <div style="margin-top:14px"><button class="btn primary" id="fOk">Eintragen</button></div>`);
+  let slot=defaultSlot(ev.type), eaten=1;
+  $("#fSlot").onclick=e=>{const s=e.target.dataset.s; if(!s) return; slot=s; $("#fSlot").querySelectorAll(".chip").forEach(c=>c.classList.toggle("on",c.dataset.s===s))};
+  $("#fEat").onclick=e=>{const v=e.target.dataset.e; if(!v) return; eaten=+v; $("#fEat").querySelectorAll(".chip").forEach(c=>c.classList.toggle("on",c.dataset.e===v))};
+  $("#fOk").onclick=()=>{
+    const entry={id:"l"+Date.now(),date:$("#fDate").value||today(),time:$("#fTime").value||hm,slot,name:src.name||"Brei",type:ev.type,items:src.items.map(i=>({foodId:i.foodId,g:i.g})),eaten,note:$("#fNote").value.trim()};
+    log.push(entry); log.sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time)); store(K.log,log);
+    onDone&&onDone(); day=entry.date; renderDay();
+    const st=allergenStatus(), news=[...ev.t.al].filter(a=>!st[a]);
+    if(news.length) askNewAllergens(news,entry); else { closeSheet(); toast("Eingetragen"); }
+  };
+}
+function askNewAllergens(news,entry){
+  openSheet(`<h2>Neu dabei: ${news.map(a=>ALN[a].split(" (")[0]).join(", ")}</h2><div class="note" style="margin:0 4px 12px">Wie wurde es vertragen? Du kannst das auch später unter „Kind“ eintragen.</div>
+   <div class="btns" style="flex-wrap:wrap"><button class="btn primary" id="nGood">Gut vertragen</button><button class="btn ghost" id="nLater">Später</button></div>`);
+  $("#nGood").onclick=()=>{ news.forEach(a=>allergy.push({a,date:entry.date,food:entry.name,reaction:0,note:""})); allergy.sort((x,y)=>x.date.localeCompare(y.date)); store(K.al,allergy); closeSheet(); renderKid(); renderMeal(); toast("Eingetragen"); };
+  $("#nLater").onclick=()=>{closeSheet(); toast("Eingetragen")};
+}
+$("#fedBtn").onclick=()=>{ if(!meal.items.length) return toast("Erst Zutaten hinzufügen");
+  feedSheet({name:meal.name||(TYPES[evaluate(meal.items,meal.type,meal.portions).type]?.name)||"Brei",type:meal.type,items:meal.items.map(i=>({foodId:i.foodId,g:i.g/meal.portions}))}); };
+function planSlots(age){
+  const all=[{slot:"Mittag",n:"Gemüse-Kartoffel-Fleisch-Brei",from:5},{slot:"Nachmittag",n:"Getreide-Obst-Brei",from:7},{slot:"Abend",n:"Milch-Getreide-Brei",from:6}];
+  return age===null?all:all.filter(s=>age>=s.from);
+}
+function renderDay(){
+  const isToday=day===today();
+  const [y,m,d]=day.split("-").map(Number);
+  $("#dLabel").textContent=isToday?"Heute":day===shiftDay(today(),-1)?"Gestern":new Date(y,m-1,d).toLocaleDateString("de-DE",{weekday:"long"});
+  $("#dSub").textContent=deDate(day); $("#dNext").disabled=isToday; $("#dNext").style.opacity=isToday?.3:1;
+  const es=log.filter(e=>e.date===day), age=ageMonths(), slots=planSlots(age);
+  let plan=`<div class="lbl">Breiplan${age!==null?` mit ${age} Monaten`:""}</div>`;
+  if(age!==null&&age<5) plan+=`<div class="note">Noch Milch. Mit Beikost starten die meisten Familien zwischen dem 5. und 7. Monat, wenn das Kind bereit ist.</div>`;
+  else { plan+=slots.map(s=>{const done=es.some(e=>e.slot===s.slot); return `<div class="item"><div><div class="n">${s.slot}: ${s.n}</div><div class="d">${age===null?`ab ca. ${s.from} Monaten`:"laut Breischema"}</div></div><span class="pill ${done?"g":"n"}">${done?"✓ gegessen":"offen"}</span></div>`}).join("");
+    plan+=`<div class="note" style="margin-top:6px">Dazu weiter Milchmahlzeiten (Stillen oder Fläschchen).${age!==null&&age>=10?" Ab etwa 10 Monaten kann dein Kind schrittweise am Familienessen teilnehmen.":""}${age===null?" Unter „Kind“ das Geburtsdatum eintragen, dann passt sich der Plan an.":""}</div>`; }
+  $("#planCard").innerHTML=plan;
+  const tot={k:0,fe:0,vc:0,p:0,g:0}; es.forEach(e=>{const t=sums(e.items); ["k","fe","vc","p","g"].forEach(k=>tot[k]+=t[k]*e.eaten)});
+  $("#dayTotals").innerHTML=`<div class="lbl">Aus Beikost gegessen</div><div class="macros" style="margin-top:0"><div class="macro"><b>${fmt(tot.k)}</b><span>kcal</span></div><div class="macro"><b>${fmt(tot.fe,1)} mg</b><span>Eisen</span></div><div class="macro"><b>${fmt(tot.g)} g</b><span>Menge</span></div></div><div class="note" style="margin-top:8px">Milchmahlzeiten sind nicht mitgezählt.</div>`;
+  $("#dayList").innerHTML=es.length?es.map(e=>{const t=sums(e.items); const en=(EATEN.find(x=>x[0]===e.eaten)||[0,""])[1];
+    return `<div class="item"><div><div class="n">${esc(e.time)} · ${esc(e.slot)}: ${esc(e.name)}</div><div class="d">${en} gegessen · ${fmt(t.k*e.eaten)} kcal · ${fmt(t.fe*e.eaten,1)} mg Eisen${e.note?" · "+esc(e.note):""}</div></div><button class="x" data-ldel="${esc(e.id)}" aria-label="Eintrag löschen">×</button></div>`}).join("")
+    :`<div class="empty">Noch nichts eingetragen.</div>`;
+}
+$("#dPrev").onclick=()=>{day=shiftDay(day,-1);renderDay()};
+$("#dNext").onclick=()=>{if(day<today()){day=shiftDay(day,1);renderDay()}};
+$("#dayList").addEventListener("click",e=>{const id=e.target.dataset.ldel; if(!id) return; ask("Eintrag löschen?","Löschen",()=>{log=log.filter(x=>x.id!==id);store(K.log,log);renderDay()})});
+
+// ---------- Vorrat ----------
+function renderStock(){
+  const el=$("#stockList");
+  if(!stock.length){el.innerHTML='<div class="empty">Kein Vorrat.<br>Beim Speichern mit mehreren Portionen kannst du den Brei einfrieren.</div>';return}
+  el.innerHTML=stock.map((s,i)=>{const t=sums(s.items); const days=Math.round((new Date(today())-new Date(s.date))/864e5);
+    return `<div class="item"><div><div class="n">${esc(s.name)}</div><div class="d">${s.count} Portion${s.count===1?"":"en"} · eingefroren ${deDate(s.date)} (vor ${days} Tag${days===1?"":"en"}) · ${fmt(t.k)} kcal/Portion</div></div>
+     <div style="display:flex;gap:6px;align-items:center;flex:none"><button class="btn small primary" data-feed="${i}">Füttern</button><button class="x" data-stdel="${i}" aria-label="Entfernen">×</button></div></div>`}).join("");
+}
+$("#stockList").addEventListener("click",e=>{const f=e.target.dataset.feed, d=e.target.dataset.stdel;
+  if(f!==undefined){ const s=stock[f]; feedSheet(s,()=>{ s.count--; if(s.count<=0) stock.splice(stock.indexOf(s),1); store(K.stock,stock); renderStock(); }); }
+  if(d!==undefined) ask(`„${stock[d].name}“ aus dem Vorrat entfernen?`,"Entfernen",()=>{stock.splice(+d,1);store(K.stock,stock);renderStock()});});
+
+// ---------- Sichern ----------
+$("#backupBtn").onclick=()=>share(JSON.stringify({app:"brei-check",v:3,date:today(),foods:foods.filter(f=>f.custom||f.edited),meal,saved,kid,allergy,log,stock,plan}),"Daten sichern");
+$("#restoreBtn").onclick=()=>{
+  openSheet(`<h2>Daten wiederherstellen</h2><div class="note" style="margin:0 4px 8px">Gesicherten Text hier einfügen. Die aktuellen Daten werden dabei ersetzt.</div><textarea class="f-in" id="rTxt" placeholder='{"app":"brei-check",…}'></textarea><div style="margin-top:10px"><button class="btn primary" id="rOk">Wiederherstellen</button></div>`);
+  $("#rOk").onclick=()=>{ let d; try{ d=JSON.parse($("#rTxt").value); }catch(e){ return toast("Text ist keine gültige Sicherung"); }
+    if(!d||d.app!=="brei-check") return toast("Text ist keine gültige Sicherung");
+    const base=defaults(); (d.foods||[]).forEach(f=>{const i=base.findIndex(b=>b.id===f.id); i>=0?base[i]=f:base.push(f)}); foods=base;
+    meal=d.meal||meal; saved=d.saved||[]; kid=d.kid||{name:"",birth:""}; allergy=d.allergy||[]; log=d.log||[]; stock=d.stock||[]; plan=d.plan||null;
+    Object.entries({foods,meal,saved,kid,al:allergy,log,stock,plan}).forEach(([k,v])=>store(K[k],v));
+    closeSheet(); renderAll(); toast("Wiederhergestellt"); };
+};
+
+// ---------- Rezeptbuch ----------
+const TYPEN={gkf:"Gemüse-Fleisch",veg:"Vegetarisch",milch:"Milch-Getreide",go:"Getreide-Obst",frei:"Ab 10 Monaten"};
+const rItems=r=>r[4].map(([foodId,g])=>({foodId,g}));
+const rAllergens=r=>{const a=new Set(); r[4].forEach(([id])=>(byId(id)?.al||[]).forEach(x=>a.add(x))); return [...a]};
+function recipeOk(r,o){
+  const age=ageMonths(), st=allergenStatus();
+  if(o.type!=="all"&&r[2]!==o.type) return false;
+  if(o.age&&age!==null&&r[3]>age) return false;
+  if(o.veg&&r[4].some(([id])=>byId(id)?.role==="fleisch")) return false;
+  if(o.safe&&rAllergens(r).some(a=>st[a]!=="g")) return false;
+  if(o.q){ const q=o.q.toLowerCase(); if(!r[1].toLowerCase().includes(q)&&!r[4].some(([id])=>(byId(id)?.name||"").toLowerCase().includes(q))) return false; }
+  return true;
+}
+function renderRecipes(){
+  $("#rType").innerHTML=[["all","Alle"],...Object.entries(TYPEN)].map(([k,n])=>`<button class="chip ${ropt.type===k?"on":""}" data-rt="${k}">${n}</button>`).join("");
+  const age=ageMonths();
+  $("#rOpts").innerHTML=[["age",age!==null?`Passt zu ${age} Monaten`:"Passend zum Alter"],["veg","Ohne Fleisch/Fisch"],["safe","Nur vertragene Allergene"]].map(([k,n])=>`<button class="chip opt ${ropt[k]?"on":""}" data-ro="${k}">${n}</button>`).join("");
+  const st=allergenStatus();
+  const list=RECIPES.filter(r=>recipeOk(r,ropt));
+  $("#recipeList").innerHTML=list.length?list.map(r=>{const ev=evaluate(rItems(r),r[2]==="frei"?"frei":r[2],1); const al=rAllergens(r);
+    return `<div class="rec" data-rec="${r[0]}"><div class="top"><div><div class="n">${esc(r[1])}</div>
+      <div class="d">${TYPEN[r[2]]} · ab ${r[3]} Mon. · ${fmt(ev.t.k)} kcal · ${fmt(ev.t.fe,1)} mg Eisen</div>
+      <div class="d">${r[4].map(([id,g])=>`${g} g ${(byId(id)?.name||"").split(",")[0].split(" (")[0]}`).join(", ")}</div>
+      ${al.length?`<div class="d">Allergene: ${al.map(a=>`${ALN[a].split(" (")[0]}${st[a]==="g"?" ✓":st[a]==="r"?" ⚠":" (neu)"}`).join(", ")}</div>`:""}
+      ${r[5]?`<div class="d" style="font-style:italic">${esc(r[5])}</div>`:""}</div>
+      <span class="pill ${ev.level}">${{g:"gut",y:"fast",r:"prüfen",n:"–"}[ev.level]}</span></div></div>`}).join("")
+    :`<div class="empty">Kein Rezept passt zu den Filtern.</div>`;
+}
+$("#rType").onclick=e=>{const k=e.target.dataset.rt; if(!k) return; ropt.type=k; store(K.ropt,ropt); renderRecipes()};
+$("#rOpts").onclick=e=>{const k=e.target.dataset.ro; if(!k) return; ropt[k]=!ropt[k]; store(K.ropt,ropt); renderRecipes()};
+$("#rSearch").oninput=e=>{ropt.q=e.target.value.trim(); renderRecipes()};
+$("#recipeList").addEventListener("click",e=>{const el=e.target.closest("[data-rec]"); if(el) openRecipe(el.dataset.rec)});
+function loadRecipe(r){ meal={name:r[1],type:r[2]==="frei"?"frei":r[2],portions:1,scale:true,items:rItems(r)}; store(K.meal,meal); renderMeal(); show("meal"); toast("Rezept geladen"); }
+function openRecipe(id){
+  const r=RECIPES.find(x=>x[0]===id); if(!r) return;
+  openSheet(`<h2>${esc(r[1])}</h2><div class="note" style="margin:0 4px 8px">${TYPEN[r[2]]} · ab ${r[3]} Monaten · für 1 Portion</div>
+   <div class="card" style="padding:4px 12px">${r[4].map(([fid,g])=>`<div class="item"><div>${esc(byId(fid)?.name||fid)}</div><b>${g} g</b></div>`).join("")}</div>
+   ${r[5]?`<div class="note" style="margin:0 4px 10px">${esc(r[5])}</div>`:""}
+   <div class="btns"><button class="btn primary" id="rLoad">In den Brei-Check</button><button class="btn ghost" id="rFeed">Gefüttert</button></div>`);
+  $("#rLoad").onclick=()=>{closeSheet(); meal.items.length?ask("Aktuellen Brei durch das Rezept ersetzen?","Ersetzen",()=>loadRecipe(r),"var(--accent)"):loadRecipe(r)};
+  $("#rFeed").onclick=()=>feedSheet({name:r[1],type:r[2],items:rItems(r)});
+}
+document.querySelector("#rSeg").onclick=e=>{const k=e.target.dataset.sub; if(!k) return; showSub(k)};
+function showSub(k){ document.querySelectorAll("#rSeg button").forEach(b=>b.classList.toggle("on",b.dataset.sub===k)); document.querySelectorAll(".sub-v").forEach(v=>v.classList.toggle("on",v.id==="s-"+k)); if(k==="week") renderWeek(); }
+
+// ---------- Wochenplan ----------
+function weekSlots(){ const age=ageMonths(); return planSlots(age===null?7:age).map(s=>s.slot).sort((a,b)=>["Mittag","Nachmittag","Abend"].indexOf(a)-["Mittag","Nachmittag","Abend"].indexOf(b)); }
+function candidates(slot){ const age=ageMonths(); return RECIPES.filter(r=>SLOTTYPE[slot].includes(r[2])&&recipeOk(r,{type:"all",age:true,veg:plan?.veg,safe:plan?.safe,q:""})&&(r[2]!=="frei"||(age!==null&&age>=10))); }
+function pick(slot,avoid){ const c=candidates(slot); if(!c.length) return null; const pool=c.filter(r=>!avoid.includes(r[0])); const src=pool.length?pool:c; return src[Math.floor(Math.random()*src.length)][0]; }
+function makePlan(opts){
+  plan={start:today(),veg:!!opts.veg,safe:!!opts.safe,days:[]};
+  const slots=weekSlots(); const recent={};
+  for(let i=0;i<7;i++){ const d={date:shiftDay(today(),i),m:{}};
+    slots.forEach(sl=>{ recent[sl]=recent[sl]||[]; const id=pick(sl,recent[sl].slice(-3)); d.m[sl]=id; if(id) recent[sl].push(id); });
+    plan.days.push(d); }
+  store(K.plan,plan);
+}
+function renderWeek(){
+  const age=ageMonths();
+  if(age!==null&&age<5){ $("#weekHead").innerHTML=`<div class="note">Mit ${age} Monaten gibt es meist noch keine Breie. Der Wochenplan startet, sobald dein Kind ca. 5 Monate alt ist.</div>`; $("#weekList").innerHTML=""; return; }
+  $("#weekHead").innerHTML=`<div class="lbl">Wochenplan${age!==null?` für ${age} Monate`:" (ohne Geburtsdatum: Annahme 7 Monate)"}</div>
+    <div class="chips" style="margin-bottom:10px"><button class="chip opt ${plan?.veg?"on":""}" data-wo="veg">Ohne Fleisch/Fisch</button><button class="chip opt ${plan?.safe?"on":""}" data-wo="safe">Nur vertragene Allergene</button></div>
+    <div class="btns"><button class="btn primary" id="wNew">${plan?"Neu würfeln":"Plan erstellen"}</button>${plan?`<button class="btn ghost" id="wShop">Einkaufsliste</button>`:""}</div>
+    ${plan?`<button class="linkbtn" id="wShare">Plan teilen</button>`:""}`;
+  $("#weekHead").querySelectorAll("[data-wo]").forEach(b=>b.onclick=()=>{const k=b.dataset.wo; const o={veg:plan?.veg,safe:plan?.safe}; o[k]=!o[k]; makePlan(o); renderWeek()});
+  $("#wNew").onclick=()=>{makePlan({veg:plan?.veg,safe:plan?.safe}); renderWeek(); toast("Neuer Plan")};
+  if(!plan){ $("#weekList").innerHTML=`<div class="card note">Der Plan verteilt passende Rezepte auf 7 Tage, abwechslungsreich und nach Alter. Jedes Rezept kannst du einzeln tauschen.</div>`; return; }
+  $("#wShop").onclick=shopList; $("#wShare").onclick=()=>share(planText(),"Wochenplan teilen");
+  $("#weekList").innerHTML=plan.days.map((d,di)=>{const [y,m,dd]=d.date.split("-").map(Number); const wd=new Date(y,m-1,dd).toLocaleDateString("de-DE",{weekday:"long",day:"2-digit",month:"2-digit"});
+    return `<div class="card dayc"><div class="lbl">${d.date===today()?"Heute, ":""}${wd}</div>${Object.entries(d.m).map(([sl,id])=>{const r=RECIPES.find(x=>x[0]===id);
+      return `<div class="slot"><div><div class="d">${sl}</div><div class="n" data-wrec="${id||""}">${r?esc(r[1]):"Kein passendes Rezept"}</div></div><button class="btn small ghost" data-swap="${di}|${sl}" aria-label="Tauschen">↻</button></div>`}).join("")}</div>`}).join("");
+}
+$("#weekList").addEventListener("click",e=>{const sw=e.target.dataset.swap, rc=e.target.dataset.wrec;
+  if(sw){ const [di,sl]=sw.split("|"); const d=plan.days[+di]; const near=plan.days.slice(Math.max(0,di-3),+di+4).map(x=>x.m[sl]); d.m[sl]=pick(sl,near); store(K.plan,plan); renderWeek(); }
+  if(rc) openRecipe(rc);});
+function planText(){
+  const L=["📅 Breiplan"]; plan.days.forEach(d=>{const [y,m,dd]=d.date.split("-").map(Number); L.push("",new Date(y,m-1,dd).toLocaleDateString("de-DE",{weekday:"long",day:"2-digit",month:"2-digit"})+":");
+    Object.entries(d.m).forEach(([sl,id])=>{const r=RECIPES.find(x=>x[0]===id); L.push(`• ${sl}: ${r?r[1]:"–"}`)})}); return L.join("\n"); }
+function shopList(){
+  const tot={}; plan.days.forEach(d=>Object.values(d.m).forEach(id=>{const r=RECIPES.find(x=>x[0]===id); if(r) r[4].forEach(([fid,g])=>tot[fid]=(tot[fid]||0)+g)}));
+  const byCat={}; Object.entries(tot).forEach(([fid,g])=>{const f=byId(fid); if(!f||f.role==="wasser") return; (byCat[f.cat]=byCat[f.cat]||[]).push([f.name,g])});
+  const round=g=>g>=1000?fmt(g/1000,1)+" kg":fmt(Math.ceil(g/10)*10)+" g";
+  const txt=["🛒 Einkaufsliste Breiplan (7 Tage)",...CATS.filter(c=>byCat[c]).flatMap(c=>["",c+":",...byCat[c].sort((a,b)=>b[1]-a[1]).map(([n,g])=>`• ${n}: ${round(g)}`)])].join("\n");
+  openSheet(`<h2>Einkaufsliste für 7 Tage</h2><div class="note" style="margin:0 4px 8px">Gegarte Mengen. Bei Kartoffeln, Reis und Nudeln roh etwas weniger einkaufen, bei Fleisch etwas mehr.</div>
+   ${CATS.filter(c=>byCat[c]).map(c=>`<div class="cat">${c}</div><div class="card" style="padding:4px 12px">${byCat[c].sort((a,b)=>b[1]-a[1]).map(([n,g])=>`<label class="item" style="cursor:pointer"><span style="display:flex;gap:8px;align-items:center"><input type="checkbox"> ${esc(n)}</span><b>${round(g)}</b></label>`).join("")}</div>`).join("")}
+   <button class="btn primary" id="shopShare">Liste teilen</button>`);
+  $("#shopShare").onclick=()=>share(txt,"Einkaufsliste");
+}
+
+function renderAll(){ renderMeal(); renderSaved(); renderStock(); renderKid(); renderFoods(); renderDay(); renderRecipes(); if(document.querySelector("#s-week.on")) renderWeek(); }
+renderAll();
+if("serviceWorker" in navigator&&location.protocol==="https:") navigator.serviceWorker.register("sw.js").catch(()=>{});
+}
+</script>
+</body>
+</html>
