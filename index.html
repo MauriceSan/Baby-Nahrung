@@ -112,6 +112,7 @@ label.f{display:block;font-size:13px;color:var(--muted);margin:10px 4px 4px}
 .pill{flex:none;font-size:12px;padding:4px 9px;border-radius:10px;white-space:nowrap;font-weight:600}
 .pill.g{background:var(--gs);color:var(--g)}.pill.y{background:var(--ys);color:#9a6c00}.pill.r{background:var(--rs);color:var(--r)}.pill.n{background:#f3ece7;color:var(--muted)}
 .note{font-size:13px;color:var(--muted);line-height:1.5}
+.fig{position:relative}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
 textarea.f-in{min-height:220px;font-size:14px;line-height:1.45}
 .checkgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 10px;font-size:14px}
 .checkgrid label{display:flex;gap:6px;align-items:center;min-height:32px}
@@ -419,6 +420,17 @@ function toast(t){const el=$("#toast");el.textContent=t;el.classList.add("on");c
 function ageMonths(){ if(!kid.birth) return null; const [y,m,d]=kid.birth.split("-").map(Number); const n=new Date();
   let mo=(n.getFullYear()-y)*12+(n.getMonth()+1-m); if(n.getDate()<d) mo--; return mo<0?null:mo; }
 
+// WHO-Median Gewicht (kg) nach Alter in Monaten
+const WHO_W={m:[[4,7.0],[5,7.5],[6,7.9],[7,8.3],[8,8.6],[9,8.9],[10,9.2],[11,9.4],[12,9.6],[15,10.3],[18,10.9],[24,12.2]],
+             f:[[4,6.4],[5,6.9],[6,7.3],[7,7.6],[8,7.9],[9,8.2],[10,8.5],[11,8.7],[12,8.9],[15,9.6],[18,10.2],[24,11.5]]};
+function medianW(age,sex){ const tab=sex==="m"||sex==="f"?WHO_W[sex]:WHO_W.m.map(([a,w],i)=>[a,(w+WHO_W.f[i][1])/2]);
+  const a=Math.max(4,Math.min(24,age)); for(let i=1;i<tab.length;i++){ if(a<=tab[i][0]){ const [a0,w0]=tab[i-1],[a1,w1]=tab[i]; return w0+(w1-w0)*(a-a0)/(a1-a0);} } return tab[tab.length-1][1]; }
+const lastM=()=>{ const ms=(kid.meas||[]).filter(m=>m.kg>0); return ms[ms.length-1]||null; };
+function energyNeed(){ const m=lastM(), age=ageMonths(); if(!m||age===null) return null; return Math.round(89*m.kg-100+(age<6?50:20)); }
+function portionFactor(){ if(!kid.adapt) return 1; const m=lastM(), age=ageMonths(); if(!m||age===null||age<4) return 1;
+  return Math.min(1.2,Math.max(0.8,Math.round(m.kg/medianW(age,kid.sex)*10)/10)); }
+const milkSub=id=>id==="vollmilch"&&kid.milk&&kid.milk!=="vollmilch"?kid.milk:id;
+const scaleItems=list=>{ const F=portionFactor(); return list.map(([foodId,g])=>({foodId:milkSub(foodId),g:Math.round(g*F)})); };
 function sums(items,portions=1){
   const t={k:0,p:0,f:0,c:0,fe:0,vc:0,g:0,roles:{},al:new Set(),bad:[]};
   items.forEach(i=>{const fd=byId(i.foodId); if(!fd) return; const m=i.g/100;
@@ -444,7 +456,8 @@ function evaluate(items,typeSel,portions){
   const type=typeSel==="auto"?detectType(t):typeSel, T=TYPES[type];
   if(!items.length) return {t,type,out,level:"n"};
   if(T){
-    T.req.forEach(([g,target,lo,hi,soft])=>{
+    const F=portionFactor();
+    T.req.forEach(([g,target0,lo0,hi0,soft])=>{ const target=Math.round(target0*F), lo=lo0*F, hi=hi0*F;
       const v=grp(t,g), name=GROUPN[g];
       let lv="g", txt=`${name}: ${fmt(v)} g`, hint=`Grundrezept ${target} g`;
       let fix=null; const P=Math.max(1,portions);
@@ -460,7 +473,7 @@ function evaluate(items,typeSel,portions){
         hint:v>=ok?"Gut für die Eisenaufnahme":"Etwas Vitamin-C-reiches Obst oder Saft verbessert die Eisenaufnahme"+(type==="veg"?", ohne Fleisch besonders wichtig":""),
         fix:v>=ok?null:(()=>{const need=Math.ceil((ok-v)/40*100/5)*5*Math.max(1,portions); return {label:`+ ${fmt(need)} g Orangensaft`,add:["osaft",need]}})()});
     }
-    const ref=sums(T.tpl.map(([foodId,g])=>({foodId,g})));
+    const ref=sums(scaleItems(T.tpl));
     if(type==="gkf"||type==="veg"){ const low=t.fe<ref.fe*0.75, fish=t.al.has("fisch")&&type==="gkf";
       out.push({lv:low&&!fish?"y":"g",txt:`Eisen: ${fmt(t.fe,1)} mg`,hint:`Grundrezept ca. ${fmt(ref.fe,1)} mg`+(low?(fish?". Fischbrei hat weniger Eisen, liefert dafür wertvolle Fettsäuren. Ein- bis zweimal pro Woche statt Fleisch ist ideal":". Eisenreicher wird es mit Fleisch, Hirse, Haferflocken oder Linsen"):"")}); }
     if(t.g>ref.g*1.4) out.push({lv:"y",txt:`Portion: ${fmt(t.g)} g`,hint:`Deutlich mehr als das Grundrezept (${fmt(ref.g)} g). Stimmt die Zahl der Portionen?`});
@@ -494,7 +507,8 @@ function renderMeal(){
   renderTypes();
   const ev=evaluate(meal.items,meal.type,meal.portions), t=ev.t, T=TYPES[ev.type];
   const head={g:["Passt gut","Entspricht dem Grundrezept"],y:["Fast gut","Ein paar Punkte anschauen"],r:["Bitte prüfen","Mindestens ein wichtiger Punkt"],n:["Noch leer","Zutaten hinzufügen oder Grundrezept laden"]}[ev.level];
-  const typeLine=T?`${meal.type==="auto"?"Erkannt: ":""}${T.name}, ab ca. ${T.from} Monaten`:"Ohne Breityp nur allgemeine Prüfung";
+  const PF=portionFactor();
+  const typeLine=T?`${meal.type==="auto"?"Erkannt: ":""}${T.name}, ab ca. ${T.from} Monaten${PF!==1?` · Portion angepasst ×${fmt(PF,1)}`:""}`:"Ohne Breityp nur allgemeine Prüfung";
   $("#checkCard").innerHTML=`<div class="verdict ${ev.level}"><div class="lamp"><i class="r ${ev.level==="r"?"on":""}"></i><i class="y ${ev.level==="y"?"on":""}"></i><i class="g ${ev.level==="g"?"on":""}"></i></div>
     <div><b>${head[0]}</b><span>${esc(meal.items.length?typeLine:head[1])}</span></div></div>
     ${ev.out.length?`<ul class="checks">${ev.out.map((o,i)=>`<li><span class="dot ${o.lv}"></span><div style="flex:1">${esc(o.txt)}<small>${esc(o.hint)}</small></div>${o.fix?`<button class="btn small ghost fixbtn" data-fix="${i}">${esc(o.fix.label)}</button>`:""}</li>`).join("")}</ul>`:""}
@@ -534,7 +548,7 @@ $("#tplBtn").onclick=()=>{
   openSheet(`<h2>Grundrezept laden</h2><div class="note" style="margin:0 4px 10px">Nach den Rezepten der BZgA, für eine Portion. Danach kannst du Zutaten tauschen und die Portionen erhöhen.</div>
    ${Object.entries(TYPES).map(([k,T])=>`<div class="item" data-tpl="${k}" style="cursor:pointer"><div><div class="n">${T.name}</div><div class="d">${T.tpl.map(([id,g])=>`${g} g ${(byId(id)?.name||"").split(",")[0].split(" (")[0]}`).join(" · ")}</div></div><span class="pill n">ab ${T.from} Mon.</span></div>`).join("")}`);
   $("#sheet").querySelectorAll("[data-tpl]").forEach(el=>el.onclick=()=>{const k=el.dataset.tpl;
-    const go=()=>{meal={name:"",type:k,portions:1,items:TYPES[k].tpl.map(([foodId,g])=>({foodId,g}))};store(K.meal,meal);closeSheet();renderMeal();toast("Grundrezept geladen")};
+    const go=()=>{meal={name:"",type:k,portions:1,items:scaleItems(TYPES[k].tpl)};store(K.meal,meal);closeSheet();renderMeal();toast("Grundrezept geladen")};
     meal.items.length?ask("Aktuellen Brei ersetzen?","Ersetzen",go,"var(--accent)"):go();});
 };
 $("#clearBtn").onclick=()=>{const go=()=>{meal={name:"",items:[],type:"auto",portions:1};store(K.meal,meal);renderMeal()}; meal.items.length?ask("Aktuellen Brei leeren?","Leeren",go):go()};
@@ -607,20 +621,69 @@ $("#savedList").addEventListener("click",e=>{const l=e.target.dataset.load,d=e.t
 
 function renderKid(){
   const age=ageMonths();
+  const m=lastM(), en=energyNeed(), F=portionFactor();
+  const sexN={f:"Mädchen",m:"Junge"}[kid.sex]||"";
+  const milkN={vollmilch:"Vollmilch",pre:"Pre-Nahrung",mumi:"Muttermilch"}[kid.milk||"vollmilch"];
   $("#kidCard").innerHTML=kid.birth||kid.name
-    ?`<div class="item"><div><div class="n">${esc(kid.name||"Mein Kind")}</div><div class="d">${age!==null?`${age} Monate alt`:""}${kid.birth?` · geboren ${deDate(kid.birth)}`:""}</div></div><button class="btn small ghost" id="kidEdit">Ändern</button></div>`
-    :`<div class="note" style="margin-bottom:10px">Mit dem Geburtsdatum prüft der Brei-Check auch, ob ein Brei zum Alter passt.</div><button class="btn primary" id="kidEdit">Kind anlegen</button>`;
-  $("#kidEdit").onclick=editKid;
+    ?`<div class="item"><div><div class="n">${esc(kid.name||"Mein Kind")}</div><div class="d">${[sexN,age!==null?`${age} Monate`:"",kid.birth?`geboren ${deDate(kid.birth)}`:""].filter(Boolean).join(" · ")}</div></div><button class="btn small ghost" id="kidEdit">Ändern</button></div>
+      <div class="macros" style="margin-top:6px"><div class="macro"><b>${m?fmt(m.kg,2)+" kg":"–"}</b><span>Gewicht</span></div><div class="macro"><b>${m&&m.cm?fmt(m.cm,1)+" cm":"–"}</b><span>Größe</span></div><div class="macro"><b>${en?"~"+fmt(en):"–"}</b><span>kcal/Tag ges.</span></div></div>
+      ${m?`<div class="note" style="margin-top:6px">Zuletzt gemessen am ${deDate(m.date)}.</div>`:""}
+      ${(kid.meas||[]).filter(x=>x.kg>0).length>1?`<div class="fig" id="wFig" style="min-height:120px;margin-top:8px"><svg id="wSvg"></svg></div>`:""}
+      <div class="item" style="margin-top:6px"><div><div class="n">Portionen ans Kind anpassen</div><div class="d">${kid.adapt?(F!==1?`Aktiv: Rezepte und Brei-Check ×${fmt(F,1)}`:"Aktiv: Gewicht passt zum Durchschnitt, Portionen bleiben ×1"):"Aus: Grundrezept-Mengen"}</div></div><span class="pill ${kid.adapt?"g":"n"}">${kid.adapt?"an":"aus"}</span></div>
+      <div class="note">Milchbrei mit ${milkN}${kid.diet==="veg"?" · vegetarisch":""}</div>
+      <div class="btns" style="margin-top:10px"><button class="btn ghost" id="measBtn">Messung eintragen</button></div>`
+    :`<div class="note" style="margin-bottom:10px">Mit Geburtsdatum, Gewicht und Größe passt der Brei-Check Alter, Portionen und Rezepte an dein Kind an. Alles freiwillig.</div><button class="btn primary" id="kidEdit">Kind anlegen</button>`;
+  $("#kidEdit").onclick=editKid; if($("#measBtn")) $("#measBtn").onclick=addMeasurement;
+  if($("#wSvg")) drawWeight();
   const st=allergenStatus();
   $("#allergyList").innerHTML=ALL.map(([k,n])=>{const es=allergy.filter(e=>e.a===k), last=es[es.length-1], s=st[k]||"n";
     return `<div class="item" data-al="${k}" style="cursor:pointer"><div><div class="n">${n}</div><div class="d">${last?`${deDate(last.date)}${last.food?" · "+esc(last.food):""} · ${es.length}× gegeben`:"noch nicht gegeben"}</div></div>
       <span class="pill ${s}">${{g:"verträgt",r:"Reaktion",n:"offen"}[s]}</span></div>`}).join("");
 }
+function chipSel(id,val){ const el=$(id); el.onclick=e=>{const v=e.target.dataset.v; if(v===undefined) return; el.dataset.val=v; el.querySelectorAll(".chip").forEach(c=>c.classList.toggle("on",c.dataset.v===v))}; el.dataset.val=val; }
 function editKid(){
-  openSheet(`<h2>Kind</h2><label class="f">Name (optional)</label><input class="f-in" id="kName" value="${esc(kid.name)}">
+  const m=lastM(), ch=(id,opts,cur)=>`<div class="chips" id="${id}">${opts.map(([v,n])=>`<button class="chip ${cur===v?"on":""}" data-v="${v}">${n}</button>`).join("")}</div>`;
+  openSheet(`<h2>Kind</h2><div class="note" style="margin:0 4px">Alle Angaben sind freiwillig und bleiben nur auf diesem Gerät.</div>
+   <label class="f">Name</label><input class="f-in" id="kName" value="${esc(kid.name)}">
    <label class="f">Geburtsdatum</label><input class="f-in" id="kBirth" type="date" value="${esc(kid.birth)}" max="${today()}">
+   <label class="f">Geschlecht</label>${ch("kSex",[["f","Mädchen"],["m","Junge"],["","keine Angabe"]],kid.sex||"")}
+   <div class="grid2"><div><label class="f">Gewicht (kg)</label><input class="f-in" id="kKg" inputmode="decimal" placeholder="z. B. 7,8" value="${m?String(m.kg).replace(".",","):""}"></div>
+   <div><label class="f">Größe (cm)</label><input class="f-in" id="kCm" inputmode="decimal" placeholder="z. B. 68" value="${m&&m.cm?String(m.cm).replace(".",","):""}"></div></div>
+   <label class="f">Milch im Milchbrei</label>${ch("kMilk",[["vollmilch","Vollmilch"],["pre","Pre-Nahrung"],["mumi","Muttermilch"]],kid.milk||"vollmilch")}
+   <label class="f">Ernährung</label>${ch("kDiet",[["","mit Fleisch/Fisch"],["veg","vegetarisch"]],kid.diet||"")}
+   <label class="item" style="margin-top:10px;cursor:pointer"><div><div class="n">Portionen ans Kind anpassen</div><div class="d">Mengen in Rezepten und im Brei-Check werden nach Gewicht im Vergleich zum WHO-Durchschnitt für Alter und Geschlecht angepasst (×0,8 bis ×1,2).</div></div><input type="checkbox" id="kAdapt" ${kid.adapt?"checked":""} style="width:22px;height:22px;flex:none"></label>
    <div style="margin-top:14px"><button class="btn primary" id="kOk">Speichern</button></div>`);
-  $("#kOk").onclick=()=>{kid={name:$("#kName").value.trim(),birth:$("#kBirth").value};store(K.kid,kid);closeSheet();renderKid();renderMeal();renderSaved();renderDay();renderRecipes()};
+  chipSel("#kSex",kid.sex||""); chipSel("#kMilk",kid.milk||"vollmilch"); chipSel("#kDiet",kid.diet||"");
+  $("#kOk").onclick=()=>{
+    const kg=num($("#kKg").value), cm=num($("#kCm").value), meas=kid.meas||[];
+    if(kg&&(kg<2||kg>25)) return toast("Gewicht bitte in kg, z. B. 7,8");
+    if(cm&&(cm<40||cm>120)) return toast("Größe bitte in cm, z. B. 68");
+    if((kg||cm)&&(!m||kg!==m.kg||cm!==(m.cm||0))){ const t=today(), ex=meas.find(x=>x.date===t); ex?Object.assign(ex,{kg,cm}):meas.push({date:t,kg,cm}); }
+    kid={name:$("#kName").value.trim(),birth:$("#kBirth").value,sex:$("#kSex").dataset.val,milk:$("#kMilk").dataset.val,diet:$("#kDiet").dataset.val,adapt:$("#kAdapt").checked,meas};store(K.kid,kid);closeSheet();renderKid();renderMeal();renderSaved();renderDay();renderRecipes();if(document.querySelector("#s-week.on")) renderWeek();};
+}
+function addMeasurement(){
+  const m=lastM();
+  openSheet(`<h2>Messung eintragen</h2><div class="grid2"><div><label class="f">Datum</label><input class="f-in" id="mDate" type="date" value="${today()}" max="${today()}"></div><div></div>
+   <div><label class="f">Gewicht (kg)</label><input class="f-in" id="mKg" inputmode="decimal" placeholder="${m?String(m.kg).replace(".",","):"z. B. 7,8"}"></div>
+   <div><label class="f">Größe (cm)</label><input class="f-in" id="mCm" inputmode="decimal" placeholder="${m&&m.cm?String(m.cm).replace(".",","):"z. B. 68"}"></div></div>
+   <div style="margin-top:14px"><button class="btn primary" id="mOk">Eintragen</button></div>
+   ${(kid.meas||[]).length?`<div class="cat">Verlauf</div><div class="card" style="padding:4px 12px">${kid.meas.map((x,i)=>({...x,i})).reverse().map(x=>`<div class="item"><div>${deDate(x.date)}</div><div style="display:flex;gap:10px;align-items:center"><b>${x.kg?fmt(x.kg,2)+" kg":""}${x.cm?" · "+fmt(x.cm,1)+" cm":""}</b><button class="x" data-mdel="${x.i}" aria-label="Löschen">×</button></div></div>`).join("")}</div>`:""}`);
+  $("#mOk").onclick=()=>{ const kg=num($("#mKg").value), cm=num($("#mCm").value); if(!kg&&!cm) return toast("Gewicht oder Größe eingeben");
+    if(kg&&(kg<2||kg>25)) return toast("Gewicht bitte in kg"); if(cm&&(cm<40||cm>120)) return toast("Größe bitte in cm");
+    kid.meas=kid.meas||[]; const d=$("#mDate").value||today(), ex=kid.meas.find(x=>x.date===d), prev=lastM();
+    const e={date:d,kg:kg||(ex?.kg)||(prev?.kg)||0,cm:cm||(ex?.cm)||(prev?.cm)||0}; ex?Object.assign(ex,e):kid.meas.push(e);
+    kid.meas.sort((a,b)=>a.date.localeCompare(b.date)); store(K.kid,kid); closeSheet(); renderKid(); renderMeal(); renderRecipes(); renderDay(); toast("Eingetragen"); };
+  $("#sheet").querySelectorAll("[data-mdel]").forEach(b=>b.onclick=()=>{kid.meas.splice(+b.dataset.mdel,1);store(K.kid,kid);renderKid();addMeasurement()});
+}
+function drawWeight(){
+  const svg=$("#wSvg"), W=svg.clientWidth||300, H=svg.clientHeight||120, ms=kid.meas.filter(x=>x.kg>0);
+  const t=ms.map(x=>new Date(x.date).getTime()), w=ms.map(x=>x.kg), t0=Math.min(...t), t1=Math.max(...t)||t0+1, w0=Math.min(...w)*0.97, w1=Math.max(...w)*1.03;
+  const X=v=>16+(W-32)*(t1===t0?0.5:(v-t0)/(t1-t0)), Y=v=>H-22-(H-34)*((v-w0)/(w1-w0||1));
+  const pts=ms.map((x,i)=>[X(t[i]),Y(w[i])]);
+  svg.innerHTML=`<polyline points="${pts.map(p=>p.join(",")).join(" ")}" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round"/>`+
+    pts.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3.5" fill="var(--accent)"/>`).join("")+
+    `<text x="${pts[0][0]}" y="${H-6}" font-size="11" fill="var(--muted)">${deDate(ms[0].date).slice(0,5)}</text><text x="${pts[pts.length-1][0]}" y="${H-6}" font-size="11" fill="var(--muted)" text-anchor="end">${deDate(ms[ms.length-1].date).slice(0,5)}</text>`+
+    `<text x="${pts[pts.length-1][0]}" y="${pts[pts.length-1][1]-8}" font-size="12" font-weight="600" fill="var(--ink)" text-anchor="end">${fmt(w[w.length-1],2)} kg</text>`;
 }
 $("#allergyList").addEventListener("click",e=>{const el=e.target.closest("[data-al]"); if(el) openAllergen(el.dataset.al)});
 function openAllergen(a){
@@ -746,7 +809,7 @@ function renderDay(){
     plan+=`<div class="note" style="margin-top:6px">Dazu weiter Milchmahlzeiten (Stillen oder Fläschchen).${age!==null&&age>=10?" Ab etwa 10 Monaten kann dein Kind schrittweise am Familienessen teilnehmen.":""}${age===null?" Unter „Kind“ das Geburtsdatum eintragen, dann passt sich der Plan an.":""}</div>`; }
   $("#planCard").innerHTML=plan;
   const tot={k:0,fe:0,vc:0,p:0,g:0}; es.forEach(e=>{const t=sums(e.items); ["k","fe","vc","p","g"].forEach(k=>tot[k]+=t[k]*e.eaten)});
-  $("#dayTotals").innerHTML=`<div class="lbl">Aus Beikost gegessen</div><div class="macros" style="margin-top:0"><div class="macro"><b>${fmt(tot.k)}</b><span>kcal</span></div><div class="macro"><b>${fmt(tot.fe,1)} mg</b><span>Eisen</span></div><div class="macro"><b>${fmt(tot.g)} g</b><span>Menge</span></div></div><div class="note" style="margin-top:8px">Milchmahlzeiten sind nicht mitgezählt.</div>`;
+  $("#dayTotals").innerHTML=`<div class="lbl">Aus Beikost gegessen</div><div class="macros" style="margin-top:0"><div class="macro"><b>${fmt(tot.k)}</b><span>kcal</span></div><div class="macro"><b>${fmt(tot.fe,1)} mg</b><span>Eisen</span></div><div class="macro"><b>${fmt(tot.g)} g</b><span>Menge</span></div></div><div class="note" style="margin-top:8px">Milchmahlzeiten sind nicht mitgezählt.${energyNeed()?` Geschätzter Gesamtbedarf ca. ${fmt(energyNeed())} kcal pro Tag (Milch und Beikost zusammen, FAO/WHO-Formel). Das ist eine grobe Orientierung, kein Ziel: Babys regeln ihre Menge selbst gut.`:""}</div>`;
   $("#dayList").innerHTML=es.length?es.map(e=>{const t=sums(e.items); const en=(EATEN.find(x=>x[0]===e.eaten)||[0,""])[1];
     return `<div class="item"><div><div class="n">${esc(e.time)} · ${esc(e.slot)}: ${esc(e.name)}</div><div class="d">${en} gegessen · ${fmt(t.k*e.eaten)} kcal · ${fmt(t.fe*e.eaten,1)} mg Eisen${e.note?" · "+esc(e.note):""}</div></div><button class="x" data-ldel="${esc(e.id)}" aria-label="Eintrag löschen">×</button></div>`}).join("")
     :`<div class="empty">Noch nichts eingetragen.</div>`;
@@ -781,13 +844,13 @@ $("#restoreBtn").onclick=()=>{
 
 // ---------- Rezeptbuch ----------
 const TYPEN={gkf:"Gemüse-Fleisch",veg:"Vegetarisch",milch:"Milch-Getreide",go:"Getreide-Obst",frei:"Ab 10 Monaten"};
-const rItems=r=>r[4].map(([foodId,g])=>({foodId,g}));
-const rAllergens=r=>{const a=new Set(); r[4].forEach(([id])=>(byId(id)?.al||[]).forEach(x=>a.add(x))); return [...a]};
+const rItems=r=>scaleItems(r[4]);
+const rAllergens=r=>{const a=new Set(); r[4].map(([id0])=>milkSub(id0)).forEach((id)=>(byId(id)?.al||[]).forEach(x=>a.add(x))); return [...a]};
 function recipeOk(r,o){
   const age=ageMonths(), st=allergenStatus();
   if(o.type!=="all"&&r[2]!==o.type) return false;
   if(o.age&&age!==null&&r[3]>age) return false;
-  if(o.veg&&r[4].some(([id])=>byId(id)?.role==="fleisch")) return false;
+  if((o.veg||kid.diet==="veg")&&r[4].some(([id])=>byId(id)?.role==="fleisch")) return false;
   if(o.safe&&rAllergens(r).some(a=>st[a]!=="g")) return false;
   if(o.q){ const q=o.q.toLowerCase(); if(!r[1].toLowerCase().includes(q)&&!r[4].some(([id])=>(byId(id)?.name||"").toLowerCase().includes(q))) return false; }
   return true;
@@ -801,7 +864,7 @@ function renderRecipes(){
   $("#recipeList").innerHTML=list.length?list.map(r=>{const ev=evaluate(rItems(r),r[2]==="frei"?"frei":r[2],1); const al=rAllergens(r);
     return `<div class="rec" data-rec="${r[0]}"><div class="top"><div><div class="n">${esc(r[1])}</div>
       <div class="d">${TYPEN[r[2]]} · ab ${r[3]} Mon. · ${fmt(ev.t.k)} kcal · ${fmt(ev.t.fe,1)} mg Eisen</div>
-      <div class="d">${r[4].map(([id,g])=>`${g} g ${(byId(id)?.name||"").split(",")[0].split(" (")[0]}`).join(", ")}</div>
+      <div class="d">${rItems(r).map(({foodId:id,g})=>`${g} g ${(byId(id)?.name||"").split(",")[0].split(" (")[0]}`).join(", ")}</div>
       ${al.length?`<div class="d">Allergene: ${al.map(a=>`${ALN[a].split(" (")[0]}${st[a]==="g"?" ✓":st[a]==="r"?" ⚠":" (neu)"}`).join(", ")}</div>`:""}
       ${r[5]?`<div class="d" style="font-style:italic">${esc(r[5])}</div>`:""}</div>
       <span class="pill ${ev.level}">${{g:"gut",y:"fast",r:"prüfen",n:"–"}[ev.level]}</span></div></div>`}).join("")
@@ -814,8 +877,8 @@ $("#recipeList").addEventListener("click",e=>{const el=e.target.closest("[data-r
 function loadRecipe(r){ meal={name:r[1],type:r[2]==="frei"?"frei":r[2],portions:1,scale:true,items:rItems(r)}; store(K.meal,meal); renderMeal(); show("meal"); toast("Rezept geladen"); }
 function openRecipe(id){
   const r=RECIPES.find(x=>x[0]===id); if(!r) return;
-  openSheet(`<h2>${esc(r[1])}</h2><div class="note" style="margin:0 4px 8px">${TYPEN[r[2]]} · ab ${r[3]} Monaten · für 1 Portion</div>
-   <div class="card" style="padding:4px 12px">${r[4].map(([fid,g])=>`<div class="item"><div>${esc(byId(fid)?.name||fid)}</div><b>${g} g</b></div>`).join("")}</div>
+  openSheet(`<h2>${esc(r[1])}</h2><div class="note" style="margin:0 4px 8px">${TYPEN[r[2]]} · ab ${r[3]} Monaten · für 1 Portion${portionFactor()!==1?` (an ${esc(kid.name||"dein Kind")} angepasst: ×${fmt(portionFactor(),1)})`:""}</div>
+   <div class="card" style="padding:4px 12px">${rItems(r).map(({foodId:fid,g})=>`<div class="item"><div>${esc(byId(fid)?.name||fid)}</div><b>${g} g</b></div>`).join("")}</div>
    ${r[5]?`<div class="note" style="margin:0 4px 10px">${esc(r[5])}</div>`:""}
    <div class="btns"><button class="btn primary" id="rLoad">In den Brei-Check</button><button class="btn ghost" id="rFeed">Gefüttert</button></div>`);
   $("#rLoad").onclick=()=>{closeSheet(); meal.items.length?ask("Aktuellen Brei durch das Rezept ersetzen?","Ersetzen",()=>loadRecipe(r),"var(--accent)"):loadRecipe(r)};
@@ -829,7 +892,7 @@ function weekSlots(){ const age=ageMonths(); return planSlots(age===null?7:age).
 function candidates(slot){ const age=ageMonths(); return RECIPES.filter(r=>SLOTTYPE[slot].includes(r[2])&&recipeOk(r,{type:"all",age:true,veg:plan?.veg,safe:plan?.safe,q:""})&&(r[2]!=="frei"||(age!==null&&age>=10))); }
 function pick(slot,avoid){ const c=candidates(slot); if(!c.length) return null; const pool=c.filter(r=>!avoid.includes(r[0])); const src=pool.length?pool:c; return src[Math.floor(Math.random()*src.length)][0]; }
 function makePlan(opts){
-  plan={start:today(),veg:!!opts.veg,safe:!!opts.safe,days:[]};
+  plan={start:today(),veg:!!opts.veg||kid.diet==="veg",safe:!!opts.safe,days:[]};
   const slots=weekSlots(); const recent={};
   for(let i=0;i<7;i++){ const d={date:shiftDay(today(),i),m:{}};
     slots.forEach(sl=>{ recent[sl]=recent[sl]||[]; const id=pick(sl,recent[sl].slice(-3)); d.m[sl]=id; if(id) recent[sl].push(id); });
@@ -858,7 +921,7 @@ function planText(){
   const L=["📅 Breiplan"]; plan.days.forEach(d=>{const [y,m,dd]=d.date.split("-").map(Number); L.push("",new Date(y,m-1,dd).toLocaleDateString("de-DE",{weekday:"long",day:"2-digit",month:"2-digit"})+":");
     Object.entries(d.m).forEach(([sl,id])=>{const r=RECIPES.find(x=>x[0]===id); L.push(`• ${sl}: ${r?r[1]:"–"}`)})}); return L.join("\n"); }
 function shopList(){
-  const tot={}; plan.days.forEach(d=>Object.values(d.m).forEach(id=>{const r=RECIPES.find(x=>x[0]===id); if(r) r[4].forEach(([fid,g])=>tot[fid]=(tot[fid]||0)+g)}));
+  const tot={}; plan.days.forEach(d=>Object.values(d.m).forEach(id=>{const r=RECIPES.find(x=>x[0]===id); if(r) rItems(r).forEach(({foodId:fid,g})=>tot[fid]=(tot[fid]||0)+g)}));
   const byCat={}; Object.entries(tot).forEach(([fid,g])=>{const f=byId(fid); if(!f||f.role==="wasser") return; (byCat[f.cat]=byCat[f.cat]||[]).push([f.name,g])});
   const round=g=>g>=1000?fmt(g/1000,1)+" kg":fmt(Math.ceil(g/10)*10)+" g";
   const txt=["🛒 Einkaufsliste Breiplan (7 Tage)",...CATS.filter(c=>byCat[c]).flatMap(c=>["",c+":",...byCat[c].sort((a,b)=>b[1]-a[1]).map(([n,g])=>`• ${n}: ${round(g)}`)])].join("\n");
