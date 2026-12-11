@@ -216,6 +216,8 @@ textarea.f-in{min-height:220px;font-size:14px;line-height:1.45}
   <p class="note" style="padding:10px 6px" id="kidNote"></p>
 </section>
 
+<section class="view" id="v-info" translate="no"><div class="seg" id="iSeg"></div><div id="infoBody"></div></section>
+
 <section class="view" id="v-foods">
   <input class="search" id="foodSearch" type="search" placeholder="Lebensmittel suchen…" autocomplete="off">
   <div style="margin:10px 0"><button class="btn ghost" id="newFoodBtn">+ Eigenes Lebensmittel anlegen</button></div>
@@ -232,6 +234,7 @@ textarea.f-in{min-height:220px;font-size:14px;line-height:1.45}
   <button data-v="day"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M8 15l2 2 4-4"/></svg>Tagebuch</button>
   <button data-v="saved"><svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>Rezepte</button>
   <button data-v="kid"><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="5"/><path d="M5 21c1-4 4-6 7-6s6 2 7 6"/><path d="M10.5 9h.01M13.5 9h.01"/></svg>Kind</button>
+  <button data-v="info"><svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/><path d="M9 7h6M9 11h6"/></svg>Wissen</button>
   <button data-v="foods"><svg viewBox="0 0 24 24"><path d="M12 7c-1-3-4-4-6-3-3 2-2 8 1 12 2 3 3 4 5 4s3-1 5-4c3-4 4-10 1-12-2-1-5 0-6 3z"/><path d="M12 7c0-2 1-4 3-4"/></svg>Lebensmittel</button>
 </nav>
 
@@ -320,9 +323,39 @@ const DEF=[
 ["honig", "Honig", "Fette & Sonstiges", "honig", 306, 0.4, 0, 76, 0.5, 1.7, [], 472],
 ["zucker", "Zucker", "Fette & Sonstiges", "zucker", 400, 0, 0, 100, 0.1, 0, [], 470],
 ["salz", "Salz", "Fette & Sonstiges", "salz", 0, 0, 0, 0, 0.3, 0, [], 634],
+["fhipp1", "HiPP Karotten mit Kartoffeln (190 g)", "Fertigbrei", "fertig", 39, 0.8, 1, 5.5, 0, 0, [], 0, {"fk": "gemuese", "from": 5}],
+["fhipp2", "HiPP Reine Pastinaken (125 g)", "Fertigbrei", "fertig", 30, 0.6, 0.3, 5.2, 0, 0, [], 0, {"fk": "gemuese", "from": 5}],
+["fhipp3", "HiPP Gemüsebrei Butternut-Kürbis (125 g)", "Fertigbrei", "fertig", 33, 1, 0.3, 6, 0, 0, [], 0, {"fk": "gemuese", "from": 5}],
+["fhipp4", "HiPP Spinatgemüse in Kartoffeln (190 g)", "Fertigbrei", "fertig", 60, 2, 2.1, 7.7, 0, 0, ["milch"], 0, {"fk": "gemuese", "from": 5}],
+["fhipp5", "HiPP Frühkarotten mit Kartoffeln & Wildlachs (190 g)", "Fertigbrei", "fertig", 63, 2.3, 2.6, 6.6, 0, 0, ["fisch"], 0, {"fk": "gkf", "from": 5}],
+["fhipp6", "HiPP Reis mit Karotten und Bio-Pute (220 g)", "Fertigbrei", "fertig", 65, 2.4, 2.8, 7, 0, 0, [], 0, {"fk": "menu", "from": 8}],
+["fhipp7", "HiPP Gemüseallerlei mit Bio-Rind (250 g)", "Fertigbrei", "fertig", 73, 2.4, 2.9, 8.8, 0, 0, [], 0, {"fk": "menu", "from": 12}],
+["fhipp8", "HiPP Bio-Apfel (125 g)", "Fertigbrei", "fertig", 50, 0.2, 0.1, 11.2, 0, 0, [], 0, {"fk": "obst", "from": 5}],
+["fhipp9", "HiPP Pflaume mit Birne (190 g)", "Fertigbrei", "fertig", 59, 0.7, 0.3, 12.1, 0, 0, [], 0, {"fk": "obst", "from": 5}],
+["fhipp10", "HiPP Mango-Banane in Apfel (190 g)", "Fertigbrei", "fertig", 56, 0.4, 0.1, 12.5, 0, 0, [], 0, {"fk": "obst", "from": 5}],
+["fhipp11", "HiPP Birne-Apfel mit Dinkel (190 g)", "Fertigbrei", "fertig", 53, 0.9, 0.3, 11.6, 0, 0, ["gluten"], 0, {"fk": "go", "from": 6}],
+["fhipp12", "HiPP Birne-Banane mit Zwieback (190 g)", "Fertigbrei", "fertig", 75, 1, 0.5, 15.6, 0, 0, ["gluten"], 0, {"fk": "go", "from": 6}],
+["fhipp13", "HiPP Grießbrei (190 g)", "Fertigbrei", "fertig", 76, 2.8, 3.3, 8.6, 0, 0, ["milch", "gluten"], 0, {"fk": "milch", "from": 6}],
+["fbl1", "BabyLove Bio Frühkarotten mit Kartoffeln (190 g)", "Fertigbrei", "fertig", 46, 0.9, 1.7, 5.5, 0, 0, [], 0, {"fk": "gemuese", "from": 5}],
+["fbl2", "BabyLove Karotten mit Pastinake (190 g)", "Fertigbrei", "fertig", 36, 0.7, 1.2, 4.2, 0, 0, [], 0, {"fk": "gemuese", "from": 5}],
+["fbl3", "BabyLove Bio Karotten mit Süßkartoffeln & Rindfleisch (190 g)", "Fertigbrei", "fertig", 56, 2.2, 1.5, 7.5, 0, 0, [], 0, {"fk": "gkf", "from": 5}],
+["fbl4", "BabyLove Bio Gartengemüse mit Reis & Hühnerfleisch (190 g)", "Fertigbrei", "fertig", 58, 2.2, 2, 7, 0, 0, [], 0, {"fk": "gkf", "from": 5}],
+["fbl5", "BabyLove Rahmgemüse mit Reis und Seelachs (220 g)", "Fertigbrei", "fertig", 54, 2, 1.5, 7.7, 0, 0, ["sellerie", "fisch", "milch"], 0, {"fk": "menu", "from": 8}],
+["fbl6", "BabyLove Erdbeere Heidelbeere in Apfel (100 g)", "Fertigbrei", "fertig", 52, 0.4, 0.5, 10, 0, 0, [], 0, {"fk": "obst", "from": 5}],
+["fbl7", "BabyLove Gartenfrüchte (190 g)", "Fertigbrei", "fertig", 53, 0.4, 0.1, 12, 0, 0, [], 0, {"fk": "obst", "from": 5}],
+["fbl8", "BabyLove Apfel mit Vollkornflocken (190 g)", "Fertigbrei", "fertig", 55, 0.8, 0.3, 11.5, 0, 0, ["gluten"], 0, {"fk": "go", "from": 6}],
+["fbl9", "BabyLove Abendbrei Grieß pur (190 g)", "Fertigbrei", "fertig", 63, 2.8, 1.9, 8.3, 0, 0, ["gluten", "milch"], 0, {"fk": "milch", "from": 5}],
+["fbl10", "BabyLove Bio Abendbrei Milchreis pur (190 g)", "Fertigbrei", "fertig", 86, 3, 2.3, 13, 0, 0, ["milch"], 0, {"fk": "milch", "from": 6}],
+["faln1", "Alnatura Karotten mit Kartoffeln und Rind (190 g)", "Fertigbrei", "fertig", 58, 2.4, 2.1, 6.5, 0, 0, [], 0, {"fk": "gkf", "from": 5}],
+["faln2", "Alnatura Gemüse mit Süßkartoffeln & Huhn (190 g)", "Fertigbrei", "fertig", 56, 2.2, 2.4, 5.6, 0, 0, [], 0, {"fk": "gkf", "from": 5}],
+["faln3", "Alnatura Pastinaken mit Kartoffeln (190 g)", "Fertigbrei", "fertig", 51, 0.8, 1.8, 6.8, 0, 0, [], 0, {"fk": "gemuese", "from": 5}],
+["faln4", "Alnatura Birne pur (125 g)", "Fertigbrei", "fertig", 47, 0.5, 0.3, 10.6, 0, 0, [], 0, {"fk": "obst", "from": 5}],
+["faln5", "Alnatura Apfel-Heidelbeer-Müsli (190 g)", "Fertigbrei", "fertig", 61, 1.1, 0.6, 11.7, 0, 0, ["gluten"], 0, {"fk": "go", "from": 6}],
+["fhol1", "Holle Apfel pur (125 g)", "Fertigbrei", "fertig", 46, 0.3, 0.2, 10.7, 0, 0, [], 0, {"fk": "obst", "from": 5}],
+["fhol2", "Holle Birnen-Brei (125 g)", "Fertigbrei", "fertig", 53, 0.4, 0.2, 11.3, 0, 0, [], 0, {"fk": "obst", "from": 5}],
 ];
-const CATS=["Getreide","Beilage","Obst","Gemüse","Milch","Fleisch, Fisch & Ei","Fette & Sonstiges","Eigene"];
-const ROLES={gemuese:"Gemüse",beilage:"Kartoffel, Teigwaren, Reis",getreide:"Getreideflocken",obst:"Obst",saft:"Vitamin-C-Saft",milch:"Milch",joghurt:"Joghurt, Quark",fleisch:"Fleisch, Fisch",eiweiss:"Ei, Hülsenfrüchte",oel:"Öl",fett:"Butter, andere Fette",nuss:"Nussmus",wasser:"Wasser",sonst:"Sonstiges"};
+const CATS=["Getreide","Beilage","Obst","Gemüse","Milch","Fleisch, Fisch & Ei","Fette & Sonstiges","Fertigbrei","Eigene"];
+const ROLES={gemuese:"Gemüse",beilage:"Kartoffel, Teigwaren, Reis",getreide:"Getreideflocken",obst:"Obst",saft:"Vitamin-C-Saft",milch:"Milch",joghurt:"Joghurt, Quark",fleisch:"Fleisch, Fisch",eiweiss:"Ei, Hülsenfrüchte",oel:"Öl",fett:"Butter, andere Fette",nuss:"Nussmus",wasser:"Wasser",fertig:"Fertigbrei (Gläschen)",sonst:"Sonstiges"};
 const ALL=[["milch","Milch"],["ei","Ei"],["erdnuss","Erdnuss"],["gluten","Gluten (Weizen, Hafer, Dinkel …)"],["nuesse","Schalenfrüchte (Nüsse)"],["fisch","Fisch"],["soja","Soja"],["sesam","Sesam"],["krebs","Krebstiere"],["weich","Weichtiere"],["sellerie","Sellerie"],["senf","Senf"],["lupine","Lupine"],["sulfite","Sulfite"]];
 const ALN=Object.fromEntries(ALL);
 
@@ -379,9 +412,18 @@ const RECIPES=[
 ["r34","Mildes Linsen-Dal mit Reis","frei",10,[["linsen",60],["karotte",40],["reis",60],["tomate",30],["rapsoel",5]],"Rote Linsen zerfallen beim Kochen fast von selbst."],
 ["r35","Joghurt mit Haferflocken und Beeren","frei",10,[["joghurt35",100],["hafer",15],["heidel",40]],""],
 ["r36","Kichererbsen-Gemüse-Stampf","frei",10,[["kichererb",50],["zucchini",60],["suesskart",60],["rapsoel",5],["paprika",30]],""],
+["f1","Haferporridge mit Banane und Heidelbeeren","frueh",10,[["vollmilch", 150], ["hafer", 20], ["banane", 30], ["heidel", 20]],"Haferflocken in der Milch aufkochen, Banane zerdrücken, Beeren unterrühren."],
+["f2","Vollkornbrot mit Butter und Apfelschnitzen","frueh",10,[["vkbrot", 30], ["butter", 5], ["apfel", 60]],"Fein gemahlenes Brot ohne ganze Körner wählen. Apfel anfangs weich dünsten oder fein reiben."],
+["f3","Brot mit Avocado und Ei","frueh",10,[["vkbrot", 25], ["avocado", 30], ["ei", 25]],"Avocado zerdrücken, Ei immer ganz durchgaren."],
+["f4","Joghurt-Birchermüesli mit Birne","frueh",10,[["joghurt35", 100], ["hafer", 15], ["birne", 60]],"Flocken einige Minuten im Joghurt quellen lassen, Birne fein reiben."],
+["f5","Brot mit Mandelmus und Banane","frueh",10,[["vkbrot", 30], ["mandel", 5], ["banane", 40]],"Mandelmus dünn streichen. Ganze Nüsse sind bis etwa 4 Jahre wegen Erstickungsgefahr tabu."],
+["f6","Hirse-Porridge mit Apfel","frueh",10,[["vollmilch", 150], ["hirse", 20], ["apfel", 50]],"Apfel fein reiben und kurz mitkochen."],
+["f7","Rührei mit Brot und Tomate","frueh",10,[["ei", 50], ["vkbrot", 25], ["tomate", 30], ["rapsoel", 3]],"Ohne Salz, Ei vollständig stocken lassen. Tomate häuten und klein schneiden."],
+["f8","Griessbrei mit Erdbeeren","frueh",10,[["vollmilch", 150], ["griess", 20], ["erdbeer", 40]],"Erdbeeren zerdrücken und unter den warmen Brei rühren."],
+["f9","Brot mit Erdnussbutter und Birne","frueh",10,[["vkbrot", 30], ["erdnuss", 5], ["birne", 50]],"Nur glatte Erdnussbutter ohne Salz und Zucker, dünn gestrichen."],
 ["r37","Teigwaren mit Tomatensauce und Gehacktem","frei",10,[["nudeln",70],["tomate",60],["rind",30],["karotte",30],["rapsoel",5]],"Ohne Salz kochen, für die Familie danach würzen."],
 ];
-const SLOTTYPE={Mittag:["gkf","veg","frei"],Nachmittag:["go"],Abend:["milch"]};
+const SLOTTYPE={"Frühstück":["frueh"],Mittag:["gkf","veg","frei"],Nachmittag:["go"],Abend:["milch"]};
 const GDEF={gemuese:"karotte",beilage:"kartoffel",fleisch:"rind",fat:"rapsoel",getreide:"hafer",milchall:"vollmilch",obstall:"apfelmus",wasser:"wasser"};
 const GROLES={gemuese:["gemuese"],beilage:["beilage"],fleisch:["fleisch"],fat:["oel","fett"],getreide:["getreide"],milchall:["milch","joghurt"],obstall:["obst","saft"],wasser:["wasser"]};
 const GROUPN={gemuese:"Gemüse",beilage:"Kartoffel/Teigwaren/Reis",fleisch:"Fleisch oder Fisch",fat:"Öl",getreide:"Getreideflocken",milchall:"Milch",obstall:"Obst",wasser:"Wasser"};
@@ -389,7 +431,7 @@ const GROUPN={gemuese:"Gemüse",beilage:"Kartoffel/Teigwaren/Reis",fleisch:"Flei
 const K={foods:"bc_foods",meal:"bc_meal",saved:"bc_saved",kid:"bc_kid",al:"bc_allergy",log:"bc_log",stock:"bc_stock",plan:"bc_plan",ropt:"bc_ropt"};
 const load=(k,fb)=>{try{const v=JSON.parse(localStorage.getItem(k));return v??fb}catch(e){return fb}};
 const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
-const defaults=()=>DEF.map(d=>({id:d[0],name:d[1],cat:d[2],role:d[3],kcal:d[4],p:d[5],f:d[6],c:d[7],fe:d[8],vc:d[9],al:d[10],sid:d[11],custom:false}));
+const defaults=()=>DEF.map(d=>({id:d[0],name:d[1],cat:d[2],role:d[3],kcal:d[4],p:d[5],f:d[6],c:d[7],fe:d[8],vc:d[9],al:d[10],sid:d[11],...(d[12]?{fk:d[12].fk,from:d[12].from}:{}),custom:false}));
 
 let foods=load(K.foods,null), meal=load(K.meal,null), saved=load(K.saved,null), kid=load(K.kid,{name:"",birth:""}), allergy=load(K.al,[]), log=load(K.log,[]), stock=load(K.stock,[]), plan=load(K.plan,null), ropt=load(K.ropt,{type:"all",age:true,veg:false,safe:false,q:""});
 
@@ -720,6 +762,97 @@ const EN_PAIRS=[
 ["Kartoffel","Potato"],["Karotte","Carrot"],["Pastinake","Parsnip"],["Kürbis","Pumpkin"],["Zucchetti","Courgette"],["Broccoli","Broccoli"],["Blumenkohl","Cauliflower"],["Fenchel","Fennel"],["Erbsen","Peas"],["Spinat","Spinach"],["Peperoni","Pepper"],["Randen","Beetroot"],["Tomate","Tomato"],["Mais","Sweetcorn"],
 ["Teigwaren","Pasta"],["Reis","Rice"],["Hirse","Millet"],["Hafer","Oats"],["Dinkel","Spelt"],["Banane","Banana"],["Apfel","Apple"],["Birne","Pear"],["Rind","Beef"],["Lachs","Salmon"],["Ei","Egg"],["Butter","Butter"],["Frischkäse","Cream cheese"],["Pre","Formula"],
 ["(für alle # Portionen)","(for all $1 portions)"],["Allergene:","Allergens:"],["Allergene","Allergens"],["(neu)","(new)"],["In den Brei","Add to purée"],["⚠ Reaktion:","⚠ Reaction:"],["ist eine Reaktion notiert. Bitte nicht ohne Absprache mit der Kinderarztpraxis geben.","a reaction has been noted. Please do not give without asking your paediatrician."],["⚠ Bei","⚠ For"],["für","for"],["gut","good"],["fast","almost"],["prüfen","check"],["aus","off"],["an","on"],
+["HiPP Karotten mit Kartoffeln (190 g)", "HiPP Carrots with potatoes (190 g)"],
+["HiPP Karotten mit Kartoffeln", "HiPP Carrots with potatoes"],
+["HiPP Reine Pastinaken (125 g)", "HiPP Pure parsnips (125 g)"],
+["HiPP Reine Pastinaken", "HiPP Pure parsnips"],
+["HiPP Gemüsebrei Butternut-Kürbis (125 g)", "HiPP Butternut squash purée (125 g)"],
+["HiPP Gemüsebrei Butternut-Kürbis", "HiPP Butternut squash purée"],
+["HiPP Spinatgemüse in Kartoffeln (190 g)", "HiPP Spinach in potatoes (190 g)"],
+["HiPP Spinatgemüse in Kartoffeln", "HiPP Spinach in potatoes"],
+["HiPP Frühkarotten mit Kartoffeln & Wildlachs (190 g)", "HiPP Early carrots with potatoes & wild salmon (190 g)"],
+["HiPP Frühkarotten mit Kartoffeln & Wildlachs", "HiPP Early carrots with potatoes & wild salmon"],
+["HiPP Reis mit Karotten und Bio-Pute (220 g)", "HiPP Rice with carrots and organic turkey (220 g)"],
+["HiPP Reis mit Karotten und Bio-Pute", "HiPP Rice with carrots and organic turkey"],
+["HiPP Gemüseallerlei mit Bio-Rind (250 g)", "HiPP Mixed vegetables with organic beef (250 g)"],
+["HiPP Gemüseallerlei mit Bio-Rind", "HiPP Mixed vegetables with organic beef"],
+["HiPP Bio-Apfel (125 g)", "HiPP Organic apple (125 g)"],
+["HiPP Bio-Apfel", "HiPP Organic apple"],
+["HiPP Pflaume mit Birne (190 g)", "HiPP Plum with pear (190 g)"],
+["HiPP Pflaume mit Birne", "HiPP Plum with pear"],
+["HiPP Mango-Banane in Apfel (190 g)", "HiPP Mango & banana in apple (190 g)"],
+["HiPP Mango-Banane in Apfel", "HiPP Mango & banana in apple"],
+["HiPP Birne-Apfel mit Dinkel (190 g)", "HiPP Pear & apple with spelt (190 g)"],
+["HiPP Birne-Apfel mit Dinkel", "HiPP Pear & apple with spelt"],
+["HiPP Birne-Banane mit Zwieback (190 g)", "HiPP Pear & banana with rusk (190 g)"],
+["HiPP Birne-Banane mit Zwieback", "HiPP Pear & banana with rusk"],
+["HiPP Grießbrei (190 g)", "HiPP Semolina porridge (190 g)"],
+["HiPP Grießbrei", "HiPP Semolina porridge"],
+["BabyLove Bio Frühkarotten mit Kartoffeln (190 g)", "BabyLove Organic early carrots with potatoes (190 g)"],
+["BabyLove Bio Frühkarotten mit Kartoffeln", "BabyLove Organic early carrots with potatoes"],
+["BabyLove Karotten mit Pastinake (190 g)", "BabyLove Carrots with parsnip (190 g)"],
+["BabyLove Karotten mit Pastinake", "BabyLove Carrots with parsnip"],
+["BabyLove Bio Karotten mit Süßkartoffeln & Rindfleisch (190 g)", "BabyLove Organic carrots with sweet potatoes & beef (190 g)"],
+["BabyLove Bio Karotten mit Süßkartoffeln & Rindfleisch", "BabyLove Organic carrots with sweet potatoes & beef"],
+["BabyLove Bio Gartengemüse mit Reis & Hühnerfleisch (190 g)", "BabyLove Organic garden vegetables with rice & chicken (190 g)"],
+["BabyLove Bio Gartengemüse mit Reis & Hühnerfleisch", "BabyLove Organic garden vegetables with rice & chicken"],
+["BabyLove Rahmgemüse mit Reis und Seelachs (220 g)", "BabyLove Creamed vegetables with rice and coley (220 g)"],
+["BabyLove Rahmgemüse mit Reis und Seelachs", "BabyLove Creamed vegetables with rice and coley"],
+["BabyLove Erdbeere Heidelbeere in Apfel (100 g)", "BabyLove Strawberry & blueberry in apple (100 g)"],
+["BabyLove Erdbeere Heidelbeere in Apfel", "BabyLove Strawberry & blueberry in apple"],
+["BabyLove Gartenfrüchte (190 g)", "BabyLove Garden fruits (190 g)"],
+["BabyLove Gartenfrüchte", "BabyLove Garden fruits"],
+["BabyLove Apfel mit Vollkornflocken (190 g)", "BabyLove Apple with wholegrain flakes (190 g)"],
+["BabyLove Apfel mit Vollkornflocken", "BabyLove Apple with wholegrain flakes"],
+["BabyLove Abendbrei Grieß pur (190 g)", "BabyLove Evening porridge, plain semolina (190 g)"],
+["BabyLove Abendbrei Grieß pur", "BabyLove Evening porridge, plain semolina"],
+["BabyLove Bio Abendbrei Milchreis pur (190 g)", "BabyLove Organic evening porridge, plain rice pudding (190 g)"],
+["BabyLove Bio Abendbrei Milchreis pur", "BabyLove Organic evening porridge, plain rice pudding"],
+["Alnatura Karotten mit Kartoffeln und Rind (190 g)", "Alnatura Carrots with potatoes and beef (190 g)"],
+["Alnatura Karotten mit Kartoffeln und Rind", "Alnatura Carrots with potatoes and beef"],
+["Alnatura Gemüse mit Süßkartoffeln & Huhn (190 g)", "Alnatura Vegetables with sweet potatoes & chicken (190 g)"],
+["Alnatura Gemüse mit Süßkartoffeln & Huhn", "Alnatura Vegetables with sweet potatoes & chicken"],
+["Alnatura Pastinaken mit Kartoffeln (190 g)", "Alnatura Parsnips with potatoes (190 g)"],
+["Alnatura Pastinaken mit Kartoffeln", "Alnatura Parsnips with potatoes"],
+["Alnatura Birne pur (125 g)", "Alnatura Pure pear (125 g)"],
+["Alnatura Birne pur", "Alnatura Pure pear"],
+["Alnatura Apfel-Heidelbeer-Müsli (190 g)", "Alnatura Apple & blueberry muesli (190 g)"],
+["Alnatura Apfel-Heidelbeer-Müsli", "Alnatura Apple & blueberry muesli"],
+["Holle Apfel pur (125 g)", "Holle Pure apple (125 g)"],
+["Holle Apfel pur", "Holle Pure apple"],
+["Holle Birnen-Brei (125 g)", "Holle Pear purée (125 g)"],
+["Holle Birnen-Brei", "Holle Pear purée"],
+["Haferporridge mit Banane und Heidelbeeren", "Oat porridge with banana and blueberries"],
+["Haferflocken in der Milch aufkochen, Banane zerdrücken, Beeren unterrühren.", "Bring oats to the boil in the milk, mash the banana, stir in the berries."],
+["Vollkornbrot mit Butter und Apfelschnitzen", "Wholegrain bread with butter and apple slices"],
+["Fein gemahlenes Brot ohne ganze Körner wählen. Apfel anfangs weich dünsten oder fein reiben.", "Choose finely ground bread without whole grains. At first steam the apple soft or grate it finely."],
+["Brot mit Avocado und Ei", "Bread with avocado and egg"],
+["Avocado zerdrücken, Ei immer ganz durchgaren.", "Mash the avocado, always cook the egg through."],
+["Joghurt-Birchermüesli mit Birne", "Yoghurt bircher muesli with pear"],
+["Flocken einige Minuten im Joghurt quellen lassen, Birne fein reiben.", "Let the flakes soak in the yoghurt for a few minutes, grate the pear finely."],
+["Brot mit Mandelmus und Banane", "Bread with almond butter and banana"],
+["Mandelmus dünn streichen. Ganze Nüsse sind bis etwa 4 Jahre wegen Erstickungsgefahr tabu.", "Spread the almond butter thinly. Whole nuts are off limits until about age 4 because of choking risk."],
+["Hirse-Porridge mit Apfel", "Millet porridge with apple"],
+["Apfel fein reiben und kurz mitkochen.", "Grate the apple finely and cook it briefly with the porridge."],
+["Rührei mit Brot und Tomate", "Scrambled egg with bread and tomato"],
+["Ohne Salz, Ei vollständig stocken lassen. Tomate häuten und klein schneiden.", "No salt, let the egg set completely. Peel the tomato and cut it small."],
+["Griessbrei mit Erdbeeren", "Semolina porridge with strawberries"],
+["Erdbeeren zerdrücken und unter den warmen Brei rühren.", "Mash the strawberries and stir them into the warm porridge."],
+["Brot mit Erdnussbutter und Birne", "Bread with peanut butter and pear"],
+["Nur glatte Erdnussbutter ohne Salz und Zucker, dünn gestrichen.", "Only smooth peanut butter without salt or sugar, spread thinly."],
+["Fertigbrei, Prüfung nach Packungsangaben", "Ready-made jar, checked against package values"],
+["Zusammensetzung vom Hersteller (Packungsangaben). Eisen und Vitamin C stehen meist nicht auf der Packung und fehlen deshalb in der Summe.", "Composition by the manufacturer (package values). Iron and vitamin C are usually not on the package, so they are missing from the total."],
+["Laut Packung ab dem #. Monat", "From month $1 according to the package"],
+["Gemüsegläschen enthalten oft wenig Fett. 1 TL Rapsöl pro Gläschen liefert Energie und hilft, Vitamine aufzunehmen", "Vegetable jars often contain little fat. 1 tsp rapeseed oil per jar provides energy and helps absorb vitamins"],
+["Öl ergänzen", "Add oil"],
+["Reine Gemüsegläschen enthalten kaum Eisen. Mit Fleisch-Gläschen abwechseln oder etwas Vitamin-C-reiches Obst dazugeben", "Pure vegetable jars contain hardly any iron. Alternate with meat jars or add some vitamin C rich fruit"],
+["Fertigbrei (Gläschen)", "Ready-made (jar)"],
+["Fertigbrei", "Ready-made"],
+["Packung", "Package"],
+["Frühstück (Brot oder Porridge)", "Breakfast (bread or porridge)"],
+["Tagesbedarf, Nährstoffe und Allergene", "Daily needs, nutrients and allergens"],
+["Wissen", "Info"],
+[" Fertigbreie: Packungsangaben über Open Food Facts (ODbL), Stand Dezember 2026. Rezepturen ändern sich, bitte mit der Packung vergleichen.", " Ready-made jars: package values via Open Food Facts (ODbL), as of December 2026. Recipes change, please compare with the package."],
 ["Brei","Purée"],["Breie","purées"],["Tage","days"],["Tagen","days"],["Tag","day"],["mit","with"],["und","and"],["ab ca.","from approx."],["ab","from"],["Datum","Date"],["gesamt","total"]
 ];
 
@@ -779,7 +912,8 @@ function allergenStatus(){const st={}; allergy.forEach(e=>{ if(e.reaction>0) st[
 
 function evaluate(items,typeSel,portions){
   const t=sums(items,portions), out=[];
-  const type=typeSel==="auto"?detectType(t):typeSel, T=TYPES[type];
+  const jars=items.filter(i=>i.g>0&&byId(i.foodId)?.role==="fertig");
+  const type=jars.length?"fertig":typeSel==="auto"?detectType(t):typeSel, T=TYPES[type];
   if(!items.length) return {t,type,out,level:"n"};
   if(T){
     const F=portionFactor();
@@ -805,6 +939,12 @@ function evaluate(items,typeSel,portions){
     if(t.g>ref.g*1.4) out.push({lv:"y",txt:`Portion: ${fmt(t.g)} g`,hint:`Deutlich mehr als das Grundrezept (${fmt(ref.g)} g). Stimmt die Zahl der Portionen?`});
     const age=ageMonths();
     if(age!==null&&age<T.from) out.push({lv:"y",txt:`Alter: ${age} Monate`,hint:`Dieser Brei kommt meist ab etwa ${T.from} Monaten dazu`});
+  }
+  if(jars.length){ const jf=jars.map(i=>byId(i.foodId)), age=ageMonths();
+    out.push({lv:"g",txt:"Fertigbrei",hint:"Zusammensetzung vom Hersteller (Packungsangaben). Eisen und Vitamin C stehen meist nicht auf der Packung und fehlen deshalb in der Summe."});
+    jf.forEach(f=>{ if(age!==null&&f.from&&age<f.from) out.push({lv:"y",txt:`Alter: ${age} Monate`,hint:`Laut Packung ab dem ${f.from}. Monat`}); });
+    if(jf.some(f=>["gkf","gemuese"].includes(f.fk)&&f.f<3)&&!(t.roles.oel||0)) out.push({lv:"y",txt:"Öl ergänzen",hint:"Gemüsegläschen enthalten oft wenig Fett. 1 TL Rapsöl pro Gläschen liefert Energie und hilft, Vitamine aufzunehmen",fix:{label:"+ 5 g Rapsöl",add:["rapsoel",5*Math.max(1,portions)]}});
+    if(jf.some(f=>f.fk==="gemuese")&&!jf.some(f=>["gkf","menu"].includes(f.fk))&&(age===null||age>=6)) out.push({lv:"g",txt:"Eisen",hint:"Reine Gemüsegläschen enthalten kaum Eisen. Mit Fleisch-Gläschen abwechseln oder etwas Vitamin-C-reiches Obst dazugeben"});
   }
   { const age=ageMonths(), r=t.roles;
     const has=id=>items.some(i=>i.foodId===id&&i.g>0);
@@ -843,7 +983,7 @@ function renderMeal(){
   const ev=evaluate(meal.items,meal.type,meal.portions), t=ev.t, T=TYPES[ev.type];
   const head={g:["Passt gut","Entspricht dem Grundrezept"],y:["Fast gut","Ein paar Punkte anschauen"],r:["Bitte prüfen","Mindestens ein wichtiger Punkt"],n:["Noch kein Brei","Unten Zutaten hinzufügen, Grundrezept laden oder Rezept wählen"]}[ev.level];
   const PF=portionFactor();
-  const typeLine=T?`${meal.type==="auto"?"Erkannt: ":""}${T.name}, ab ca. ${T.from} Monaten${PF!==1?` · Portion angepasst ×${fmt(PF,1)}`:""}`:"Ohne Breityp nur allgemeine Prüfung";
+  const typeLine=ev.type==="fertig"?"Fertigbrei, Prüfung nach Packungsangaben":T?`${meal.type==="auto"?"Erkannt: ":""}${T.name}, ab ca. ${T.from} Monaten${PF!==1?` · Portion angepasst ×${fmt(PF,1)}`:""}`:"Ohne Breityp nur allgemeine Prüfung";
   $("#checkCard").innerHTML=`<div class="verdict ${ev.level}"><div class="lamp"><i class="r ${ev.level==="r"?"on":""}"></i><i class="y ${ev.level==="y"?"on":""}"></i><i class="g ${ev.level==="g"?"on":""}"></i></div>
     <div><b>${head[0]}</b><span>${esc(meal.items.length?typeLine:head[1])}</span></div></div>
     ${ev.out.length?`<ul class="checks">${ev.out.map((o,i)=>`<li><span class="dot ${o.lv}"></span><div style="flex:1">${esc(o.txt)}<small>${esc(o.hint)}</small></div>${o.fix?`<button class="btn small ghost fixbtn" data-fix="${i}">${esc(o.fix.label)}</button>`:""}</li>`).join("")}</ul>`:""}
@@ -921,7 +1061,7 @@ function foodListHTML(q){
   q=q.trim().toLowerCase(); const list=foods.filter(f=>!q||TR(f.name).toLowerCase().includes(q)||f.name.toLowerCase().includes(q));
   if(!list.length) return '<div class="empty">Nichts gefunden.</div>';
   const stA=allergenStatus(), bad=f=>(f.al||[]).filter(a=>stA[a]==="r");
-  const row=f=>`<div class="food" data-id="${esc(f.id)}"><div>${esc(f.name)}${bad(f).length?`<span class="tag" style="background:#fde2e0;color:var(--r)">⚠ Reaktion: ${bad(f).map(a=>ALN[a].split(" (")[0]).join(", ")}</span>`:""}${!f.custom&&!f.sid&&f.role!=="wasser"?"*":""}${f.edited?'<span class="tag">angepasst</span>':""}${["honig","zucker","salz"].includes(f.role)?'<span class="tag">meiden</span>':""}</div><div class="v">${fmt(f.kcal)} kcal</div></div>`;
+  const row=f=>`<div class="food" data-id="${esc(f.id)}"><div>${esc(f.name)}${bad(f).length?`<span class="tag" style="background:#fde2e0;color:var(--r)">⚠ Reaktion: ${bad(f).map(a=>ALN[a].split(" (")[0]).join(", ")}</span>`:""}${!f.custom&&!f.sid&&!["wasser","fertig"].includes(f.role)?"*":""}${f.role==="fertig"?'<span class="tag">Packung</span>':""}${f.edited?'<span class="tag">angepasst</span>':""}${["honig","zucker","salz"].includes(f.role)?'<span class="tag">meiden</span>':""}</div><div class="v">${fmt(f.kcal)} kcal</div></div>`;
   if(q){ const score=f=>{const n=TR(f.name).toLowerCase(); return n.startsWith(q)?0:n.split(/[\s,(-]+/).some(w=>w.startsWith(q))?1:2};
     return list.sort((a,b)=>score(a)-score(b)||TR(a.name).localeCompare(TR(b.name),cfg.lang)).map(row).join(""); }
   return CATS.map(cat=>{const it=list.filter(f=>(f.custom?"Eigene":f.cat)===cat); if(!it.length) return "";
@@ -962,7 +1102,7 @@ function renderRegion(){
   $("#regionCard").innerHTML=`<div class="lbl">Land</div><div class="chips" id="ctySel">${Object.entries(COUNTRIES).map(([k,c])=>`<button class="chip${cfg.country===k?" on":""}" data-cty="${k}">${c.flag} ${c.name}</button>`).join("")}</div><div class="note" style="margin-top:8px">Bestimmt Empfehlungen, Notrufnummern, Begriffe und Zahlenformat.</div><div class="lbl" style="margin-top:12px">Sprache</div><div class="chips" id="lngSel">${[["de","Deutsch"],["en","English"]].map(([k,n])=>`<button class="chip${cfg.lang===k?" on":""}" data-lng="${k}" translate="no">${n}</button>`).join("")}</div>`;
   $("#ctySel").onclick=e=>{const k=e.target.closest("[data-cty]")?.dataset.cty; if(!k||k===cfg.country) return; cfg.country=k; store("bc_cfg",cfg); location.reload();};
   $("#lngSel").onclick=e=>{const k=e.target.closest("[data-lng]")?.dataset.lng; if(!k||k===cfg.lang) return; cfg.lang=k; store("bc_cfg",cfg); location.reload();};
-  $("#srcNote").textContent=CC().src; $("#freezeNote").textContent=CC().freeze; $("#kidNote").innerHTML=CC().kid; $("#dbNote").textContent=CC().db;
+  $("#srcNote").textContent=CC().src; $("#freezeNote").textContent=CC().freeze; $("#kidNote").innerHTML=CC().kid; $("#dbNote").textContent=CC().db+" Fertigbreie: Packungsangaben über Open Food Facts (ODbL), Stand Dezember 2026. Rezepturen ändern sich, bitte mit der Packung vergleichen.";
 }
 function renderKid(){ renderRegion();
   const age=ageMonths();
@@ -1097,9 +1237,9 @@ function ask(text,label,yes,color){openSheet(`<h2>${esc(text)}</h2><div class="b
   $("#aNo").onclick=closeSheet; $("#aYes").onclick=()=>{closeSheet();yes()}}
 $("#sheetBg").onclick=closeSheet;
 $("#sheet").addEventListener("click",e=>{if(e.target.classList.contains("sheetx")) closeSheet()});
-const SUBS={meal:"Ist mein Brei gut zusammengesetzt?",day:"Was hat dein Kind gegessen?",saved:"Rezepte, Wochenplan und Vorrat",kid:"Alter und Allergene",foods:"Nährwerte pro 100 g"};
+const SUBS={meal:"Ist mein Brei gut zusammengesetzt?",day:"Was hat dein Kind gegessen?",saved:"Rezepte, Wochenplan und Vorrat",kid:"Alter und Allergene",info:"Tagesbedarf, Nährstoffe und Allergene",foods:"Nährwerte pro 100 g"};
 function show(v){document.querySelectorAll(".view").forEach(s=>s.classList.toggle("on",s.id==="v-"+v));
-  document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.v===v)); $("#subtitle").textContent=SUBS[v]; window.scrollTo(0,0)}
+  document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.v===v)); $("#subtitle").textContent=SUBS[v]; if(v==="info") renderInfo(); window.scrollTo(0,0)}
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>show(b.dataset.v));
 
 // ---------- Tagebuch ----------
@@ -1139,7 +1279,7 @@ function askNewAllergens(news,entry){
 $("#fedBtn").onclick=()=>{ if(!meal.items.length) return toast("Erst Zutaten hinzufügen");
   feedSheet({name:meal.name||(TYPES[evaluate(meal.items,meal.type,meal.portions).type]?.name)||"Brei",type:meal.type,items:meal.items.map(i=>({foodId:i.foodId,g:i.g/meal.portions}))}); };
 function planSlots(age){
-  const all=[{slot:"Mittag",n:"Gemüse-Kartoffel-Fleisch-Brei",from:5},{slot:"Nachmittag",n:"Getreide-Obst-Brei",from:7},{slot:"Abend",n:"Milch-Getreide-Brei",from:6}];
+  const all=[{slot:"Frühstück",n:"Frühstück (Brot oder Porridge)",from:10},{slot:"Mittag",n:"Gemüse-Kartoffel-Fleisch-Brei",from:5},{slot:"Nachmittag",n:"Getreide-Obst-Brei",from:7},{slot:"Abend",n:"Milch-Getreide-Brei",from:6}];
   return age===null?all:all.filter(s=>age>=s.from);
 }
 function renderDay(){
@@ -1189,7 +1329,7 @@ $("#restoreBtn").onclick=()=>{
 };
 
 // ---------- Rezeptbuch ----------
-const TYPEN={gkf:"Gemüse-Fleisch",veg:"Vegetarisch",milch:"Milch-Getreide",go:"Getreide-Obst",frei:"Ab 10 Monaten"};
+const TYPEN={gkf:"Gemüse-Fleisch",veg:"Vegetarisch",milch:"Milch-Getreide",go:"Getreide-Obst",frei:"Ab 10 Monaten",frueh:"Frühstück"};
 const rItems=r=>scaleItems(r[4]);
 const rAllergens=r=>{const a=new Set(); r[4].map(([id0])=>milkSub(id0)).forEach((id)=>(byId(id)?.al||[]).forEach(x=>a.add(x))); return [...a]};
 function recipeOk(r,o){
@@ -1207,7 +1347,7 @@ function renderRecipes(){
   $("#rOpts").innerHTML=[["age",age!==null?`Passt zu ${age} Monaten`:"Passend zum Alter"],["veg","Ohne Fleisch/Fisch"],["safe","Nur vertragene Allergene"]].map(([k,n])=>`<button class="chip opt ${ropt[k]?"on":""}" data-ro="${k}">${n}</button>`).join("");
   const st=allergenStatus();
   const list=RECIPES.filter(r=>recipeOk(r,ropt));
-  $("#recipeList").innerHTML=list.length?list.map(r=>{const ev=evaluate(rItems(r),r[2]==="frei"?"frei":r[2],1); const al=rAllergens(r);
+  $("#recipeList").innerHTML=list.length?list.map(r=>{const ev=evaluate(rItems(r),["frei","frueh"].includes(r[2])?"frei":r[2],1); const al=rAllergens(r);
     return `<div class="rec" data-rec="${r[0]}"><div class="top"><div><div class="n">${esc(r[1])}</div>
       <div class="d">${TYPEN[r[2]]} · ab ${rAge(r)} Mon. · ${fmt(ev.t.k)} kcal · ${fmt(ev.t.fe,1)} mg Eisen</div>
       <div class="d">${rItems(r).map(({foodId:id,g})=>`${g} g ${(byId(id)?.name||"").split(",")[0].split(" (")[0]}`).join(", ")}</div>
@@ -1220,7 +1360,7 @@ $("#rType").onclick=e=>{const k=e.target.dataset.rt; if(!k) return; ropt.type=k;
 $("#rOpts").onclick=e=>{const k=e.target.dataset.ro; if(!k) return; ropt[k]=!ropt[k]; store(K.ropt,ropt); renderRecipes()};
 $("#rSearch").oninput=e=>{ropt.q=e.target.value.trim(); renderRecipes()};
 $("#recipeList").addEventListener("click",e=>{const el=e.target.closest("[data-rec]"); if(el) openRecipe(el.dataset.rec)});
-function loadRecipe(r){ meal={name:r[1],type:r[2]==="frei"?"frei":r[2],portions:1,scale:true,items:rItems(r)}; store(K.meal,meal); renderMeal(); show("meal"); toast("Rezept geladen"); }
+function loadRecipe(r){ meal={name:r[1],type:["frei","frueh"].includes(r[2])?"frei":r[2],portions:1,scale:true,items:rItems(r)}; store(K.meal,meal); renderMeal(); show("meal"); toast("Rezept geladen"); }
 function openRecipe(id){
   const r=RECIPES.find(x=>x[0]===id); if(!r) return;
   openSheet(`<h2>${esc(r[1])}</h2><div class="note" style="margin:0 4px 8px">${TYPEN[r[2]]} · ab ${rAge(r)} Monaten · für 1 Portion${portionFactor()!==1?` (an ${esc(kid.name||"dein Kind")} angepasst: ×${fmt(portionFactor(),1)})`:""}</div>
@@ -1234,8 +1374,8 @@ document.querySelector("#rSeg").onclick=e=>{const k=e.target.dataset.sub; if(!k)
 function showSub(k){ document.querySelectorAll("#rSeg button").forEach(b=>b.classList.toggle("on",b.dataset.sub===k)); document.querySelectorAll(".sub-v").forEach(v=>v.classList.toggle("on",v.id==="s-"+k)); if(k==="week") renderWeek(); }
 
 // ---------- Wochenplan ----------
-function weekSlots(){ const age=ageMonths(); return planSlots(age===null?7:age).map(s=>s.slot).sort((a,b)=>["Mittag","Nachmittag","Abend"].indexOf(a)-["Mittag","Nachmittag","Abend"].indexOf(b)); }
-function candidates(slot){ const age=ageMonths(); return RECIPES.filter(r=>SLOTTYPE[slot].includes(r[2])&&recipeOk(r,{type:"all",age:true,veg:plan?.veg,safe:plan?.safe,q:""})&&!rAllergens(r).some(a=>allergenStatus()[a]==="r")&&(r[2]!=="frei"||(age!==null&&age>=10))); }
+function weekSlots(){ const age=ageMonths(); return planSlots(age===null?7:age).map(s=>s.slot).sort((a,b)=>["Frühstück","Mittag","Nachmittag","Abend"].indexOf(a)-["Frühstück","Mittag","Nachmittag","Abend"].indexOf(b)); }
+function candidates(slot){ const age=ageMonths(); return RECIPES.filter(r=>SLOTTYPE[slot].includes(r[2])&&recipeOk(r,{type:"all",age:true,veg:plan?.veg,safe:plan?.safe,q:""})&&!rAllergens(r).some(a=>allergenStatus()[a]==="r")&&(!["frei","frueh"].includes(r[2])||(age!==null&&age>=10))); }
 function pick(slot,avoid){ const c=candidates(slot); if(!c.length) return null; const pool=c.filter(r=>!avoid.includes(r[0])); const src=pool.length?pool:c; return src[Math.floor(Math.random()*src.length)][0]; }
 function makePlan(opts){
   plan={start:today(),veg:!!opts.veg||kid.diet==="veg",safe:!!opts.safe,days:[]};
@@ -1287,6 +1427,41 @@ function locNode(n){
 }
 if(CC().words.length||cfg.lang==="en"){ locNode(document.body); new MutationObserver(ms=>ms.forEach(m=>{ if(m.type==="characterData") locNode(m.target); else m.addedNodes.forEach(locNode); })).observe(document.body,{subtree:true,childList:true,characterData:true}); }
 document.documentElement.lang=cfg.lang==="en"?"en":CC().loc;
+
+// ---------- Wissen ----------
+const INFO={"needNote": {"de": "Tägliche Referenzwerte für Säuglinge von 4 bis unter 12 Monaten (D-A-CH-Referenzwerte, gemeinsam von Deutschland, Österreich und der Schweiz). Die Balken zeigen nur, was heute über Beikost im Tagebuch steht. Milchmahlzeiten sind nicht mitgezählt und liefern bis zum ersten Geburtstag einen grossen Teil. Ein Balken, der nicht voll ist, heisst deshalb nicht, dass etwas fehlt.", "en": "Daily reference values for infants aged 4 to under 12 months (D-A-CH reference values, shared by Germany, Austria and Switzerland). The bars only show what the diary records from solids today. Milk feeds are not counted and provide a large share until the first birthday, so a bar that is not full does not mean something is missing."}, "nutr": [[{"de": "Eisen", "en": "Iron"}, {"de": "Wichtig für Blutbildung und Gehirnentwicklung. Die Eisenreserven aus der Schwangerschaft gehen um den 6. Monat zur Neige, Muttermilch enthält wenig Eisen. Deshalb ist Eisen der wichtigste Grund für Beikost. Gut verfügbar ist Eisen aus Fleisch (Häm-Eisen). Pflanzliches Eisen aus Hirse, Hafer, Linsen wird mit Vitamin C deutlich besser aufgenommen.", "en": "Important for blood formation and brain development. Iron stores from pregnancy run low around month 6 and breast milk contains little iron, which is the main reason for starting solids. Iron from meat (haem iron) is well absorbed. Plant iron from millet, oats and lentils is absorbed much better together with vitamin C."}], [{"de": "Vitamin C", "en": "Vitamin C"}, {"de": "Verbessert die Aufnahme von pflanzlichem Eisen um ein Mehrfaches. Darum kommt in Breie ohne Fleisch etwas Obst oder Vitamin-C-reicher Saft. Gute Quellen: Orange, Kiwi, Erdbeeren, Peperoni, Broccoli, Kohlrabi.", "en": "Multiplies the absorption of plant iron. That is why purées without meat get some fruit or vitamin C rich juice. Good sources: orange, kiwi, strawberries, peppers, broccoli, kohlrabi."}], [{"de": "Eiweiss", "en": "Protein"}, {"de": "Baustein für Wachstum. Babys brauchen pro Kilo Körpergewicht viel, absolut aber wenig (rund 10 g am Tag). Zu viel Eiweiss belastet die Nieren und steht im Verdacht, späteres Übergewicht zu fördern. Deshalb sind Kuhmilch als Getränk, Quark und grosse Fleischportionen im ersten Jahr nicht empfohlen.", "en": "The building block for growth. Babies need a lot per kilo of body weight but little in absolute terms (around 10 g a day). Too much protein strains the kidneys and is suspected of promoting later overweight. That is why cow's milk as a drink, quark and large meat portions are not recommended in the first year."}], [{"de": "Fett und Öl", "en": "Fat and oil"}, {"de": "Babys brauchen viel Energie auf kleinem Raum: 35 bis 45 Prozent der Energie sollen aus Fett kommen. Fett hilft, die Vitamine A, D, E und K aufzunehmen. Rapsöl ist ideal, weil es Omega-3-Fettsäuren für Gehirn und Augen liefert. Darum gehört in jeden Gemüsebrei etwa 1 EL Öl.", "en": "Babies need a lot of energy in a small volume: 35 to 45 percent of energy should come from fat. Fat helps absorb vitamins A, D, E and K. Rapeseed oil is ideal because it provides omega-3 fatty acids for brain and eyes. That is why every vegetable purée gets about 1 tbsp of oil."}], [{"de": "Jod", "en": "Iodine"}, {"de": "Nötig für die Schilddrüse und damit für Wachstum und Gehirn. Säuglingsnahrung ist mit Jod angereichert. Stillende sollten auf ihre eigene Jodversorgung achten. Ins Baby-Essen kommt trotzdem kein Salz, auch kein Jodsalz.", "en": "Needed for the thyroid and therefore for growth and the brain. Infant formula is fortified with iodine. Breastfeeding mothers should watch their own iodine supply. Baby food still gets no salt, not even iodised salt."}], [{"de": "Calcium", "en": "Calcium"}, {"de": "Für Knochen und Zähne. Im ersten Jahr kommt es vor allem aus Muttermilch oder Säuglingsnahrung, später auch aus dem Milch-Getreide-Brei.", "en": "For bones and teeth. In the first year it comes mainly from breast milk or formula, later also from milk & cereal porridge."}], [{"de": "Vitamin D", "en": "Vitamin D"}, {"de": "Für den Knochenaufbau. Über die Nahrung kommt fast keines, und Babys sollen nicht in die pralle Sonne. Deshalb wird im ersten Lebensjahr ein Vitamin-D-Präparat empfohlen (in der Schweiz als Tropfen, in Deutschland oft als Tablette mit Fluorid).", "en": "For bone development. Food provides almost none and babies should stay out of strong sun, so a vitamin D supplement is recommended in the first year (drops in Switzerland, often a tablet with fluoride in Germany)."}], [{"de": "Zink", "en": "Zinc"}, {"de": "Für Immunsystem und Wachstum. Steckt wie Eisen vor allem in Fleisch, ausserdem in Vollkorngetreide und Hülsenfrüchten.", "en": "For the immune system and growth. Like iron it is found mainly in meat, also in wholegrains and legumes."}]], "allerg": [[{"de": "Allgemein", "en": "General"}, {"de": "Allergene später einzuführen schützt nach heutigem Wissen nicht vor Allergien. Die Fachgesellschaften empfehlen, sie im ersten Lebensjahr nach und nach einzuführen, jeweils einzeln und in kleinen Mengen, und dann ein paar Tage zu beobachten. Bei Neurodermitis oder Allergien in der Familie vorher mit der Kinderarztpraxis sprechen.", "en": "According to current knowledge, introducing allergens later does not prevent allergies. Expert societies recommend introducing them gradually during the first year, one at a time and in small amounts, then watching for a few days. If your child has eczema or allergies run in the family, talk to your paediatrician first."}], [{"de": "Milch", "en": "Milk"}, {"de": "Kommt über Säuglingsnahrung früh ins Spiel. Kuhmilch und Joghurt im Brei erst in kleinen Mengen (siehe „Warum?“), als Getränk erst ab etwa 12 Monaten.", "en": "Comes in early via infant formula. Cow's milk and yoghurt in purée only in small amounts (see “Why?”), as a drink only from about 12 months."}], [{"de": "Ei", "en": "Egg"}, {"de": "Kann ab Beikoststart gegeben werden, aber immer vollständig durchgegart (hart gekocht, Rührei ganz gestockt), nie roh oder weich, wegen Salmonellen.", "en": "Can be given from the start of solids, but always fully cooked (hard-boiled, scrambled until set), never raw or soft, because of salmonella."}], [{"de": "Erdnuss", "en": "Peanut"}, {"de": "Früh und regelmässig gegeben kann Erdnuss das Allergierisiko senken. Nur als glattes Erdnussmus, dünn gestrichen oder in Brei gerührt. Ganze Erdnüsse und Nussstücke bis etwa 4 Jahre nie, Erstickungsgefahr.", "en": "Given early and regularly, peanut may lower the risk of allergy. Only as smooth peanut butter, thinly spread or stirred into purée. Never whole peanuts or nut pieces until about age 4 because of choking risk."}], [{"de": "Gluten", "en": "Gluten"}, {"de": "Steckt in Weizen, Dinkel, Hafer (meist), Gerste und Roggen. Kleine Mengen ab Beikoststart sind in Ordnung, Zöliakie lässt sich durch spätes oder frühes Einführen nicht verhindern.", "en": "Found in wheat, spelt, oats (usually), barley and rye. Small amounts from the start of solids are fine; coeliac disease cannot be prevented by introducing it early or late."}], [{"de": "Schalenfrüchte (Nüsse)", "en": "Tree nuts"}, {"de": "Wie Erdnuss: nur fein gemahlen oder als glattes Mus (Mandel-, Haselnuss-, Cashewmus). Ganze Nüsse bis etwa 4 Jahre tabu.", "en": "Like peanut: only finely ground or as smooth butter (almond, hazelnut, cashew). Whole nuts are off limits until about age 4."}], [{"de": "Fisch", "en": "Fish"}, {"de": "Ein- bis zweimal pro Woche statt Fleisch ist gut, fettreicher Fisch wie Lachs liefert Omega-3-Fettsäuren. Gründlich garen und alle Gräten entfernen. Grosse Raubfische wie Thunfisch oder Schwertfisch meiden (Quecksilber).", "en": "Once or twice a week instead of meat is good; oily fish like salmon provides omega-3 fatty acids. Cook thoroughly and remove all bones. Avoid large predatory fish such as tuna or swordfish (mercury)."}], [{"de": "Soja", "en": "Soy"}, {"de": "Tofu und Sojajoghurt sind möglich. Sojadrinks ersetzen keine Muttermilch oder Säuglingsnahrung.", "en": "Tofu and soy yoghurt are possible. Soy drinks do not replace breast milk or formula."}], [{"de": "Sesam", "en": "Sesame"}, {"de": "Als Sesammus (Tahin) gut einzuführen, zum Beispiel in Gemüsebrei oder Hummus. Ganze Sesamkörner sind unproblematisch, werden aber oft unverdaut ausgeschieden.", "en": "Easy to introduce as sesame paste (tahini), for example in vegetable purée or hummus. Whole sesame seeds are fine but often pass through undigested."}], [{"de": "Krebstiere und Weichtiere", "en": "Crustaceans and molluscs"}, {"de": "Garnelen, Muscheln und Tintenfisch sind für Babys unüblich. Wenn, dann nur vollständig gegart und frühestens zum Familienessen.", "en": "Prawns, mussels and squid are unusual for babies. If at all, only fully cooked and at the earliest once your child eats family meals."}], [{"de": "Sellerie, Senf, Lupine, Sulfite", "en": "Celery, mustard, lupin, sulphites"}, {"de": "Stecken vor allem in Fertigprodukten, Saucen und Gewürzmischungen. Bei Gläschen lohnt sich ein Blick auf die Zutatenliste, Sellerie ist dort häufig.", "en": "Found mainly in ready-made products, sauces and seasoning mixes. With jars it is worth checking the ingredients, celery is common there."}]], "why": [[{"de": "Warum Kuhmilch und Joghurt erst ab {MILK} Monaten?", "en": "Why cow's milk and yoghurt only from {MILK} months?"}, {"de": "Kuhmilch und Joghurt enthalten etwa dreimal so viel Eiweiss und deutlich mehr Mineralstoffe als Muttermilch. Das belastet die noch unreifen Nieren. Ausserdem enthält Kuhmilch kaum Eisen, hemmt die Eisenaufnahme und kann bei grossen Mengen den Darm reizen, sodass kleine Mengen Blut verloren gehen. In kleinen Mengen im Brei ist sie ab dem {MILK}. Monat in Ordnung ({ORG}), als Getränk erst ab etwa 12 Monaten.", "en": "Cow's milk and yoghurt contain about three times as much protein and much more minerals than breast milk, which strains immature kidneys. Cow's milk also contains hardly any iron, inhibits iron absorption and in large amounts can irritate the gut so that small amounts of blood are lost. Small amounts in purée are fine from month {MILK} ({ORG}), as a drink only from about 12 months."}], [{"de": "Warum kein Quark und Frischkäse?", "en": "Why no quark and cream cheese?"}, {"de": "Quark hat rund 10 bis 12 g Eiweiss pro 100 g, gut doppelt so viel wie Joghurt. Schon eine kleine Portion liefert einen grossen Teil des Tagesbedarfs. Deshalb wird er im ersten Lebensjahr nicht empfohlen.", "en": "Quark contains around 10 to 12 g protein per 100 g, more than twice as much as yoghurt. Even a small portion covers a large part of the daily need, so it is not recommended in the first year."}], [{"de": "Warum kein Honig?", "en": "Why no honey?"}, {"de": "Honig kann Sporen des Bakteriums Clostridium botulinum enthalten. Im unreifen Darm von Säuglingen können sie auskeimen und gefährlichen Säuglingsbotulismus auslösen. Das gilt auch für gekochten Honig und Honig in Fertigprodukten. Ab dem ersten Geburtstag ist der Darm ausgereift genug.", "en": "Honey can contain spores of the bacterium Clostridium botulinum. In an infant's immature gut they can germinate and cause dangerous infant botulism. This also applies to cooked honey and honey in ready-made products. From the first birthday the gut is mature enough."}], [{"de": "Warum kein Salz?", "en": "Why no salt?"}, {"de": "Die Nieren eines Babys können Natrium noch schlecht ausscheiden. Alle Lebensmittel enthalten von Natur aus genug Salz. Für das Familienessen erst nach dem Abnehmen der Babyportion würzen.", "en": "A baby's kidneys cannot yet excrete sodium well. All foods naturally contain enough salt. For family meals, season only after taking out the baby's portion."}], [{"de": "Warum kein Zucker?", "en": "Why no sugar?"}, {"de": "Zucker liefert nur Energie ohne Nährstoffe, schadet den ersten Zähnen und gewöhnt an Süsses. Obst süsst den Brei ausreichend.", "en": "Sugar provides only energy without nutrients, harms the first teeth and creates a taste for sweetness. Fruit sweetens purée enough."}], [{"de": "Warum Öl in jeden Gemüsebrei?", "en": "Why oil in every vegetable purée?"}, {"de": "Gemüse allein liefert zu wenig Energie. Öl macht den Brei sättigend, liefert wichtige Fettsäuren und hilft, fettlösliche Vitamine aufzunehmen. Gläschen enthalten oft wenig Fett, daher dort 1 TL Rapsöl ergänzen.", "en": "Vegetables alone provide too little energy. Oil makes the purée filling, provides essential fatty acids and helps absorb fat-soluble vitamins. Jars often contain little fat, so add 1 tsp rapeseed oil."}], [{"de": "Warum Fleisch?", "en": "Why meat?"}, {"de": "Fleisch liefert gut verfügbares Eisen und Zink. Kleine Mengen (etwa 30 g) reichen. Vegetarische Breie sind möglich, brauchen aber eisenreiches Getreide und Vitamin C, am besten mit Begleitung durch die Kinderarztpraxis.", "en": "Meat provides well-absorbed iron and zinc. Small amounts (about 30 g) are enough. Vegetarian purées are possible but need iron-rich cereals and vitamin C, ideally with guidance from your paediatrician."}], [{"de": "Warum nicht roh?", "en": "Why nothing raw?"}, {"de": "Rohmilch, rohe oder weiche Eier, roher Fisch und rohes Fleisch können Listerien, Salmonellen oder andere Keime enthalten. Für Babys deshalb alles gut durchgaren.", "en": "Raw milk, raw or soft eggs, raw fish and raw meat can contain listeria, salmonella or other germs. For babies, cook everything thoroughly."}], [{"de": "Warum keine ganzen Nüsse?", "en": "Why no whole nuts?"}, {"de": "Kleine, harte Lebensmittel wie Nüsse, ganze Trauben, rohe Karottenstücke oder Popcorn können eingeatmet werden. Bis etwa 4 Jahre nur gemahlen, als Mus oder gut zerkleinert anbieten.", "en": "Small, hard foods such as nuts, whole grapes, raw carrot pieces or popcorn can be inhaled. Until about age 4 offer them only ground, as butter or well chopped."}], [{"de": "Warum Brei nur einmal aufwärmen?", "en": "Why reheat purée only once?"}, {"de": "Beim Warmhalten und mehrfachen Aufwärmen vermehren sich Keime. In Spinat, Randen oder Fenchel kann sich zudem Nitrat zu Nitrit umwandeln. Daher nur die benötigte Menge erwärmen und Reste wegwerfen.", "en": "Keeping food warm or reheating it several times lets germs multiply. In spinach, beetroot or fennel, nitrate can also turn into nitrite. So warm only what you need and throw away leftovers."}], [{"de": "Warum Reisdrinks und Reiswaffeln nur selten?", "en": "Why rice drinks and rice cakes only rarely?"}, {"de": "Reis nimmt aus dem Boden mehr Arsen auf als andere Getreide. Reisdrinks sind für Kleinkinder nicht geeignet, Reiswaffeln und Reisflocken besser nur ab und zu und abwechselnd mit anderen Getreiden.", "en": "Rice absorbs more arsenic from the soil than other cereals. Rice drinks are not suitable for young children; rice cakes and rice flakes are best only occasionally, alternating with other cereals."}]]};
+const ORGN={ch:{de:"BLV",en:"FSVO"},de:{de:"Netzwerk Gesund ins Leben",en:"Gesund ins Leben network"},at:{de:"Österreichische Beikostempfehlungen",en:"Austrian recommendations"}};
+let isub="need";
+function renderInfo(){
+  const en=cfg.lang==="en", lg=en?"en":"de", X=o=>o[lg].replace(/\{MILK\}/g,CC().milkAge).replace(/\{ORG\}/g,(ORGN[cfg.country]||ORGN.ch)[lg]);
+  const tabs=en?[["need","Daily needs"],["nutr","Nutrients"],["allerg","Allergens"],["why","Why?"]]:[["need","Tagesbedarf"],["nutr","Nährstoffe"],["allerg","Allergene"],["why","Warum?"]];
+  $("#iSeg").innerHTML=tabs.map(([k,n])=>`<button data-isub="${k}" class="${isub===k?"on":""}">${n}</button>`).join("");
+  $("#iSeg").onclick=e=>{const k=e.target.dataset.isub; if(k){isub=k; renderInfo();}};
+  const N=(v,d=0)=>(+v||0).toLocaleString(LOCALE(),{minimumFractionDigits:d,maximumFractionDigits:d});
+  let h="";
+  if(isub==="need"){
+    const age=ageMonths(), m=lastM(), kg=m?m.kg:null, es=log.filter(e=>e.date===today());
+    const tot={k:0,fe:0,vc:0,p:0}; es.forEach(e=>{const t=sums(e.items); ["k","fe","vc","p"].forEach(k=>tot[k]+=t[k]*e.eaten)});
+    const pPer=age!==null&&age<6?1.3:1.1, pRef=kg?pPer*kg:10, eRef=energyNeed();
+    const R=[
+      [en?"Energy":"Energie", eRef||650, eRef?`~${N(eRef)} kcal`:(en?"approx. 600–700 kcal":"ca. 600–700 kcal"), tot.k, "kcal", eRef?(en?"Estimate for your child (FAO/WHO)":"Schätzung für dein Kind (FAO/WHO)"):(en?"Enter weight under Child for a personal estimate":"Gewicht unter „Kind“ eintragen für eine persönliche Schätzung")],
+      [en?"Protein":"Eiweiss", pRef, `${kg?"":"~"}${N(pRef,1)} g`, tot.p, "g", kg?`${N(pPer,1)} g/kg`:(en?"approx., depends on weight":"ca., hängt vom Gewicht ab")],
+      [en?"Iron":"Eisen", 11, "11 mg", tot.fe, "mg", en?"Most important nutrient from solids":"Wichtigster Nährstoff aus der Beikost"],
+      ["Vitamin C", 20, "20 mg", tot.vc, "mg", en?"Helps iron absorption":"Hilft bei der Eisenaufnahme"],
+      [en?"Fat":"Fett", null, en?"35–45 % of energy":"35–45 % der Energie", null, "", en?"e.g. 1 tbsp oil per vegetable purée":"z. B. 1 EL Öl pro Gemüsebrei"],
+      ["Calcium", null, "330 mg", null, "", en?"Mainly from milk":"Vor allem aus Milch"],
+      [en?"Iodine":"Jod", null, "80 µg", null, "", en?"Formula is fortified":"Säuglingsnahrung ist angereichert"],
+      [en?"Zinc":"Zink", null, "2.5 mg", null, "", en?"Meat, wholegrains, legumes":"Fleisch, Vollkorn, Hülsenfrüchte"],
+      ["Vitamin D", null, "10 µg (400 IE)", null, "", en?"As a supplement, not from food":"Als Präparat, nicht über das Essen"],
+      ["Vitamin K", null, "10 µg", null, "", en?"Green vegetables":"Grünes Gemüse"]];
+    h+=`<div class="card"><div class="lbl">${en?"Per day, 4 to 12 months":"Pro Tag, 4 bis 12 Monate"}${age!==null?` · ${en?"your child":"dein Kind"}: ${age} ${en?"months":"Monate"}`:""}</div>`+R.map(([n,ref,refT,val,u,d])=>`<div class="item" style="display:block"><div style="display:flex;justify-content:space-between;gap:8px"><div class="n">${n}</div><div class="n">${refT}</div></div><div class="d">${d}</div>${ref&&val!==null?`<div style="height:8px;background:var(--soft);border-radius:6px;margin-top:6px;overflow:hidden"><div style="height:100%;width:${Math.min(100,val/ref*100)}%;background:var(--accent)"></div></div><div class="d" style="margin-top:2px">${en?"Today from solids":"Heute aus Beikost"}: ${N(val,u==="mg"?1:0)} ${u}</div>`:""}</div>`).join("")+`</div><p class="note" style="padding:4px 6px">${X(INFO.needNote)} ${en?"Source: D-A-CH reference values (DGE, ÖGE, SGE).":"Quelle: D-A-CH-Referenzwerte (DGE, ÖGE, SGE)."}</p>`;
+  } else {
+    const list=INFO[isub];
+    h+=`<div class="card">`+list.map(([t,b])=>`<details class="item" style="display:block"><summary class="n" style="cursor:pointer">${esc(X(t))}</summary><div class="d" style="margin-top:6px;line-height:1.5">${esc(X(b))}</div></details>`).join("")+`</div>`;
+    h+=`<p class="note" style="padding:4px 6px">${en?"General information based on the recommendations of the FSVO/SGE (CH), Gesund ins Leben (DE) and Richtig essen von Anfang an (AT). Not medical advice.":"Allgemeine Informationen nach den Empfehlungen von BLV/SGE (CH), Gesund ins Leben (DE) und Richtig essen von Anfang an (AT). Keine medizinische Beratung."}</p>`;
+  }
+  $("#infoBody").innerHTML=h;
+}
 function renderAll(){ renderMeal(); renderSaved(); renderStock(); renderKid(); renderFoods(); renderDay(); renderRecipes(); if(document.querySelector("#s-week.on")) renderWeek(); }
 renderAll();
 if("serviceWorker" in navigator&&location.protocol==="https:") navigator.serviceWorker.register("sw.js").catch(()=>{});
