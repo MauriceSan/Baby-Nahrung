@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bring Me Down</title>
+<meta name="description" content="Die App für alle, die sich zu gut finden. Damit du auf dem Boden bleibst.">
+<meta name="theme-color" content="#1c1c1e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Bring Me Down">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+:root{--bg:#1c1c1e;--card:#2c2c2e;--line:#3a3a3c;--txt:#f2f2ef;--mut:#a1a1a6;--red:#e63946;--gold:#d4a84b;--ok:#4caf7a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+body{padding:env(safe-area-inset-top) 0 calc(72px + env(safe-area-inset-bottom))}
+header{padding:18px 20px 6px;text-align:center}
+header h1{margin:0;font-size:26px;letter-spacing:2px;font-weight:800}
+header p{margin:2px 0 0;color:var(--mut);font-size:14px}
+main{padding:8px 16px;max-width:560px;margin:0 auto}
+.card{background:var(--card);border-radius:16px;padding:16px;margin:12px 0}
+.card h2{margin:0 0 8px;font-size:13px;letter-spacing:1.5px;text-transform:uppercase;color:var(--mut);font-weight:700}
+.quote{font-size:20px;line-height:1.4;font-weight:600;min-height:56px}
+.small{font-size:13px;color:var(--mut)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+button{font:inherit;border:0;border-radius:12px;padding:10px 14px;background:var(--line);color:var(--txt);cursor:pointer}
+button:active{transform:scale(.97)}
+.btn-red{background:var(--red);color:#fff;font-weight:700}
+.btn-gold{background:var(--gold);color:#1c1c1e;font-weight:700}
+.big{display:block;width:240px;height:240px;margin:18px auto;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff5c68,#b3202c);box-shadow:0 10px 0 #7a1219,0 16px 30px rgba(0,0,0,.5);color:#fff;font-size:26px;font-weight:900;letter-spacing:1px;line-height:1.15;transition:transform .08s,box-shadow .08s}
+.big:active{transform:translateY(8px);box-shadow:0 2px 0 #7a1219,0 6px 14px rgba(0,0,0,.5)}
+.big:disabled{filter:grayscale(1);opacity:.5}
+.meter{height:14px;background:var(--line);border-radius:7px;overflow:hidden;margin:8px 0 4px}
+.meter>div{height:100%;background:linear-gradient(90deg,var(--ok),var(--gold),var(--red));transition:width .6s}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.stats b{display:block;font-size:22px}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:rgba(28,28,30,.96);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);backdrop-filter:blur(10px)}
+nav button{flex:1;background:none;border-radius:0;padding:10px 0 8px;color:var(--mut);font-size:11px}
+nav button span{display:block;font-size:20px;margin-bottom:2px}
+nav button.on{color:var(--txt)}
+section{display:none}section.on{display:block}
+label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
+input,select{width:100%;font:inherit;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:#1c1c1e;color:var(--txt)}
+.list{list-style:none;padding:0;margin:0}
+.list li{padding:10px 0;border-bottom:1px solid var(--line);display:flex;gap:10px;align-items:flex-start}
+.list li:last-child{border:0}
+.list li p{margin:0;flex:1}
+.list li button{padding:4px 8px;font-size:14px}
+.badge{display:inline-block;background:var(--gold);color:#1c1c1e;border-radius:6px;padding:1px 6px;font-size:11px;font-weight:800;vertical-align:middle}
+.lock{text-align:center;padding:10px 0}
+.toast{position:fixed;left:16px;right:16px;top:calc(env(safe-area-inset-top) + 10px);background:#fff;color:#111;border-radius:14px;padding:12px 14px;box-shadow:0 8px 24px rgba(0,0,0,.4);font-weight:600;transform:translateY(-150%);transition:transform .3s;z-index:9;max-width:560px;margin:0 auto}
+.toast.on{transform:none}
+.pop{animation:pop .35s}
+@keyframes pop{0%{transform:scale(.9);opacity:0}100%{transform:none;opacity:1}}
+.seg{display:flex;background:var(--line);border-radius:10px;padding:3px}
+.seg button{flex:1;padding:8px 4px;background:none;font-size:14px}
+.seg button.on{background:var(--card);font-weight:700}
+.ad{font-size:15px;color:#d8d8d4}
+.ad h3{font-size:14px;margin:14px 0 4px;letter-spacing:1px}
+ol.steps{padding-left:20px;margin:6px 0}
+ol.steps li{margin:4px 0}
+code{background:#111;padding:1px 5px;border-radius:5px;font-size:13px;word-break:break-all}
+.hide{display:none!important}
+.kal{background:#0b0b0b;border:1px solid #333}
+.kal .quote{font-size:24px;font-weight:800;line-height:1.25}
+.btn-light{background:#f2f2ef;color:#111;font-weight:700}
+</style>
+</head>
+<body>
+<div class="toast" id="toast"></div>
+<header>
+  <h1>BRING ME DOWN</h1>
+  <p>damit du auf dem Boden bleibst!</p>
+</header>
+<main>
+
+<!-- ===== Onboarding ===== -->
+<section id="s-setup">
+  <div class="card">
+    <h2>Willkommen</h2>
+    <p>Kennst du das Gefühl, dass du langsam glaubst, ein richtig guter Mitarbeiter zu sein? Höchste Zeit, etwas dagegen zu unternehmen.</p>
+    <p class="small">Damit die Ernüchterung persönlich wird, brauchen wir ein paar Angaben. Alles bleibt auf deinem iPhone.</p>
+    <label for="f-name">Dein Vorname</label>
+    <input id="f-name" autocomplete="given-name" placeholder="z. B. Maurice">
+    <label for="f-rolle">Dein Job (so wie du ihn nennst)</label>
+    <input id="f-rolle" placeholder="z. B. Teamleiter, Lagerist, Pflegefachmann">
+    <label for="f-firma">Firma (optional)</label>
+    <input id="f-firma" placeholder="z. B. Muster AG">
+    <div class="row"><button class="btn-red" id="b-start" style="flex:1">Los, hol mich runter</button></div>
+  </div>
+</section>
+
+<!-- ===== Heute ===== -->
+<section id="s-home">
+  <div class="card">
+    <h2>Selbstachtung</h2>
+    <div class="meter"><div id="m-bar" style="width:100%"></div></div>
+    <div class="small" id="m-txt"></div>
+  </div>
+  <div class="card">
+    <h2>Deine Bedeutung im Betrieb · <span id="d-date"></span></h2>
+    <div class="quote" id="d-quote"></div>
+  </div>
+  <div class="card">
+    <h2>Kleine Beleidigung</h2>
+    <div class="quote pop" id="b-quote"></div>
+    <div class="row">
+      <button class="btn-red" id="b-next">Noch eine</button>
+      <button id="b-share-b">Teilen</button>
+      <button id="b-fav-b">☆ Merken</button>
+    </div>
+  </div>
+  <div class="card kal">
+    <h2>Anti-Motivation · Woche <span id="a-week"></span></h2>
+    <div class="quote pop" id="a-quote"></div>
+    <div class="row">
+      <button class="btn-light" id="b-anti">Neuer Spruch</button>
+      <button id="b-share-a">Teilen</button>
+      <button id="b-fav-a">☆ Merken</button>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Für deinen Status</h2>
+    <div class="quote pop" id="i-quote" style="font-size:18px"></div>
+    <div class="row">
+      <button id="b-ich">Anderer</button>
+      <button id="b-share-i">Teilen</button>
+      <button id="b-fav-i">☆ Merken</button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="stats">
+      <div><b id="st-total">0</b><span class="small">Abreibungen</span></div>
+      <div><b id="st-streak">0</b><span class="small">Tage in Folge</span></div>
+      <div><b id="st-low">100%</b><span class="small">Tiefstwert</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Premium ===== -->
+<section id="s-prem">
+  <div class="card lock" id="p-lock">
+    <h2>Premium-Version</h2>
+    <p><b>Für alle, denen gewöhnliche Beleidigungen nicht mehr reichen!</b></p>
+    <p>Mit dem exklusiven BRING-ME-DOWN-Button kannst du jederzeit eine individuelle Beleidigung abrufen. Ein Knopfdruck genügt.</p>
+    <p class="small">Preis: CHF 0.00 pro Monat. Bezahlt wird mit deinem Ego.</p>
+    <button class="btn-gold" id="b-sub" style="width:100%;padding:14px">Jetzt abonnieren</button>
+    <p class="small">Die Kollegen werden es dir danken.</p>
+  </div>
+  <div id="p-on" class="hide">
+    <div class="card">
+      <h2>Härtegrad</h2>
+      <div class="seg" id="seg-hart">
+        <button data-v="1">Mild</button><button data-v="2">Mittel</button><button data-v="3">Chef-Modus</button>
+      </div>
+    </div>
+    <button class="big" id="b-bmd">BRING<br>ME<br>DOWN</button>
+    <div class="card">
+      <h2>Deine massgeschneiderte Abreibung <span class="badge">PREMIUM</span></h2>
+      <div class="quote" id="p-quote">Drück den roten Knopf. Wenn du dich traust.</div>
+      <div class="row">
+        <button id="b-speak">🔊 Vorlesen</button>
+        <button id="b-share-p">Teilen</button>
+        <button id="b-fav-p">☆ Merken</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Merkliste ===== -->
+<section id="s-favs">
+  <div class="card">
+    <h2>Gemerkte Abreibungen</h2>
+    <ul class="list" id="fav-list"></ul>
+    <p class="small" id="fav-empty">Noch nichts gemerkt. Tipp auf «☆ Merken», wenn ein Spruch besonders gut sitzt.</p>
+  </div>
+  <div class="card">
+    <h2>Verlauf (letzte 30)</h2>
+    <ul class="list" id="hist-list"></ul>
+  </div>
+</section>
+
+<!-- ===== Einstellungen ===== -->
+<section id="s-set">
+  <div class="card">
+    <h2>Über dich</h2>
+    <label for="e-name">Vorname</label><input id="e-name">
+    <label for="e-rolle">Job</label><input id="e-rolle">
+    <label for="e-firma">Firma</label><input id="e-firma">
+    <label for="e-kollege">Lieblingskollege oder -kollegin (optional, für Premium)</label><input id="e-kollege" placeholder="z. B. Sandra">
+    <div class="row"><button class="btn-red" id="b-save">Speichern</button></div>
+  </div>
+  <div class="card">
+    <h2>Regelmässige Beleidigungen</h2>
+    <label for="e-int">Solange die App offen ist, alle</label>
+    <select id="e-int">
+      <option value="0">aus</option>
+      <option value="15">15 Minuten</option>
+      <option value="30">30 Minuten</option>
+      <option value="60">60 Minuten</option>
+      <option value="120">2 Stunden</option>
+    </select>
+    <div class="row"><button id="b-notif">Mitteilungen erlauben</button></div>
+    <p class="small" id="notif-state"></p>
+    <h3 style="font-size:15px;margin:16px 0 4px">Täglich automatisch (empfohlen)</h3>
+    <p class="small">iPhone-Web-Apps dürfen ohne eigenen Server keine Erinnerungen planen. Mit der Kurzbefehle-App klappt es trotzdem:</p>
+    <ol class="steps small">
+      <li>App <b>Kurzbefehle</b> öffnen → <b>Automation</b> → <b>+</b> → <b>Tageszeit</b>, z. B. 08:30, Werktage.</li>
+      <li>«Sofort ausführen» wählen, dann Aktion <b>URL öffnen</b> mit:<br><code id="auto-url"></code></li>
+      <li>Fertig. Jeden Morgen öffnet sich deine Tages-Ernüchterung.</li>
+    </ol>
+    <div class="row"><button id="b-copy-url">Link kopieren</button></div>
+  </div>
+  <div class="card ad">
+    <h2>Unsere Philosophie</h2>
+    <p>Warum viel Geld für Mitarbeiterschulungen ausgeben, wenn man mit ein paar gezielten Beleidigungen auch verhindern kann, dass sich jemand für einen Leistungsträger hält?</p>
+    <p><b>BRING ME DOWN</b> – wir machen dich nicht besser. Aber wir sorgen dafür, dass du es auch nicht mehr glaubst!</p>
+    <p class="small">Satire. Alle Sprüche sind augenzwinkernd gemeint. Du bist (wahrscheinlich) gar nicht so schlimm.</p>
+  </div>
+  <div class="card">
+    <h2>Daten</h2>
+    <div class="row">
+      <button id="b-unsub">Premium kündigen</button>
+      <button id="b-reset">Alles zurücksetzen</button>
+    </div>
+  </div>
+</section>
+</main>
+
+<nav>
+  <button data-s="home" class="on"><span>⬇︎</span>Heute</button>
+  <button data-s="prem"><span>🔴</span>Premium</button>
+  <button data-s="favs"><span>☆</span>Merkliste</button>
+  <button data-s="set"><span>⚙︎</span>Einstellungen</button>
+</nav>
+
+<script>
+"use strict";
+/* ================= Texte ================= */
+// Basis: kleine Beleidigungen. {n}=Name, {r}=Job, {f}=Firma
+const BASIS = [
+  "Dein Bürostuhl hat mehr Rückgrat bewiesen als du im letzten Meeting.",
+  "Die Kaffeemaschine wird öfter vermisst als du.",
+  "Wenn du krank bist, fragt keiner, wie es dir geht. Sie fragen, wo der Schlüssel ist.",
+  "Deine besten Ideen hatte schon jemand anderes. Letztes Jahr. Besser.",
+  "Du bist nicht unverzichtbar. Du bist nur noch nicht ersetzt worden.",
+  "Dein Lebenslauf liest sich wie eine Packungsbeilage: lang, und niemand liest ihn.",
+  "Du arbeitest hart. Nur halt nicht unbedingt an den richtigen Sachen.",
+  "Deine Mails haben die Wirkung einer Gratiszeitung im Regen.",
+  "Du bist die Fussnote in der Erfolgsgeschichte deiner Abteilung.",
+  "Dein Name steht in keinem Organigramm. Nur auf der Kaffeeliste.",
+  "Selbst dein Out-of-Office klingt motivierter als du.",
+  "Du hast das Potenzial zu Grossem. Es schläft nur sehr tief.",
+  "Dein Beitrag im Meeting wurde protokolliert als «…».",
+  "Du bist wie ein Montag: Man kommt nicht drum herum, aber freuen tut sich keiner.",
+  "Die Praktikantin hat in drei Tagen mehr gelernt als du in drei Jahren.",
+  "Wenn Arbeit ein Sport wäre, wärst du der Ersatz vom Ersatz.",
+  "Dein Passwort ist sicherer als deine Stelle.",
+  "Deine Leistung ist konstant. Konstant knapp über dem Minimum.",
+  "Du denkst, du bist der Motor? Du bist das Wunderbäumchen am Rückspiegel.",
+  "Auch heute wieder: anwesend. Immerhin.",
+  "Die Pflanze im Flur hat dieses Jahr mehr Wachstum gezeigt als du.",
+  "Dein Zeiterfassungs-System ist der einzige Ort, an dem du Spuren hinterlässt.",
+  "«Ich mach das schnell» ist bei dir eine Zeitangabe von ungefähr drei Wochen.",
+  "Du bist so wichtig, dass sogar der Drucker dich ignoriert.",
+  "Dein Feedbackgespräch dauerte vier Minuten. Drei davon über das Wetter.",
+  "Wenn du kündigst, schreibt man dir eine Karte. Mit falsch geschriebenem Namen.",
+  "Deine Excel-Liste hat mehr Persönlichkeit als deine Präsentation.",
+  "Du bist der Grund, warum es «Rückfragen» gibt.",
+  "Du hast heute schon viel erreicht: den Parkplatz.",
+  "Dein Teams-Status «Verfügbar» lügt. Du bist höchstens anwesend.",
+  "Du bist das Komma im Satz der Firma. Kann man auch weglassen.",
+  "Dein grösster Erfolg dieses Quartal: das Mittagessen nicht verpasst.",
+  "Du bist wie das WLAN im Sitzungszimmer: theoretisch da, praktisch umstritten.",
+  "Niemand sagt «Frag mal {n}». Niemand.",
+  "Als {r} bist du ersetzbar. Durch eine Checkliste. Eine kurze.",
+  "Bei {f} kennt man dich. Als «der/die mit der Tasse».",
+  "{n}, deine Selbsteinschätzung und die Realität haben sich lange nicht mehr gesehen.",
+  "Du bist nicht die Lösung. Du bist ein spannender Zwischenschritt.",
+  "Wenn du nicht da bist, läuft alles. Nur etwas leiser.",
+  "Dein Fleiss ist bewundernswert. Das Ergebnis eher weniger.",
+  "Du bringst frischen Wind ins Team. Meistens durch das offene Fenster.",
+  "«Da müsste man mal …» ist nicht dasselbe wie «ich habe gemacht».",
+  "Dein Jahresziel war ambitioniert. Dein Jahr eher nicht.",
+  "Die Zügelkiste in der Ecke hat mehr Projekte überlebt als du abgeschlossen.",
+  "Der Chef weiss, wie du heisst. Ungefähr.",
+  "Du bist die Gratis-Testversion eines Mitarbeiters.",
+  "Du hast Ecken und Kanten. Vor allem in deinen Berichten.",
+  "Heute ist ein guter Tag, um nicht zu glauben, du seist unersetzlich.",
+  "Dein Einfluss auf den Umsatz liegt im Bereich der Rundungsdifferenz.",
+  "Du bist kein Leistungsträger. Du bist ein Leistungs-Mitträger. Manchmal.",
+  "Du bist nicht überfordert. Du bist nur sehr gründlich darin, nichts fertig zu machen.",
+  "Deine To-do-Liste hat inzwischen eine eigene Archiv-Funktion.",
+  "Wenn Kompetenz ansteckend wäre, wärst du nachweislich geimpft.",
+  "Du bist das «Antworten allen» unter den Mitarbeitenden.",
+  "Du denkst ausserhalb der Box. Weil du die Box nicht gefunden hast.",
+  "Du hast heute wieder alles gegeben. Wo genau, ist noch unklar.",
+  "Dein Kalender ist voll. Mit Erinnerungen an Dinge, die du verschoben hast.",
+  "Die Kollegen nennen dich «Allrounder». Weil du überall ein bisschen im Weg stehst.",
+  "Du bist so produktiv wie ein Ladekabel, das nur in einer Position funktioniert.",
+  "Du warst heute pünktlich. Wir haben es in der Teamsitzung erwähnt. Als Kuriosum.",
+  "Dein Tag hatte einen klaren Höhepunkt: den Feierabend.",
+  "Hinter deinem Rücken sagt man nur Gutes. Weil man dich vergessen hat.",
+  "Du bist wie ein Updatehinweis: kommt immer im falschen Moment und keiner will ihn.",
+  "Deine Meinung ist wichtig. Für dich.",
+  "Du arbeitest nicht im Homeoffice. Du wohnst nur sehr nah am Laptop.",
+  "Deine Pausen haben Pausen.",
+  "Du bist eine Bereicherung. Für die Kantine.",
+  "Wenn du «kurz» sagst, holen alle anderen Proviant.",
+  "Du hast das Zeug zum Chef. Es liegt nur gerade im Fundbüro.",
+  "{n}, wenn deine Selbstüberschätzung Miete zahlen müsste, wärst du reich."
+];
+// Anti-Motivation: trocken, kurz, im Stil eines Abreisskalenders (eigene Texte)
+const ANTI = [
+  "Glaub an dich. Einer muss es ja tun.",
+  "Träume nicht dein Leben. Schlaf einfach weiter.",
+  "Hinter jedem erfolgreichen Menschen steht jemand. Bei dir steht nur der Kopierer.",
+  "Du kannst alles schaffen. Nur halt nicht heute.",
+  "Gib niemals auf. Fang am besten gar nicht erst an.",
+  "Der frühe Vogel fängt den Wurm. Du bist der Wurm.",
+  "Du bist einzigartig. Genau wie alle anderen auch.",
+  "Wenn das Leben dir Zitronen gibt, ist es wahrscheinlich ein Versehen.",
+  "Erfolg hat drei Buchstaben: TUN. Du hast heute zwei davon vergessen.",
+  "Ziele sind wichtig. Damit man weiss, was man nicht erreicht hat.",
+  "Heute ist der erste Tag vom Rest deiner Mittelmässigkeit.",
+  "Lächle. Es verwirrt die Leute.",
+  "Mach heute etwas, worauf du morgen stolz bist. Zum Beispiel früher Feierabend.",
+  "Jeder Tag ist eine neue Chance, die gleichen Fehler zu machen.",
+  "Du bist nicht faul. Du bist im Energiesparmodus.",
+  "Perfektion ist unerreichbar. Bei dir sogar Durchschnitt.",
+  "Wer nichts macht, macht nichts falsch. Du bist also fehlerfrei.",
+  "Es gibt keine dummen Fragen. Aber du hast schon einige sehr nahe dran gestellt.",
+  "Folge deinem Herzen. Dein Kopf hat eh keinen Plan.",
+  "Die Treppe zum Erfolg ist heute leider gesperrt. Nimm den Lift nach unten.",
+  "Sei du selbst. Alle anderen sind schon vergeben. Leider.",
+  "Montag. Mehr gibt es dazu nicht zu sagen.",
+  "Wochenmitte. Halbzeit. Der Gegner führt.",
+  "Freitag ist erst morgen. Oder übermorgen. Oder nächste Woche.",
+  "Nicht jeder Tag ist gut. Aber dieser hier ist es auch nicht.",
+  "Du bist auf dem richtigen Weg. Nur in die falsche Richtung.",
+  "Kleine Schritte führen auch ans Ziel. Irgendwann. Vielleicht. Nach der Pensionierung.",
+  "Dein Potenzial ist grenzenlos. Grenzenlos klein.",
+  "Wer hoch fliegt, fällt tief. Bleib lieber unten. Da kennst du dich aus.",
+  "Ruhe ist die Kraft. Du bist offenbar sehr kräftig.",
+  "Vertraue dem Prozess. Der Prozess vertraut dir nicht.",
+  "Atme tief ein. Und dann wieder an die Arbeit.",
+  "Der Weg ist das Ziel. Darum kommst du nie an.",
+  "Glück ist, wenn das Meeting ausfällt.",
+  "Probleme sind Chancen in Arbeitskleidung. Du hast sehr viele Chancen.",
+  "Du hast heute schon viel erreicht. Aufstehen zählt dazu. Knapp.",
+  "Auch ein blindes Huhn findet mal ein Korn. Du suchst noch.",
+  "Wer zuletzt lacht, hat den Witz nicht verstanden. Hallo.",
+  "Gute Laune ist ansteckend. Halt bitte Abstand.",
+  "Positiv denken! Zum Beispiel: Schlimmer geht immer.",
+  "Es ist nie zu spät, aufzugeben.",
+  "Mach es wie die Sonne: Geh früh unter.",
+  "Wenn du denkst, es geht nicht mehr, kommt von irgendwo ein neues Ticket her.",
+  "Kopf hoch. Dann siehst du die Wasserflecken an der Decke besser.",
+  "Du bist stärker, als du denkst. Aber leider auch langsamer.",
+  "Morgen wird alles besser. Das hast du gestern auch gesagt.",
+  "Ohne Fleiss kein Preis. Ohne dich übrigens auch.",
+  "Wer Visionen hat, sollte zum Arzt. Du bist kerngesund.",
+  "Es kommt nicht darauf an, wie oft du fällst. Sondern wie lange du liegen bleibst. Respekt.",
+  "Steh zu deinen Fehlern. Es sind ja genug da, um sich anzulehnen.",
+  "Heute ist ein guter Tag. Für jemand anderen.",
+  "Mut ist, trotzdem zur Arbeit zu kommen.",
+  "Du bist das Licht am Ende des Tunnels. Leider ein entgegenkommender Zug.",
+  "Bleib so, wie du bist. Ändern klappt bei dir eh nicht.",
+  "Arbeit adelt. Du bleibst bürgerlich.",
+  "Jeder ist seines Glückes Schmied. Du hast den Hammer verlegt.",
+  "Erwarte nichts. Dann wirst du von dir auch nicht enttäuscht.",
+  "Wer nicht wagt, der nicht verliert. Clever.",
+  "Was dich nicht umbringt, macht dich auch nicht unbedingt schlauer.",
+  "Du bist auf einem guten Weg. Er heisst Feierabend.",
+  "Denk daran: Irgendwo auf der Welt ist gerade jemand produktiver als du. Eigentlich überall.",
+  "Bleib hungrig. Der Znüni ist eh schon weg.",
+  "Ein Lächeln kostet nichts. Ist bei dir also preislich angemessen.",
+  "Niemand ist perfekt. Du bist da keine Ausnahme. Eher die Regel.",
+  "Heute keine Ausreden! Morgen dann wieder.",
+  "Plane deinen Tag. Dann weisst du wenigstens, was du nicht gemacht hast.",
+  "Du kannst nicht alle glücklich machen. Du bist nicht Feierabend.",
+  "Erfolg ist kein Zufall. Misserfolg bei dir schon eher Routine.",
+  "Der Wecker klingelt nicht für dich. Er klingelt gegen dich.",
+  "Weniger ist mehr. Du bist also sehr viel.",
+  "Lass dich nicht unterkriegen. Das schaffst du schon ganz allein.",
+  "Wenn Plan A nicht funktioniert: Das Alphabet hat noch 25 Buchstaben. Viel Glück.",
+  "Sei geduldig mit dir. Alle anderen sind es auch. Gezwungenermassen.",
+  "Wer rastet, der rostet. Du bist schon ziemlich patiniert.",
+  "Am Ende wird alles gut. Und wenn es nicht gut ist, bist du wohl noch da.",
+  "Kaffee löst keine Probleme. Aber du ja auch nicht.",
+  "Du bist der Held deiner eigenen Geschichte. Einer Kurzgeschichte.",
+  "Sei die Veränderung, die du dir wünschst. Oder bleib halt sitzen.",
+  "Hör auf zu zweifeln. Der Befund ist eindeutig.",
+  "Heute schon gelobt worden? Eben."
+];
+// Ich-Sprüche zum Teilen (Status, Team-Chat)
+const ICH = [
+  "Ich bin heute im Flugmodus. Erreichbar nur für Kuchen.",
+  "Ich bin nicht unhöflich. Ich bin nur ehrlich, bevor ich Kaffee hatte.",
+  "Ich arbeite gut unter Druck. Darum mache ich alles auf den letzten Drücker.",
+  "Ich würde ja motiviert sein. Aber ich habe einen Termin.",
+  "Ich höre dir zu. Mit dem Gesichtsausdruck von jemandem, der zuhört.",
+  "Ich habe keine schlechte Laune. Ich habe nur keine gute.",
+  "Ich bin flexibel. Ich kann zu jeder Uhrzeit keine Lust haben.",
+  "Ich mache heute alles mit links. Auch das, was rechts gehört.",
+  "Ich bin nicht zu spät. Alle anderen waren zu früh.",
+  "Ich gebe heute 100 Prozent. Verteilt auf die ganze Woche.",
+  "Ich bin ein Teamplayer. Ich lasse andere gerne arbeiten.",
+  "Ich habe heute einen Plan. Er beginnt mit Pause.",
+  "Ich bin nicht neugierig. Ich bin nur gerne informiert. Über alles. Von allen.",
+  "Ich habe meine Grenzen kennengelernt. Sie wohnen gleich nebenan.",
+  "Ich bin die Ruhe selbst. Das sieht man halt erst ab Freitag.",
+  "Ich hab mir vorgenommen, weniger zu jammern. Leider ist es heute so schwierig.",
+  "Ich bin heute nur körperlich anwesend. Der Rest kommt später nach.",
+  "Ich mag Meetings. Da kann man so schön an andere Dinge denken.",
+  "Ich bin kein Morgenmensch. Ich bin auch kein Nachmittagsmensch. Ich bin ein Feierabendmensch.",
+  "Ich habe nicht nichts gemacht. Ich habe Prioritäten gesetzt. Und dann nichts gemacht."
+];
+// Tägliche Erinnerungen an die tatsächliche Bedeutung
+const TAEGLICH = [
+  "Wenn du heute nicht kommst, fällt es zuerst dem Kaffeeautomaten auf. Er hat dann mehr Bohnen.",
+  "Deine Bedeutung im Betrieb entspricht heute ungefähr einem Post-it: kurz nützlich, dann weg.",
+  "Heute bist du so systemrelevant wie das Kündigungsformular im Intranet: da, falls man es braucht.",
+  "Erinnerung: Das Unternehmen gab es vor dir. Es wird es auch nach dir geben. Vermutlich sogar besser.",
+  "Deine Abwesenheit würde heute in der Statistik als «Messungenauigkeit» durchgehen.",
+  "Du bist ein wichtiges Zahnrad. Eines von 4'000. Ein kleines. Ein Ersatzteil.",
+  "Fun Fact: Dein Badge öffnet mehr Türen als deine Meinung.",
+  "Heute zählt dein Beitrag. Bis ungefähr drei.",
+  "Die Firma lebt von Menschen wie dir. Von Menschen wie dir gibt es zum Glück viele.",
+  "Dein Platz im Unternehmen: zwischen dem Drucker und der Notausgang-Beschilderung.",
+  "Deine Unterschrift hat Gewicht. Etwa 0,2 Gramm Tinte.",
+  "Wenn {f} ein Orchester wäre, wärst du das Notenblatt-Umblättern.",
+  "Als {r} bist du heute wieder genau so wichtig, wie du gestern dachtest. Minus 80 Prozent.",
+  "Der Server hat eine Notstromversorgung. Für dich gibt es keine. Denk mal drüber nach.",
+  "Deine Ideen werden heute wieder sehr ernst genommen. Als Warnung.",
+  "Heute wichtig: dich nicht wichtig nehmen. Das übernehmen wir schon.",
+  "Auf der Wichtigkeitsskala von 1 bis Chef liegst du bei «Besucherparkplatz».",
+  "Deine Stellenbeschreibung passt auf eine Serviette. Eine kleine.",
+  "Heute ist Freitag-Gefühl. Für die anderen, wenn du früher gehst.",
+  "Du hältst den Laden nicht am Laufen. Der Laden hält dich am Laufen.",
+  "Mindestens drei Leute könnten heute deine Arbeit machen. Zwei davon nebenbei.",
+  "Wenn man dich googelt, kommt: «Meinten Sie: jemand anderes?»",
+  "Dein Ruf im Haus: zuverlässig anwesend. Mehr steht nicht drin.",
+  "Die Telefonliste ist alphabetisch. Nicht nach Wichtigkeit. Zum Glück für dich.",
+  "Deine Kündigungsfrist ist länger als die Zeit, die man brauchen würde, um dich zu vergessen.",
+  "Heute wieder dabei: du. Applaus bitte nur innerlich.",
+  "Die IT kennt deinen Namen. Wegen deiner Passwort-Resets.",
+  "Du bist der Plan B. Von Plan C.",
+  "Dein Lohn ist ein Fixkostenposten. So wirst du intern auch genannt.",
+  "Der Feierabend ist der Höhepunkt deines Arbeitstages. Auch für die anderen."
+];
+// Premium: Bausteine für individuelle Abreibungen
+const DINGE = ["das Faxgerät im Keller","der Kaktus am Empfang","ein Kugelschreiber ohne Mine","der Ersatzschlüssel für den Velokeller","die Bedienungsanleitung des Druckers","ein Tagesordnungspunkt «Varia»","der Bildschirmschoner im Sitzungszimmer","ein Regenschirm im Fundbüro","die dritte Kopie eines Protokolls","ein leerer Bostitch","das Notizbuch, das nie jemand aufschlägt","die Firmen-Weihnachtskarte vom letzten Jahr","ein Excel-Blatt namens «Tabelle3»","der Hinweiszettel «Bitte Kühlschrank leeren»","ein USB-Stick mit 128 MB","der zweite Lift, der immer ausser Betrieb ist"];
+const PREM = {
+  1: [
+    "{n}, du bist ungefähr so unverzichtbar wie {d}.",
+    "Als {r} gibst du alles, {n}. Leider ist «alles» bei dir überschaubar.",
+    "{n}, wenn du morgen fehlst, merkt man es vor allem daran, dass {d} plötzlich auffällt.",
+    "{n}, du bist ein Gewinn für {f}. Ein kleiner. Nach Steuern.",
+    "{n}, deine Leistung als {r} ist solide. Wie Beton. Grau und schwer zu bewegen.",
+    "{k} hat gefragt, was du eigentlich machst, {n}. Wir wussten es auch nicht.",
+    "{n}, du bist heute die Nummer eins. Im Alphabet. Vielleicht.",
+    "Sei stolz, {n}: Du bist der beste {r} in deinem Büro, an deinem Pult, auf deinem Stuhl.",
+    "{n}, man nennt dich bei {f} «die stille Reserve». Sehr still. Sehr Reserve."
+  ],
+  2: [
+    "{n}, du hältst dich für das Rückgrat von {f}? Du bist höchstens ein Wirbel. Ein eingeklemmter.",
+    "{n}, wenn man deinen Job als {r} streichen würde, wäre der grösste Verlust {d}.",
+    "{k} macht deinen Job nebenbei, {n}. Mit links. Während des Mittagessens.",
+    "{n}, du bist nicht der Chef. Du bist nicht mal der Stellvertreter vom Stellvertreter.",
+    "Deine Präsenz bei {f}, {n}, ist wie {d}: vorhanden, aber nicht entscheidend.",
+    "{n}, du meinst, ohne dich läuft nichts? Ohne dich läuft es. Nur ohne Ausreden.",
+    "Als {r}, {n}, bist du ein Rätsel. Niemand will es lösen.",
+    "{n}, in der nächsten Umstrukturierung bist du ein Stichwort, kein Name.",
+    "{n}, dein Mitarbeitergespräch wurde von «Ziele» auf «Hoffnungen» umbenannt."
+  ],
+  3: [
+    "{n}, die Geschäftsleitung von {f} hat deinen Namen heute zum ersten Mal gehört. Bei der Frage, wer {d} verstellt hat.",
+    "{n}, du bist so unverzichtbar wie {d}. Und das wurde letzte Woche entsorgt.",
+    "{n}, als {r} bist du die Definition von «hat sich stets bemüht».",
+    "{n}, wenn {f} ein Schiff wäre, wärst du nicht am Steuer. Du wärst das Seil, über das alle stolpern.",
+    "{k} wurde heute befördert, {n}. Du wurdest heute… gesehen. Kurz.",
+    "{n}, ein Chatbot hat deine Stelle als {r} analysiert und ist eingeschlafen.",
+    "{n}, du bist der Grund, warum es bei {f} ein Vier-Augen-Prinzip gibt. Für dich braucht es sechs.",
+    "Chef-Modus aktiv, {n}: Deine Selbstüberschätzung hat einen eigenen Parkplatz. Du nicht.",
+    "{n}, man plant dich ein. Unter «Risiken»."
+  ]
+};
+const METER_TXT = [
+  [80,"Akute Abhebe-Gefahr. Du hältst dich für unverzichtbar."],
+  [60,"Noch deutlich zu viel Selbstvertrauen. Wir arbeiten daran."],
+  [40,"Es wird. Du ahnst langsam, wo dein Platz ist."],
+  [20,"Schön geerdet. Fast schon realistisch."],
+  [0,"Perfekt auf dem Boden. So mögen wir das."]
+];
+
+/* ================= Speicher ================= */
+const KEY = "bmd_v1";
+const def = {name:"",rolle:"",firma:"",kollege:"",prem:false,hart:2,int:0,ego:100,low:100,egoTs:Date.now(),total:0,days:[],hist:[],favs:[],lastB:[],lastP:[]};
+let S;
+try { S = Object.assign({}, def, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch(e) { S = Object.assign({}, def); }
+const save = () => localStorage.setItem(KEY, JSON.stringify(S));
+const $ = id => document.getElementById(id);
+
+function fill(t){
+  const firma = S.firma || "deiner Firma";
+  return t.replace(/\{n\}/g, S.name || "Du")
+          .replace(/\{r\}/g, S.rolle || "Mitarbeiter")
+          .replace(/\{f\}/g, firma)
+          .replace(/\{k\}/g, S.kollege || "Die Praktikantin")
+          .replace(/\{d\}/g, () => DINGE[Math.floor(Math.random()*DINGE.length)]);
+}
+// Zufall ohne kurze Wiederholung
+function pick(arr, lastKey){
+  const last = S[lastKey] || [];
+  const memory = Math.min(arr.length - 1, Math.floor(arr.length * 0.6));
+  let i, tries = 0;
+  do { i = Math.floor(Math.random()*arr.length); } while (last.includes(i) && ++tries < 50);
+  last.push(i); while (last.length > memory) last.shift();
+  S[lastKey] = last;
+  return arr[i];
+}
+function todayStr(d = new Date()){ return d.toISOString().slice(0,10); }
+function dayIndex(){ const d = new Date(); return Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())) / 864e5); }
+
+/* ================= Ego-Meter ================= */
+function regen(){
+  // Ego wächst langsam nach: +2 Punkte pro Stunde (darum regelmässig nachlegen)
+  const h = (Date.now() - S.egoTs) / 36e5;
+  if (h > 0) { S.ego = Math.min(100, S.ego + h*2); S.egoTs = Date.now(); }
+}
+function hit(amount){
+  regen();
+  S.ego = Math.max(0, S.ego - amount);
+  S.low = Math.min(S.low, S.ego);
+  S.total++;
+  const t = todayStr();
+  if (!S.days.includes(t)) { S.days.push(t); if (S.days.length > 400) S.days.shift(); }
+}
+function streak(){
+  let n = 0; const d = new Date();
+  if (!S.days.includes(todayStr(d))) d.setDate(d.getDate()-1);
+  while (S.days.includes(todayStr(d))) { n++; d.setDate(d.getDate()-1); }
+  return n;
+}
+function renderMeter(){
+  regen();
+  const v = Math.round(S.ego);
+  $("m-bar").style.width = v + "%";
+  const txt = METER_TXT.find(x => v >= x[0])[1];
+  $("m-txt").textContent = v + "% · " + txt;
+  $("st-total").textContent = S.total.toLocaleString("de-CH");
+  $("st-streak").textContent = streak();
+  $("st-low").textContent = Math.round(S.low) + "%";
+}
+
+/* ================= Sprüche ================= */
+let curB = "", curP = "";
+function addHist(t, typ){
+  S.hist.unshift({t, typ, ts: Date.now()});
+  S.hist = S.hist.slice(0,30);
+}
+function newBasis(){
+  curB = fill(pick(BASIS, "lastB"));
+  hit(3 + Math.random()*3);
+  addHist(curB, "b"); save();
+  const q = $("b-quote"); q.textContent = curB; q.classList.remove("pop"); void q.offsetWidth; q.classList.add("pop");
+  setFavBtn("b-fav-b", curB);
+  renderMeter();
+  return curB;
+}
+function newPremium(){
+  const lvl = S.hart;
+  curP = fill(pick(PREM[lvl], "lastP" + lvl));
+  hit(4 + lvl*3 + Math.random()*3);
+  addHist(curP, "p"); save();
+  const q = $("p-quote"); q.textContent = curP; q.classList.remove("pop"); void q.offsetWidth; q.classList.add("pop");
+  setFavBtn("b-fav-p", curP);
+  renderMeter();
+  if (navigator.vibrate) navigator.vibrate(60);
+}
+function daily(){
+  const t = TAEGLICH[dayIndex() % TAEGLICH.length];
+  $("d-quote").textContent = fill(t);
+  $("d-date").textContent = new Date().toLocaleDateString("de-CH",{weekday:"long", day:"numeric", month:"long"});
+}
+
+let curA = "", curI = "";
+function bump(id, t){ const q = $(id); q.textContent = t; q.classList.remove("pop"); void q.offsetWidth; q.classList.add("pop"); }
+function isoWeek(d = new Date()){ const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())); const day = t.getUTCDay() || 7; t.setUTCDate(t.getUTCDate() + 4 - day); const y0 = new Date(Date.UTC(t.getUTCFullYear(),0,1)); return Math.ceil(((t - y0) / 864e5 + 1) / 7); }
+function newAnti(first){
+  // erster Spruch des Tages ist fest, danach Zufall
+  curA = fill(first ? ANTI[dayIndex() % ANTI.length] : pick(ANTI, "lastA"));
+  if (!first) { hit(2 + Math.random()*2); addHist(curA, "a"); save(); renderMeter(); }
+  $("a-week").textContent = isoWeek();
+  bump("a-quote", curA); setFavBtn("b-fav-a", curA);
+}
+function newIch(){ curI = pick(ICH, "lastI"); save(); bump("i-quote", curI); setFavBtn("b-fav-i", curI); }
+/* ================= Merkliste ================= */
+function isFav(t){ return S.favs.some(f => f.t === t); }
+function setFavBtn(id, t){ $(id).textContent = isFav(t) ? "★ Gemerkt" : "☆ Merken"; }
+function toggleFav(t, id){
+  if (!t) return;
+  if (isFav(t)) S.favs = S.favs.filter(f => f.t !== t); else S.favs.unshift({t, ts: Date.now()});
+  save(); setFavBtn(id, t); renderFavs();
+}
+function li(t, btnTxt, onClick){
+  const el = document.createElement("li");
+  const p = document.createElement("p"); p.textContent = t; el.appendChild(p);
+  if (btnTxt) { const b = document.createElement("button"); b.textContent = btnTxt; b.onclick = onClick; el.appendChild(b); }
+  return el;
+}
+function renderFavs(){
+  const ul = $("fav-list"); ul.innerHTML = "";
+  S.favs.forEach(f => ul.appendChild(li(f.t, "✕", () => { S.favs = S.favs.filter(x => x !== f); save(); renderFavs(); setFavBtn("b-fav-b", curB); setFavBtn("b-fav-p", curP); setFavBtn("b-fav-a", curA); setFavBtn("b-fav-i", curI); })));
+  $("fav-empty").classList.toggle("hide", S.favs.length > 0);
+  const h = $("hist-list"); h.innerHTML = "";
+  S.hist.forEach(x => h.appendChild(li((x.typ === "p" ? "🔴 " : "") + x.t, "Teilen", () => share(x.t))));
+  if (!S.hist.length) h.appendChild(li("Noch keine Abreibungen. Das ändern wir."));
+}
+
+/* ================= Teilen, Vorlesen ================= */
+async function share(t){
+  if (!t) return;
+  const text = t + "\n\n– BRING ME DOWN, damit du auf dem Boden bleibst.";
+  try {
+    if (navigator.share) { await navigator.share({text}); return; }
+  } catch(e) { if (e.name === "AbortError") return; }
+  try { await navigator.clipboard.writeText(text); toast("Kopiert. Jetzt in den Team-Chat damit."); } catch(e) { toast("Teilen hat nicht geklappt."); }
+}
+function speak(t){
+  if (!t || !("speechSynthesis" in window)) { toast("Vorlesen geht auf diesem Gerät nicht."); return; }
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(t);
+  u.lang = "de-CH";
+  const v = speechSynthesis.getVoices().find(v => v.lang === "de-CH") || speechSynthesis.getVoices().find(v => v.lang && v.lang.startsWith("de"));
+  if (v) u.voice = v;
+  u.rate = 0.95; u.pitch = 0.8;
+  speechSynthesis.speak(u);
+}
+let toastT;
+function toast(t){ const el = $("toast"); el.textContent = t; el.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove("on"), 4500); }
+
+/* ================= Regelmässige Beleidigungen ================= */
+let timer;
+function notifState(){
+  const el = $("notif-state");
+  if (!("Notification" in window)) { el.textContent = "Mitteilungen gehen nur, wenn die App über «Zum Home-Bildschirm» installiert ist (iOS 16.4 oder neuer). Sonst erscheint der Spruch oben als Banner."; $("b-notif").classList.add("hide"); return; }
+  const p = Notification.permission;
+  el.textContent = p === "granted" ? "Mitteilungen sind erlaubt." : p === "denied" ? "Mitteilungen sind blockiert (iPhone-Einstellungen → Mitteilungen → Bring Me Down)." : "Ohne Erlaubnis erscheint der Spruch nur als Banner in der App.";
+  $("b-notif").classList.toggle("hide", p !== "default");
+}
+async function notify(t){
+  toast(t);
+  if (!("Notification" in window) || Notification.permission !== "granted" || document.visibilityState === "visible") return;
+  try { const reg = await navigator.serviceWorker.getRegistration(); if (reg) reg.showNotification("Bring Me Down", {body: t, icon: "icon-192.png", tag: "bmd"}); } catch(e) {}
+}
+function setTimer(){
+  clearInterval(timer);
+  if (S.int > 0) timer = setInterval(() => notify(newBasis()), S.int * 60000);
+}
+
+/* ================= Navigation & UI ================= */
+function show(name){
+  document.querySelectorAll("section").forEach(s => s.classList.toggle("on", s.id === "s-" + name));
+  document.querySelectorAll("nav button").forEach(b => b.classList.toggle("on", b.dataset.s === name));
+  if (name === "favs") renderFavs();
+  if (name === "home") renderMeter();
+  window.scrollTo(0,0);
+}
+function renderPrem(){
+  $("p-lock").classList.toggle("hide", S.prem);
+  $("p-on").classList.toggle("hide", !S.prem);
+  document.querySelectorAll("#seg-hart button").forEach(b => b.classList.toggle("on", +b.dataset.v === S.hart));
+}
+function loadSettings(){
+  $("e-name").value = S.name; $("e-rolle").value = S.rolle; $("e-firma").value = S.firma; $("e-kollege").value = S.kollege;
+  $("e-int").value = String(S.int);
+  const url = location.href.split("#")[0];
+  $("auto-url").textContent = url;
+}
+
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => show(b.dataset.s));
+$("b-start").onclick = () => {
+  S.name = $("f-name").value.trim(); S.rolle = $("f-rolle").value.trim(); S.firma = $("f-firma").value.trim();
+  if (!S.name) { toast("Ein Vorname wäre nett. Wir merken ihn uns eh nicht lange."); $("f-name").focus(); return; }
+  save(); document.querySelector("nav").classList.remove("hide"); loadSettings(); newBasis(); newAnti(true); newIch(); daily(); show("home");
+};
+$("b-next").onclick = newBasis;
+$("b-anti").onclick = () => newAnti(false);
+$("b-share-a").onclick = () => share(curA);
+$("b-fav-a").onclick = () => toggleFav(curA, "b-fav-a");
+$("b-ich").onclick = newIch;
+$("b-share-i").onclick = () => share(curI);
+$("b-fav-i").onclick = () => toggleFav(curI, "b-fav-i");
+$("b-share-b").onclick = () => share(curB);
+$("b-fav-b").onclick = () => toggleFav(curB, "b-fav-b");
+$("b-bmd").onclick = newPremium;
+$("b-share-p").onclick = () => share(curP);
+$("b-fav-p").onclick = () => toggleFav(curP, "b-fav-p");
+$("b-speak").onclick = () => speak(curP);
+$("b-sub").onclick = () => {
+  const b = $("b-sub"); b.disabled = true; b.textContent = "Zahlung wird verarbeitet …";
+  setTimeout(() => { S.prem = true; save(); renderPrem(); b.disabled = false; b.textContent = "Jetzt abonnieren"; toast("Danke! CHF 0.00 wurden von deinem Ego abgebucht."); }, 1400);
+};
+$("b-unsub").onclick = () => { S.prem = false; save(); renderPrem(); toast("Premium gekündigt. Du kommst also auch ohne Hilfe auf den Boden? Respekt."); };
+document.querySelectorAll("#seg-hart button").forEach(b => b.onclick = () => { S.hart = +b.dataset.v; save(); renderPrem(); });
+$("b-save").onclick = () => {
+  S.name = $("e-name").value.trim() || S.name; S.rolle = $("e-rolle").value.trim(); S.firma = $("e-firma").value.trim(); S.kollege = $("e-kollege").value.trim();
+  save(); daily(); toast("Gespeichert. Bringt dir aber auch nichts.");
+};
+$("e-int").onchange = e => { S.int = +e.target.value; save(); setTimer(); toast(S.int ? "Ab jetzt alle " + S.int + " Minuten, solange die App offen ist." : "Regelmässige Beleidigungen aus. Feigling."); };
+$("b-notif").onclick = async () => { try { await Notification.requestPermission(); } catch(e) {} notifState(); };
+$("b-copy-url").onclick = async () => { try { await navigator.clipboard.writeText($("auto-url").textContent); toast("Link kopiert."); } catch(e) { toast("Kopieren ging nicht. Bitte von Hand abtippen."); } };
+$("b-reset").onclick = () => { if (confirm("Wirklich alles löschen? Dein Ego steht dann wieder bei 100 %.")) { localStorage.removeItem(KEY); location.reload(); } };
+
+// Ego wächst wieder, wenn die App im Hintergrund war
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && S.name) { daily(); renderMeter(); } });
+
+/* ================= Start ================= */
+(function init(){
+  renderPrem(); loadSettings(); notifState();
+  if (!S.name) { document.querySelector("nav").classList.add("hide"); document.querySelectorAll("section").forEach(s => s.classList.toggle("on", s.id === "s-setup")); return; }
+  daily(); newBasis(); newAnti(true); newIch(); setTimer();
+  show(location.hash === "#premium" && S.prem ? "prem" : "home");
+  // Begrüssung nach längerer Pause
+  regen(); if (S.ego > 85) toast("Achtung: Dein Ego ist wieder bei " + Math.round(S.ego) + " %. Zeit für eine Abreibung.");
+})();
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+</script>
+</body>
+</html>
