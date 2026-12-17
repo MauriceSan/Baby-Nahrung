@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Bring Me Down</title>
 <meta name="description" content="Die App für alle, die sich zu gut finden. Damit du auf dem Boden bleibst.">
-<meta name="theme-color" content="#1c1c1e">
+<meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -13,7 +13,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
 <style>
-:root{--bg:#1c1c1e;--card:#2c2c2e;--line:#3a3a3c;--txt:#f2f2ef;--mut:#a1a1a6;--red:#e63946;--gold:#d4a84b;--ok:#4caf7a}
+:root{--bg:#000;--card:#1c1c1e;--line:#3a3a3c;--txt:#f2f2ef;--mut:#a1a1a6;--red:#e63946;--gold:#d4a84b;--ok:#4caf7a}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
 body{padding:env(safe-area-inset-top) 0 calc(72px + env(safe-area-inset-bottom))}
@@ -30,6 +30,13 @@ button{font:inherit;border:0;border-radius:12px;padding:10px 14px;background:var
 button:active{transform:scale(.97)}
 .btn-red{background:var(--red);color:#fff;font-weight:700}
 .btn-gold{background:var(--gold);color:#1c1c1e;font-weight:700}
+.buzzer{display:block;position:relative;width:260px;height:210px;margin:6px auto 0;background:none;padding:0;border-radius:0}
+.buzzer:active{transform:none}
+.buzzer .base{position:absolute;left:0;right:0;bottom:0;height:80px;border-radius:50%/40px;background:linear-gradient(#55555c,#222226 55%);box-shadow:0 12px 24px rgba(0,0,0,.6)}
+.buzzer .base::before{content:"";position:absolute;left:0;right:0;top:0;height:60px;border-radius:50%;background:#48484e}
+.buzzer .dome{position:absolute;z-index:1;left:38px;right:38px;bottom:40px;height:150px;border-radius:50% 50% 46% 46%/62% 62% 38% 38%;background:radial-gradient(ellipse 45% 30% at 42% 22%,#ffb3b8 0,rgba(255,120,130,.0) 100%),radial-gradient(ellipse at 45% 35%,#f23a4b,#b0101e 70%,#6e0812);box-shadow:inset 0 -14px 20px rgba(0,0,0,.35);transition:transform .07s,height .07s}
+.buzzer:active .dome,.buzzer.hit .dome{height:118px}
+.buzzer:disabled{opacity:1}
 .big{display:block;width:240px;height:240px;margin:18px auto;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff5c68,#b3202c);box-shadow:0 10px 0 #7a1219,0 16px 30px rgba(0,0,0,.5);color:#fff;font-size:26px;font-weight:900;letter-spacing:1px;line-height:1.15;transition:transform .08s,box-shadow .08s}
 .big:active{transform:translateY(8px);box-shadow:0 2px 0 #7a1219,0 6px 14px rgba(0,0,0,.5)}
 .big:disabled{filter:grayscale(1);opacity:.5}
@@ -37,13 +44,13 @@ button:active{transform:scale(.97)}
 .meter>div{height:100%;background:linear-gradient(90deg,var(--ok),var(--gold),var(--red));transition:width .6s}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
 .stats b{display:block;font-size:22px}
-nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:rgba(28,28,30,.96);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);backdrop-filter:blur(10px)}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:rgba(0,0,0,.94);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);backdrop-filter:blur(10px)}
 nav button{flex:1;background:none;border-radius:0;padding:10px 0 8px;color:var(--mut);font-size:11px}
 nav button span{display:block;font-size:20px;margin-bottom:2px}
 nav button.on{color:var(--txt)}
 section{display:none}section.on{display:block}
 label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
-input,select{width:100%;font:inherit;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:#1c1c1e;color:var(--txt)}
+input,select{width:100%;font:inherit;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:#000;color:var(--txt)}
 .list{list-style:none;padding:0;margin:0}
 .list li{padding:10px 0;border-bottom:1px solid var(--line);display:flex;gap:10px;align-items:flex-start}
 .list li:last-child{border:0}
@@ -95,29 +102,30 @@ code{background:#111;padding:1px 5px;border-radius:5px;font-size:13px;word-break
 
 <!-- ===== Heute ===== -->
 <section id="s-home">
+  <button class="buzzer" id="b-buzz" aria-label="Buzzer drücken für einen Spruch"><span class="dome"></span><span class="base"></span></button>
+  <p class="small" style="text-align:center;margin:-4px 0 0" id="buzz-hint">Drück den Buzzer.</p>
   <div class="card">
-    <h2>Selbstachtung</h2>
-    <div class="meter"><div id="m-bar" style="width:100%"></div></div>
-    <div class="small" id="m-txt"></div>
+    <h2 id="b-head">Deine Abreibung</h2>
+    <div class="quote pop" id="b-quote">Noch nichts. Du hältst dich also gerade für grossartig. Drück den Buzzer.</div>
+    <div class="row">
+      <button id="b-share-b">Teilen</button>
+      <button id="b-fav-b">☆ Merken</button>
+      <button id="b-speak-b">🔊</button>
+    </div>
   </div>
   <div class="card">
     <h2>Deine Bedeutung im Betrieb · <span id="d-date"></span></h2>
     <div class="quote" id="d-quote"></div>
   </div>
   <div class="card">
-    <h2>Kleine Beleidigung</h2>
-    <div class="quote pop" id="b-quote"></div>
-    <div class="row">
-      <button class="btn-red" id="b-next">Noch eine</button>
-      <button id="b-share-b">Teilen</button>
-      <button id="b-fav-b">☆ Merken</button>
-    </div>
+    <h2>Selbstachtung</h2>
+    <div class="meter"><div id="m-bar" style="width:100%"></div></div>
+    <div class="small" id="m-txt"></div>
   </div>
   <div class="card kal">
-    <h2>Anti-Motivation · Woche <span id="a-week"></span></h2>
+    <h2>Spruch der Woche · KW <span id="a-week"></span></h2>
     <div class="quote pop" id="a-quote"></div>
     <div class="row">
-      <button class="btn-light" id="b-anti">Neuer Spruch</button>
       <button id="b-share-a">Teilen</button>
       <button id="b-fav-a">☆ Merken</button>
     </div>
@@ -563,15 +571,6 @@ function addHist(t, typ){
   S.hist.unshift({t, typ, ts: Date.now()});
   S.hist = S.hist.slice(0,30);
 }
-function newBasis(){
-  curB = fill(pick(BASIS, "lastB"));
-  hit(3 + Math.random()*3);
-  addHist(curB, "b"); save();
-  const q = $("b-quote"); q.textContent = curB; q.classList.remove("pop"); void q.offsetWidth; q.classList.add("pop");
-  setFavBtn("b-fav-b", curB);
-  renderMeter();
-  return curB;
-}
 function newPremium(){
   const lvl = S.hart;
   curP = fill(pick(PREM[lvl], "lastP" + lvl));
@@ -599,6 +598,21 @@ function newAnti(first){
   bump("a-quote", curA); setFavBtn("b-fav-a", curA);
 }
 function newIch(){ curI = pick(ICH, "lastI"); save(); bump("i-quote", curI); setFavBtn("b-fav-i", curI); }
+function buzz(){
+  const btn = $("b-buzz"); btn.classList.add("hit"); setTimeout(() => btn.classList.remove("hit"), 120);
+  if (navigator.vibrate) navigator.vibrate(40);
+  // Mischung: kleine Beleidigungen + Anti-Motivation; mit Premium auch persönliche Abreibungen
+  const r = Math.random();
+  let t, head;
+  if (S.prem && r < 0.4) { t = fill(pick(PREM[S.hart], "lastP" + S.hart)); head = "Massgeschneidert · Premium"; hit(4 + S.hart*3); }
+  else if (r < 0.7) { t = fill(pick(BASIS, "lastB")); head = "Kleine Beleidigung"; hit(3 + Math.random()*3); }
+  else { t = fill(pick(ANTI, "lastA")); head = "Anti-Motivation"; hit(2 + Math.random()*3); }
+  curB = t; addHist(t, "b"); save();
+  $("b-head").textContent = head; bump("b-quote", t); setFavBtn("b-fav-b", t);
+  $("buzz-hint").textContent = ["Nochmal?","Tut gut, oder?","Du willst es wirklich wissen.","Weiter so. Also nach unten."][Math.floor(Math.random()*4)];
+  renderMeter();
+  return t;
+}
 /* ================= Merkliste ================= */
 function isFav(t){ return S.favs.some(f => f.t === t); }
 function setFavBtn(id, t){ $(id).textContent = isFav(t) ? "★ Gemerkt" : "☆ Merken"; }
@@ -660,7 +674,7 @@ async function notify(t){
 }
 function setTimer(){
   clearInterval(timer);
-  if (S.int > 0) timer = setInterval(() => notify(newBasis()), S.int * 60000);
+  if (S.int > 0) timer = setInterval(() => notify(buzz()), S.int * 60000);
 }
 
 /* ================= Navigation & UI ================= */
@@ -687,10 +701,10 @@ document.querySelectorAll("nav button").forEach(b => b.onclick = () => show(b.da
 $("b-start").onclick = () => {
   S.name = $("f-name").value.trim(); S.rolle = $("f-rolle").value.trim(); S.firma = $("f-firma").value.trim();
   if (!S.name) { toast("Ein Vorname wäre nett. Wir merken ihn uns eh nicht lange."); $("f-name").focus(); return; }
-  save(); document.querySelector("nav").classList.remove("hide"); loadSettings(); newBasis(); newAnti(true); newIch(); daily(); show("home");
+  save(); document.querySelector("nav").classList.remove("hide"); loadSettings(); newAnti(true); newIch(); daily(); show("home");
 };
-$("b-next").onclick = newBasis;
-$("b-anti").onclick = () => newAnti(false);
+$("b-buzz").onclick = buzz;
+$("b-speak-b").onclick = () => speak(curB);
 $("b-share-a").onclick = () => share(curA);
 $("b-fav-a").onclick = () => toggleFav(curA, "b-fav-a");
 $("b-ich").onclick = newIch;
@@ -724,7 +738,7 @@ document.addEventListener("visibilitychange", () => { if (document.visibilitySta
 (function init(){
   renderPrem(); loadSettings(); notifState();
   if (!S.name) { document.querySelector("nav").classList.add("hide"); document.querySelectorAll("section").forEach(s => s.classList.toggle("on", s.id === "s-setup")); return; }
-  daily(); newBasis(); newAnti(true); newIch(); setTimer();
+  daily(); newAnti(true); newIch(); setTimer();
   show(location.hash === "#premium" && S.prem ? "prem" : "home");
   // Begrüssung nach längerer Pause
   regen(); if (S.ego > 85) toast("Achtung: Dein Ego ist wieder bei " + Math.round(S.ego) + " %. Zeit für eine Abreibung.");
